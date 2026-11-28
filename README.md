@@ -29,7 +29,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 08 | Nov 22 | [Stockholm T Pendant](#day-08--stockholm-t-pendant) | ✅ Shipped |
 | 09 | Nov 24 | [SmallTalk](#day-09--smalltalk) | ✅ Shipped |
 | 10 | Nov 26 | [Podcast Desk](#day-10--podcast-desk) | ✅ Shipped |
-| 11 | Nov 28 | — | 🔒 |
+| 11 | Nov 28 | [Cinema Cover Studio](#day-11--cinema-cover-studio) | ✅ Shipped |
 | 12 | Nov 30 | — | 🔒 |
 | 13 | Dec 2 | — | 🔒 |
 | 14 | Dec 4 | — | 🔒 |
@@ -178,3 +178,18 @@ Edit a podcast by editing its transcript. I built it to edit my own podcast and 
 - **Stack:** Python, numpy, ffmpeg, Whisper (mlx-whisper / faster-whisper), pyannote.audio, plain HTML/CSS/JS. No API key.
 
 ![Day 10](docs/screenshots/day-10.png)
+
+## Day 11 · Cinema Cover Studio
+
+**Shipped Nov 28** · [Make a cover](https://lesley-qing-gu.github.io/ChristmasChallenge/days/11/) · Source: [`days/11/`](days/11)
+
+Put yourself on the cover of a film magazine, in the style of *Cahiers du cinéma*. A no-API rebuild of my [Cahiers du Cinéma Cover Generator](https://github.com/Lesley-Qing-Gu/Cahiers-du-Cinema-Cover-Generator), which used to send every photo to Gemini.
+
+- **What it does:** upload a portrait, remove the background, and it becomes a high-contrast black-and-white cut-out on a bold cover colour, framed automatically, with the masthead, the spine and your name. Drag, scroll or pinch to adjust; change the text, sizes, colours (seven presets), brightness, contrast, blend mode and paper grain; download a 1650 × 2200 PNG.
+- **How it's built:** one HTML file. The background is removed in the browser by MODNet portrait matting (6.6 MB, via Transformers.js), so the photo never leaves the device and no API key is needed. The whole cover is drawn on a canvas, so the download matches the preview exactly.
+- **What I learned:** the AI call in the original was doing one small job, cutting out a person, and a 6.6 MB model on the device does it in about three seconds.
+- **Stack:** plain HTML/CSS/JS, Canvas 2D, Transformers.js + MODNet (Apache-2.0), GitHub Pages. Sample photo: Buster Keaton, 1920, public domain.
+
+A fan-made tribute, not affiliated with *Cahiers du cinéma*.
+
+![Day 11](docs/screenshots/day-11.png)

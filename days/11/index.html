@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cinema Cover Studio</title>
+<meta name="description" content="Put yourself on the cover of a film magazine. Black and white portrait, cut out on your own device, classic yellow cover. No AI API, no upload.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;700;900&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e7e5e4;--side:#ffffff;--ink:#1c1917;--ink2:#57534e;--muted:#a8a29e;--line:#e7e5e4;--field:#fafaf9;--accent:#1c1917;--yellow:#FFED00;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f0e0d;--side:#1c1a19;--ink:#f5f5f4;--ink2:#d6d3d1;--muted:#8a847f;--line:#2e2b29;--field:#252220;--accent:#FFED00;
+}}
+:root[data-theme="dark"]{--bg:#0f0e0d;--side:#1c1a19;--ink:#f5f5f4;--ink2:#d6d3d1;--muted:#8a847f;--line:#2e2b29;--field:#252220;--accent:#FFED00}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:380px 1fr;min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:22px 24px 28px;height:100vh;overflow-y:auto;position:sticky;top:0}
+.back{font-size:12px;color:var(--muted);text-decoration:none}.back:hover{color:var(--ink)}
+.brand{margin:14px 0 22px}
+.brand h1{margin:0;font:italic 900 26px/1 "Playfair Display",serif;letter-spacing:-.02em}
+.brand p{margin:6px 0 0;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.sec{margin-bottom:22px}
+.sec>h2{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 14px;border-radius:6px;border:2px solid var(--accent);background:var(--accent);color:var(--side);font-size:12.5px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s}
+.btn:hover{opacity:.88}.btn:active{transform:scale(.99)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn svg{width:16px;height:16px;flex:none}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.stack>*+*{margin-top:8px}
+label.f{display:block;font-size:10.5px;color:var(--muted);margin-bottom:4px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);background:var(--field);border-radius:6px;padding:8px 9px;font:500 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;outline:none}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--ink2)}
+textarea{resize:vertical;min-height:52px}
+.sl{margin-bottom:10px}
+.sl .top{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+input[type=range]{width:100%;accent-color:var(--ink);margin:0}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;position:relative;padding:0}
+.sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.sw span{position:absolute;inset:0;display:grid;place-items:center;font:900 11px Inter}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.colors label{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:10.5px;color:var(--muted)}
+input[type=color]{width:26px;height:22px;border:0;padding:0;background:none;cursor:pointer}
+.status{font-size:11.5px;color:var(--ink2);margin-top:8px;min-height:17px}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px;display:none}.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);cursor:pointer;margin-top:8px}
+.note{font-size:11px;color:var(--muted);line-height:1.55;margin:10px 0 0}
+.note b{color:var(--ink2)}
+[hidden]{display:none!important}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px 40px;gap:14px;min-width:0}
+.stage{position:relative;width:min(560px,100%,calc((100vh - 120px) * .75));aspect-ratio:3/4;box-shadow:0 30px 60px #0003,0 2px 6px #0002;background:#fff;touch-action:none;cursor:grab;user-select:none}
+.stage.drag{cursor:grabbing}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{font-size:12px;color:var(--muted);text-align:center}
+.drop{position:absolute;inset:0;display:none;place-items:center;background:#0008;color:#fff;font-weight:700;font-size:18px;z-index:2}
+.stage.over .drop{display:grid}
+.foot{font-size:11px;color:var(--muted);text-align:center;max-width:560px}
+.foot a{color:inherit}
+.fab{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--side);display:none;place-items:center;box-shadow:0 10px 30px #0004;cursor:pointer;z-index:5}
+.fab svg{width:22px;height:22px}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:r .8s linear infinite;display:inline-block}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{height:auto;position:static;border-right:0;border-top:1px solid var(--line);order:2;padding:20px 16px 90px}
+  main{order:1;padding:16px 16px 12px}
+  .stage{width:100%}
+  .fab{display:grid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <a class="back" href="../../">← Shipmas · Day 11</a>
+    <div class="brand"><h1>Cinema Cover Studio</h1><p>Inspired by Cahiers du cinéma</p></div>
+
+    <div class="sec">
+      <h2>1. Photo</h2>
+      <div class="stack">
+        <button class="btn" id="bUpload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 3 3m-3-3v12"/></svg>Upload a portrait</button>
+        <input type="file" id="file" accept="image/*" hidden>
+        <button class="btn ghost" id="bCut" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7.848 8.25l1.536.887M7.848 8.25a3 3 0 1 1-5.196-3 3 3 0 0 1 5.196 3Zm1.536.887a2.165 2.165 0 0 1 1.083 1.839c.005.351.054.695.14 1.024M9.384 9.137l2.077 1.199M7.848 15.75l1.536-.887m-1.536.887a3 3 0 1 1-5.196 3 3 3 0 0 1 5.196-3Zm1.536-.887a2.165 2.165 0 0 0 1.083-1.838c.005-.352.054-.695.14-1.025m-1.223 2.863 2.077-1.199m0-3.328a4.323 4.323 0 0 1 2.068-1.379l5.325-1.628a4.5 4.5 0 0 1 2.48-.044l.803.215-7.794 4.5m-2.882-1.664A4.33 4.33 0 0 0 10.607 12m3.736 0 7.794 4.5-.802.215a4.5 4.5 0 0 1-2.48-.043l-5.326-1.629a4.324 4.324 0 0 1-2.068-1.379M14.343 12l-2.882 1.664"/></svg><span id="cutLabel">Remove background</span></button>
+        <div class="bar" id="bar"><i id="barFill"></i></div>
+        <div class="status" id="status"></div>
+        <label class="toggle" id="cutToggleWrap" hidden><input type="checkbox" id="cutToggle" checked> Use the cut-out</label>
+      </div>
+      <p class="note"><b>Nothing is uploaded.</b> The background is removed by a small model (6.6 MB) that downloads once and runs in your browser. No AI API, no account.</p>
+    </div>
+
+    <div class="sec">
+      <h2>2. Text</h2>
+      <div class="stack">
+        <div class="row">
+          <div><label class="f" for="t1">Title, line 1</label><input type="text" id="t1" data-k="titleLine1" data-up></div>
+          <div><label class="f" for="t2">Title, line 2</label><input type="text" id="t2" data-k="titleLine2" data-up></div>
+        </div>
+        <div><label class="f" for="nm">Name on the cover</label><textarea id="nm" data-k="name" data-up rows="2"></textarea></div>
+        <div class="row">
+          <div><label class="f" for="iss">Issue number</label><input type="text" id="iss" data-k="issueNumber"></div>
+          <div><label class="f" for="dt">Date</label><input type="text" id="dt" data-k="date" data-up></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>3. Typography</h2>
+      <div class="sl"><div class="top"><span>Title size</span><span data-v="titleFontSize"></span></div><input type="range" min="40" max="120" data-k="titleFontSize"></div>
+      <div class="sl"><div class="top"><span>Name size</span><span data-v="nameFontSize"></span></div><input type="range" min="20" max="100" data-k="nameFontSize"></div>
+      <div class="sl"><div class="top"><span>Spine text size</span><span data-v="infoFontSize"></span></div><input type="range" min="6" max="24" data-k="infoFontSize"></div>
+      <div class="sl"><div class="top"><span>Spine letter spacing</span><span data-v="infoLetterSpacing"></span></div><input type="range" min="0" max="10" data-k="infoLetterSpacing"></div>
+    </div>
+
+    <div class="sec">
+      <h2>4. Colours &amp; image</h2>
+      <div class="swatches" id="swatches"></div>
+      <div class="colors">
+        <label>Cover <input type="color" data-k="bgColor"></label>
+        <label>Text <input type="color" data-k="textColor"></label>
+      </div>
+      <div class="sl"><div class="top"><span>Brightness</span><span data-v="imageBrightness"></span></div><input type="range" min="-100" max="100" data-k="imageBrightness"></div>
+      <div class="sl"><div class="top"><span>Contrast</span><span data-v="imageContrast"></span></div><input type="range" min="0" max="200" data-k="imageContrast"></div>
+      <div class="sl"><div class="top"><span>Photo size</span><span data-v="zoom"></span></div><input type="range" min="50" max="250" data-k="zoom"></div>
+      <div class="sl"><label class="f" for="blend">Blend with the cover</label>
+        <select id="blend" data-k="blendMode">
+          <option value="multiply">Multiply (classic paper look)</option>
+          <option value="normal">Normal</option>
+          <option value="screen">Screen (lighten)</option>
+          <option value="overlay">Overlay</option>
+        </select></div>
+      <label class="toggle"><input type="checkbox" data-k="grain"> Paper grain</label>
+    </div>
+
+    <button class="btn" id="bDown" style="padding:14px;font-size:13px;letter-spacing:.12em;text-transform:uppercase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M7.5 12l4.5 4.5m0 0 4.5-4.5M12 3v13.5"/></svg>Download PNG</button>
+  </aside>
+
+  <main>
+    <div class="stage" id="stage" aria-label="Cover preview. Drag to move the photo, scroll or pinch to resize it.">
+      <canvas id="cv" width="1100" height="1467"></canvas>
+      <div class="drop">Drop your photo</div>
+    </div>
+    <div class="hint">Drag the photo to move it · scroll or pinch to resize · drop a file anywhere</div>
+    <div class="foot">Sample photo: Buster Keaton, 1920, public domain. A fan-made tribute, not affiliated with Cahiers du cinéma. Made for <a href="../../">Shipmas</a> Day 11.</div>
+  </main>
+</div>
+<button class="fab" id="fab" aria-label="Download PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M7.5 12l4.5 4.5m0 0 4.5-4.5M12 3v13.5"/></svg></button>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const S = {
+  titleLine1: 'CAHIERS', titleLine2: 'CINÉMA', name: 'BUSTER\nKEATON', issueNumber: '823', date: 'NOVEMBRE 2026',
+  bgColor: '#FFED00', textColor: '#000000', imageBrightness: 0, imageContrast: 50, blendMode: 'multiply',
+  titleFontSize: 80, nameFontSize: 48, infoFontSize: 10, infoLetterSpacing: 1, zoom: 100, grain: true,
+};
+const PRESETS = [
+  ['#FFED00', '#000000', 'Yellow'], ['#E4002B', '#FFFFFF', 'Red'], ['#0057B8', '#FFFFFF', 'Blue'], ['#F2EEE3', '#111111', 'Paper'],
+  ['#F6B5C8', '#111111', 'Pink'], ['#2E8B57', '#FFFFFF', 'Green'], ['#111111', '#FFFFFF', 'Black'],
+];
+const cv = $('#cv'), stage = $('#stage');
+let photo = null;      // HTMLImageElement / canvas of the original
+let cutout = null;     // canvas: original with background alpha
+let box = null;        // bounding box of the person in the cut-out
+let bw = null;         // processed (black & white) canvas used for drawing
+let offset = {x: 0, y: 0};   // photo offset in cover units (fraction of width)
+
+/* ---------- photo processing ---------- */
+function toCanvas(img, maxSide = 1800){
+  const k = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round((img.naturalWidth || img.width) * k); c.height = Math.round((img.naturalHeight || img.height) * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+let cutBW = null;
+function processBW(){
+  const src = (cutout && $('#cutToggle').checked) ? cutout : photo;
+  if (!src) { bw = null; return; }
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  const con = S.imageContrast, f = (259 * (con + 255)) / (255 * (259 - con)), b = S.imageBrightness;
+  for (let i = 0; i < p.length; i += 4) {
+    let g = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+    g = f * (g + b - 128) + 128;
+    p[i] = p[i + 1] = p[i + 2] = g < 0 ? 0 : g > 255 ? 255 : g;
+  }
+  x.putImageData(d, 0, 0);
+  bw = c; cutBW = src === cutout ? c : null;
+}
+
+/* ---------- drawing ---------- */
+let grainTile = null;
+function grain(){
+  if (grainTile) return grainTile;
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'), d = x.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0);
+  return grainTile = c;
+}
+/* draw text with custom letter spacing (canvas letterSpacing isn't everywhere yet) */
+function spaced(x, text, px, py, sp, align = 'left'){
+  if (!sp) { x.textAlign = align; x.fillText(text, px, py); return; }
+  const chars = [...text], ws = chars.map(ch => x.measureText(ch).width);
+  const total = ws.reduce((a, b) => a + b, 0) + sp * (chars.length - 1);
+  let cx = align === 'right' ? px - total : px;
+  x.textAlign = 'left';
+  chars.forEach((ch, i) => { x.fillText(ch, cx, py); cx += ws[i] + sp; });
+  return total;
+}
+function measure(x, text, sp){ return [...text].reduce((a, ch) => a + x.measureText(ch).width, 0) + sp * Math.max(0, [...text].length - 1); }
+function draw(canvas){
+  const W = canvas.width, H = canvas.height, s = W / 550, x = canvas.getContext('2d');
+  x.save();
+  x.globalCompositeOperation = 'source-over';
+  x.fillStyle = S.bgColor; x.fillRect(0, 0, W, H);
+  // photo: fills the cover below the title band, like object-fit: cover, then zoom + drag
+  if (bw) {
+    const top = 80 * s, ah = H - top, z = S.zoom / 100;
+    let k, dx, dy;
+    if (box && bw === cutBW) {
+      // cut-out: frame the person, not the photo. About 80% of the cover tall, standing on the bottom edge,
+      // a little left of centre so the name has room on the right
+      k = Math.min(.78 * H / box.h, .98 * W / box.w) * z;
+      dx = .42 * W - (box.x + box.w / 2) * k + offset.x * W;
+      dy = H - (box.y + box.h) * k + offset.y * W;
+    } else {
+      k = Math.max(W / bw.width, ah / bw.height) * z;
+      dx = (W - bw.width * k) / 2 + offset.x * W; dy = top + (ah - bw.height * k) / 2 + offset.y * W;
+    }
+    const dw = bw.width * k, dh = bw.height * k;
+    x.globalCompositeOperation = S.blendMode === 'normal' ? 'source-over' : S.blendMode;
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(bw, dx, dy, dw, dh);
+    x.globalCompositeOperation = 'source-over';
+  }
+  const tc = S.textColor;
+  x.fillStyle = tc; x.textBaseline = 'alphabetic';
+  // spine
+  x.strokeStyle = tc + '33'; x.lineWidth = Math.max(1, s * .9);
+  x.beginPath(); x.moveTo(40 * s, 0); x.lineTo(40 * s, H); x.stroke();
+  x.save();
+  const fs = S.infoFontSize * s;
+  x.font = `700 ${fs}px Inter`;
+  x.translate(20 * s + fs * .36, H - 14 * s); x.rotate(-Math.PI / 2);
+  spaced(x, `${S.date} • N° ${S.issueNumber}     ${S.titleLine1} ${S.titleLine2}`, 0, 0, S.infoLetterSpacing * s);
+  x.restore();
+  // masthead
+  const T = S.titleFontSize * s, left = 56 * s, tsp = -0.05 * T;
+  x.font = `400 ${T}px "DM Serif Display"`;
+  const y1 = 32 * s + T * .78;
+  spaced(x, S.titleLine1, left, y1, tsp);
+  const y2 = y1 + T * .82, du = T * .22;
+  x.font = `700 ${du}px "DM Serif Display"`;
+  const duW = measure(x, 'DU', 0);
+  const duY = y2 - T * .58;
+  x.fillText('DU', left, duY);
+  x.fillRect(left, duY + du * .18, duW, Math.max(2, 2 * s * T / (80 * s)));
+  x.font = `400 ${T}px "DM Serif Display"`;
+  spaced(x, S.titleLine2, left + duW + 8 * s, y2, tsp);
+  // name, bottom right
+  const N = S.nameFontSize * s, lines = S.name.split('\n').filter((l, i, a) => l || i < a.length - 1);
+  x.font = `900 ${N}px Inter`;
+  const right = W - 40 * s, bottom = H - 40 * s;
+  lines.slice().reverse().forEach((l, i) => spaced(x, l, right, bottom - N * .12 - i * N * .98, -0.05 * N, 'right'));
+  // paper grain on top
+  if (S.grain) {
+    x.globalCompositeOperation = 'overlay'; x.globalAlpha = .22;
+    x.fillStyle = x.createPattern(grain(), 'repeat');
+    x.setTransform(s * .9, 0, 0, s * .9, 0, 0);
+    x.fillRect(0, 0, W / (s * .9), H / (s * .9));
+  }
+  x.restore();
+}
+let raf = 0;
+const render = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => draw(cv)); };
+
+/* ---------- controls ---------- */
+function bind(){
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (el.type === 'checkbox') el.checked = !!S[k]; else el.value = S[k];
+    const ev = el.type === 'range' || el.tagName === 'TEXTAREA' || el.type === 'text' || el.type === 'color' ? 'input' : 'change';
+    el.addEventListener(ev, () => {
+      let v = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if ('up' in el.dataset) { const p = el.selectionStart; v = v.toUpperCase(); el.value = v; try { el.setSelectionRange(p, p); } catch (e) {} }
+      S[k] = v; syncLabels();
+      if (k === 'imageBrightness' || k === 'imageContrast') { clearTimeout(bind.t); bind.t = setTimeout(() => { processBW(); render(); }, 40); }
+      else render();
+      if (k === 'bgColor' || k === 'textColor') markSwatch();
+    });
+  });
+  syncLabels();
+}
+function syncLabels(){ document.querySelectorAll('[data-v]').forEach(el => el.textContent = S[el.dataset.v] + (el.dataset.v === 'zoom' ? '%' : '')); }
+function setVal(k, v){ S[k] = v; const el = document.querySelector(`[data-k="${k}"]`); if (el) { if (el.type === 'checkbox') el.checked = !!v; else el.value = v; } syncLabels(); }
+function swatches(){
+  $('#swatches').innerHTML = PRESETS.map(([bg, tc, n]) => `<button class="sw" title="${n}" data-bg="${bg}" data-tc="${tc}" style="background:${bg}"><span style="color:${tc}">C</span></button>`).join('');
+  $('#swatches').querySelectorAll('.sw').forEach(b => b.onclick = () => { setVal('bgColor', b.dataset.bg); setVal('textColor', b.dataset.tc); markSwatch(); render(); });
+  markSwatch();
+}
+function markSwatch(){ $('#swatches').querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg.toLowerCase() === S.bgColor.toLowerCase() && b.dataset.tc.toLowerCase() === S.textColor.toLowerCase())); }
+
+/* ---------- loading a photo ---------- */
+function loadImage(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+async function usePhoto(src, isSample = false){
+  const img = await loadImage(src);
+  photo = toCanvas(img); cutout = null; box = null; offset = {x: 0, y: 0};
+  $('#cutToggleWrap').hidden = true; $('#bCut').disabled = false; $('#cutLabel').textContent = 'Remove background';
+  setVal('zoom', 100);
+  status(isSample ? 'Sample photo loaded. Upload your own, or remove the background.' : 'Photo loaded. Now remove the background, or keep it.');
+  processBW(); render();
+}
+$('#bUpload').onclick = () => $('#file').click();
+$('#file').onchange = e => { const f = e.target.files[0]; if (f) usePhoto(URL.createObjectURL(f)); e.target.value = ''; };
+addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) stage.classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('over'); const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (f) usePhoto(URL.createObjectURL(f)); });
+function status(t){ $('#status').textContent = t || ''; }
+
+/* ---------- background removal in the browser (MODNet portrait matting, Apache-2.0) ---------- */
+let modnet = null;
+async function loadModel(){
+  if (modnet) return modnet;
+  const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6');
+  const files = {};
+  const progress_callback = p => {
+    if (p.status === 'progress' && p.total) {
+      files[p.file] = [p.loaded, p.total];
+      const [a, b] = Object.values(files).reduce((s, [l, t]) => [s[0] + l, s[1] + t], [0, 0]);
+      $('#bar').style.display = 'block'; $('#barFill').style.width = (a / b * 100).toFixed(0) + '%';
+      status(`Downloading the model, once: ${(a / 1048576).toFixed(1)} / ${(b / 1048576).toFixed(1)} MB`);
+    }
+  };
+  const model = await T.AutoModel.from_pretrained('Xenova/modnet', {dtype: 'q8', progress_callback});
+  const processor = await T.AutoProcessor.from_pretrained('Xenova/modnet', {progress_callback});
+  return modnet = {T, model, processor};
+}
+$('#bCut').onclick = async () => {
+  if (!photo) return;
+  const btn = $('#bCut'); btn.disabled = true;
+  $('#cutLabel').innerHTML = '<span class="spin"></span> Working…';
+  try {
+    const t0 = performance.now();
+    const {T, model, processor} = await loadModel();
+    $('#bar').style.display = 'none';
+    status('Finding the person in the photo…');
+    await new Promise(r => setTimeout(r, 30));
+    const image = await T.RawImage.fromCanvas(photo);
+    const {pixel_values} = await processor(image);
+    const {output} = await model({input: pixel_values});
+    const mask = await T.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(photo.width, photo.height);
+    const c = document.createElement('canvas'); c.width = photo.width; c.height = photo.height;
+    const x = c.getContext('2d'); x.drawImage(photo, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height);
+    for (let i = 0, j = 0; i < d.data.length; i += 4, j += mask.channels) d.data[i + 3] = mask.data[j];
+    x.putImageData(d, 0, 0);
+    cutout = c;
+    // where the person is: rows / columns with enough opaque pixels
+    let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+    for (let yy = 0; yy < c.height; yy += 2) for (let xx = 0; xx < c.width; xx += 2) {
+      if (d.data[(yy * c.width + xx) * 4 + 3] > 140) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+    }
+    box = x1 > x0 ? {x: x0, y: y0, w: x1 - x0, h: y1 - y0} : null;
+    offset = {x: 0, y: 0}; setVal('zoom', 100);
+    $('#cutToggle').checked = true; $('#cutToggleWrap').hidden = false;
+    processBW(); render();
+    status(`Background removed on your device in ${((performance.now() - t0) / 1000).toFixed(1)} s.`);
+    $('#cutLabel').textContent = 'Background removed';
+  } catch (e) {
+    console.error(e);
+    status('Could not remove the background here. Try another browser, or keep the photo as it is.');
+    $('#cutLabel').textContent = 'Remove background'; btn.disabled = false;
+  }
+};
+$('#cutToggle').onchange = () => { offset = {x: 0, y: 0}; setVal('zoom', 100); processBW(); render(); };
+
+/* ---------- drag to move, wheel / pinch to zoom ---------- */
+const pts = new Map(); let last = null, pinch0 = null;
+stage.addEventListener('pointerdown', e => { if (!bw) return; stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); stage.classList.add('drag'); last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = [Math.hypot(a[0] - b[0], a[1] - b[1]), S.zoom]; } });
+stage.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  const w = stage.clientWidth;
+  if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; setVal('zoom', Math.round(Math.max(50, Math.min(250, pinch0[1] * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0[0])))); render(); return; }
+  offset.x += (e.clientX - last[0]) / w; offset.y += (e.clientY - last[1]) / w; last = [e.clientX, e.clientY]; render();
+});
+const up = e => { pts.delete(e.pointerId); if (!pts.size) stage.classList.remove('drag'); pinch0 = null; last = pts.size ? [...pts.values()][0] : null; };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+stage.addEventListener('wheel', e => { if (!bw) return; e.preventDefault(); setVal('zoom', Math.round(Math.max(50, Math.min(250, S.zoom * Math.exp(-e.deltaY * .0015))))); render(); }, {passive: false});
+
+/* ---------- export ---------- */
+async function download(){
+  const c = document.createElement('canvas'); c.width = 1650; c.height = 2200;
+  draw(c);
+  c.toBlob(b => {
+    const a = document.createElement('a');
+    a.download = `cover-${(S.issueNumber || 'design').replace(/[^\w-]+/g, '')}.png`;
+    a.href = URL.createObjectURL(b); a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
+}
+$('#bDown').onclick = download; $('#fab').onclick = download;
+
+/* ---------- start ---------- */
+bind(); swatches();
+await Promise.all(['400 80px "DM Serif Display"', '700 20px "DM Serif Display"', '900 48px Inter', '700 10px Inter'].map(f => document.fonts.load(f)));
+render();
+usePhoto('keaton.jpg', true);
+window.__cover = {S, render, setVal};
+</script>
+</body>
+</html>
