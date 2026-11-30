@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CineGlobe</title>
+<meta name="description" content="Spin the globe and see what opens in cinemas in every country, this week and next. Updated every day from TMDB, no AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#facc15;--bg:#000;--panel:#09090b;--line:#ffffff1a;--muted:#a1a1aa;--dim:#71717a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+.c{font-family:"Big Shoulders Display",Impact,sans-serif}
+a{color:inherit}
+#globe{position:fixed;inset:0}
+#globe canvas{outline:none}
+header{position:fixed;top:0;left:0;right:0;padding:24px 28px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:4}
+header>*{pointer-events:auto}
+.logo{margin:0;font-size:52px;font-weight:900;line-height:.9;letter-spacing:-.01em;text-transform:uppercase}
+.logo span{color:var(--y)}
+.back{display:inline-block;margin-bottom:8px;font-size:11px;font-weight:600;color:var(--dim);text-decoration:none;letter-spacing:.06em}
+.back:hover{color:var(--y)}
+.week{margin-top:8px;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--y)}
+.focus{text-align:right}
+.focus small{display:block;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--y);margin-bottom:2px}
+.focus b{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:.02em}
+.clock{position:fixed;left:28px;bottom:24px;pointer-events:none;z-index:4}
+.clock b{display:block;font-size:34px;font-weight:900;color:var(--y);line-height:1;letter-spacing:-.01em}
+.clock span{font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.hint{position:fixed;right:28px;bottom:24px;text-align:right;z-index:4;font-size:10px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--y);pointer-events:none}
+.hint small{display:block;margin-top:6px;letter-spacing:.08em;font-weight:500;color:var(--dim);text-transform:none;font-size:11px}
+.top{position:fixed;left:28px;top:50%;transform:translateY(-50%);z-index:4;width:200px}
+.top h2{margin:0 0 8px;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.top button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:7px 0;color:#fff;font:700 18px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;text-align:left}
+.top button:hover{color:var(--y)}
+.top button i{font-style:normal;color:var(--y);font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700}
+.tip{background:#000;border:1px solid var(--y);padding:8px 12px;border-radius:4px;box-shadow:0 10px 30px #000a}
+.tip b{display:block;font:900 20px/1 "Big Shoulders Display",sans-serif;color:var(--y);text-transform:uppercase}
+.tip span{font-size:11px;color:var(--muted)}
+
+/* panel */
+.wall{position:fixed;top:0;right:0;height:100%;width:400px;background:#000;border-left:1px solid #facc154d;z-index:6;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 60px #000}
+.wall.open{transform:none}
+.wh{padding:22px 24px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wh h2{margin:0;font:900 30px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.wh p{margin:4px 0 0;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--y)}
+.x{background:none;border:0;color:var(--dim);font-size:26px;line-height:1;cursor:pointer;padding:4px 8px}
+.x:hover{color:var(--y)}
+.wb{flex:1;overflow-y:auto}
+.wb::-webkit-scrollbar{width:4px}.wb::-webkit-scrollbar-thumb{background:var(--y);border-radius:9px}
+.day{padding:18px 24px 6px;border-bottom:1px solid #ffffff0d}
+.day h3{margin:0 0 12px;font:900 19px/1 "Big Shoulders Display",sans-serif;color:var(--y);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #facc151a;padding-bottom:6px}
+.mv{display:grid;grid-template-columns:54px 1fr;gap:12px;margin-bottom:16px}
+.mv img,.mv .np{width:54px;height:81px;object-fit:cover;border-radius:3px;background:#18181b;display:block}
+.mv .np{display:grid;place-items:center;color:#3f3f46;font:900 22px "Big Shoulders Display"}
+.mv .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mv h4{margin:0;font-size:13.5px;font-weight:800;text-transform:uppercase;line-height:1.2}
+.mv .r{color:var(--y);font:700 11px ui-monospace,Menlo,monospace;white-space:nowrap}
+.mv .o{font-size:11px;color:var(--muted);margin-top:2px;font-style:italic}
+.mv .g{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.mv p{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.mv p.full{-webkit-line-clamp:unset}
+.mv .l{display:flex;gap:14px;margin-top:6px}
+.mv .l a{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#facc1580;text-decoration:none}
+.mv .l a:hover{color:var(--y)}
+.empty{padding:60px 30px;text-align:center;color:var(--dim)}
+.empty b{display:block;font:900 22px "Big Shoulders Display";letter-spacing:.1em;text-transform:uppercase;color:#52525b;margin-bottom:8px}
+.wf{padding:12px 20px;background:var(--panel);border-top:1px solid var(--line);font:10px/1.5 ui-monospace,Menlo,monospace;color:#52525b}
+.wf a{color:#71717a}
+.credit{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;font-size:10px;color:#52525b;text-align:center;max-width:420px}
+.credit a{color:#71717a}
+.loading{position:fixed;inset:0;display:grid;place-items:center;z-index:3;color:var(--y);font:900 22px "Big Shoulders Display";letter-spacing:.3em;text-transform:uppercase;pointer-events:none;transition:opacity .5s}
+@media (max-width:820px){
+  header{padding:16px}
+  .logo{font-size:38px}
+  .focus,.top,.credit{display:none}
+  .clock{left:16px;bottom:16px}.clock b{font-size:26px}
+  .hint{right:16px;bottom:16px;letter-spacing:.2em}.hint small{display:none}
+  .wall{top:auto;bottom:0;width:100%;height:72%;border-left:0;border-top:1px solid #facc154d;transform:translateY(100%);border-radius:14px 14px 0 0}
+}
+@media (prefers-reduced-motion: reduce){.wall{transition:none}}
+</style>
+</head>
+<body>
+<div id="globe"></div>
+<div class="loading" id="loading">Loading the world…</div>
+
+<header>
+  <div>
+    <a class="back" href="../../">← SHIPMAS · DAY 12</a>
+    <h1 class="logo c">Cine<span>Globe</span></h1>
+    <div class="week" id="week"></div>
+  </div>
+  <div class="focus" id="focus" hidden><small>Current focus</small><b class="c" id="focusName"></b></div>
+</header>
+
+<nav class="top" id="top" aria-label="Busiest countries"><h2>Most openings</h2><div id="topList"></div></nav>
+
+<div class="clock"><b class="c" id="time"></b><span id="date"></span></div>
+<div class="hint" id="hint">Drag to explore cinema regions<small>Click a country to see what opens there</small></div>
+<div class="credit">Film data from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, updated daily. This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
+
+<aside class="wall" id="wall" aria-live="polite">
+  <div class="wh"><div><h2 id="wName"></h2><p id="wSub">Release schedule</p></div><button class="x" id="close" aria-label="Close">×</button></div>
+  <div class="wb" id="wBody"></div>
+  <div class="wf" id="wFoot"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const fmtDay = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', o);
+
+// clock
+function tick(){ const n = new Date(); $('#time').textContent = n.toLocaleTimeString('en-GB', {hour12: false}); $('#date').textContent = n.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}); }
+tick(); setInterval(tick, 1000);
+
+let DATA = {countries: {}, movies: {}}, FEATURES = [], selected = null, hover = null, maxN = 1;
+const count = iso => (DATA.totals && DATA.totals[iso]) || (DATA.countries[iso] || []).length;
+
+const world = Globe({animateIn: true})($('#globe'))
+  .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe@2.45.6/example/img/earth-dark.jpg')
+  .backgroundColor('#000000')
+  .showAtmosphere(true).atmosphereColor('#facc15').atmosphereAltitude(0.12)
+  .polygonAltitude(d => d === selected ? 0.05 : d === hover ? 0.025 : 0.01)
+  .polygonCapColor(d => {
+    const n = count(d.properties.iso);
+    if (d === selected) return 'rgba(250,204,21,0.85)';
+    if (!n) return 'rgba(250,204,21,0.03)';
+    return `rgba(250,204,21,${(0.12 + 0.5 * Math.sqrt(n / maxN)).toFixed(3)})`;
+  })
+  .polygonSideColor(() => 'rgba(0,0,0,0.15)')
+  .polygonStrokeColor(() => '#facc15')
+  .polygonLabel(d => { const n = count(d.properties.iso); return `<div class="tip"><b>${esc(d.properties.name)}</b><span>${n ? `${n} opening${n > 1 ? 's' : ''} this fortnight` : 'No listings this fortnight'}</span></div>`; })
+  .onPolygonHover(d => { hover = d; world.polygonAltitude(world.polygonAltitude()); document.body.style.cursor = d ? 'pointer' : ''; })
+  .onPolygonClick((d, e, {lat, lng}) => select(d, lat, lng))
+  .polygonsTransitionDuration(300);
+world.controls().autoRotate = true; world.controls().autoRotateSpeed = 0.45;
+world.pointOfView({lat: 30, lng: 10, altitude: 2.3});
+const fit = () => world.width(innerWidth).height(innerHeight);
+addEventListener('resize', fit); fit();
+['pointerdown', 'wheel'].forEach(ev => $('#globe').addEventListener(ev, () => { world.controls().autoRotate = false; }, {passive: true}));
+
+function centroid(f){
+  // centre of the largest ring's bounding box: good enough to fly to
+  const rings = f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map(p => p[0]);
+  const ring = rings.sort((a, b) => b.length - a.length)[0];
+  const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]);
+  return {lng: (Math.min(...xs) + Math.max(...xs)) / 2, lat: (Math.min(...ys) + Math.max(...ys)) / 2};
+}
+function select(f, lat, lng){
+  if (!f) return;
+  selected = f; world.controls().autoRotate = false;
+  if (lat == null) ({lat, lng} = centroid(f));
+  world.pointOfView({lat, lng: lng + (innerWidth > 820 ? 18 : 0), altitude: 1.7}, 900);
+  world.polygonCapColor(world.polygonCapColor()).polygonAltitude(world.polygonAltitude());
+  $('#focus').hidden = false; $('#focusName').textContent = f.properties.name;
+  $('#hint').style.display = 'none';
+  renderWall(f.properties);
+  $('#wall').classList.add('open');
+  history.replaceState(null, '', '#' + f.properties.iso);
+}
+function closeWall(){
+  $('#wall').classList.remove('open'); selected = null; $('#focus').hidden = true; $('#hint').style.display = '';
+  world.polygonCapColor(world.polygonCapColor()).polygonAltitude(world.polygonAltitude());
+  history.replaceState(null, '', location.pathname);
+}
+$('#close').onclick = closeWall;
+addEventListener('keydown', e => { if (e.key === 'Escape') closeWall(); });
+
+function renderWall({name, iso}){
+  const rows = DATA.countries[iso] || [];
+  $('#wName').textContent = name;
+  const total = count(iso);
+  $('#wSub').textContent = rows.length ? (total > rows.length ? `${total} openings · top ${rows.length} shown` : `${rows.length} opening${rows.length > 1 ? 's' : ''} · this week & next`) : 'Release schedule';
+  if (!rows.length) {
+    $('#wBody').innerHTML = `<div class="empty"><b>No listings found</b>TMDB has no cinema openings for ${esc(name)} between ${fmtDay(DATA.from, {day: 'numeric', month: 'short'})} and ${fmtDay(DATA.to, {day: 'numeric', month: 'short'})}.</div>`;
+  } else {
+    const byDay = {};
+    rows.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
+    $('#wBody').innerHTML = Object.keys(byDay).sort().map(day => `<div class="day"><h3>${fmtDay(day, {weekday: 'short', day: 'numeric', month: 'short'})}</h3>${byDay[day].map(r => {
+      const m = DATA.movies[r.id];
+      const orig = m.original && m.original !== m.title ? `<div class="o">${esc(m.original)}</div>` : '';
+      return `<div class="mv">${m.poster ? `<img loading="lazy" src="https://image.tmdb.org/t/p/w154${m.poster}" alt="">` : `<div class="np">?</div>`}
+        <div><div class="t"><h4>${esc(m.title)}</h4><span class="r">${m.votes >= 5 ? '★ ' + m.rating.toFixed(1) : 'NEW'}</span></div>${orig}
+        <div class="g">${[...(m.genres || []), m.runtime ? m.runtime + ' min' : ''].filter(Boolean).map(g => `<span>${esc(g)}</span>`).join('')}</div>
+        ${m.overview ? `<p title="Show more">${esc(m.overview)}</p>` : ''}
+        <div class="l"><a href="https://www.themoviedb.org/movie/${r.id}" target="_blank" rel="noopener">TMDB ↗</a>${m.imdb ? `<a href="https://www.imdb.com/title/${esc(m.imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>` : ''}</div></div></div>`;
+    }).join('')}</div>`).join('');
+    $('#wBody').querySelectorAll('.mv p').forEach(p => p.onclick = () => p.classList.toggle('full'));
+  }
+  $('#wBody').scrollTop = 0;
+  $('#wFoot').innerHTML = `REGION: ${esc(iso)} · DATA: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> · UPDATED ${esc((DATA.generated || '').replace('T', ' '))}`;
+}
+
+Promise.all([fetch('countries.geojson').then(r => r.json()), fetch('releases.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null)])
+  .then(([geo, data]) => {
+    FEATURES = geo.features;
+    if (data) DATA = data;
+    maxN = Math.max(1, ...Object.keys(DATA.countries).map(count));
+    world.polygonsData(FEATURES);
+    if (DATA.from) $('#week').textContent = `In cinemas this week & next · ${fmtDay(DATA.from, {day: 'numeric', month: 'short'})} – ${fmtDay(DATA.to, {day: 'numeric', month: 'short'})}`;
+    // busiest countries
+    const names = Object.fromEntries(FEATURES.map(f => [f.properties.iso, f]));
+    const top = Object.keys(DATA.countries).filter(iso => names[iso]).sort((a, b) => count(b) - count(a)).slice(0, 8);
+    $('#topList').innerHTML = top.map(iso => `<button data-iso="${iso}">${esc(names[iso].properties.name)}<i>${count(iso)}</i></button>`).join('');
+    $('#topList').querySelectorAll('button').forEach(b => b.onclick = () => select(names[b.dataset.iso]));
+    if (!top.length) $('#top').hidden = true;
+    $('#loading').style.opacity = 0; setTimeout(() => $('#loading').remove(), 600);
+    // open a country from the link (#SE), otherwise just look at the visitor's part of the world
+    const want = location.hash.slice(1).toUpperCase() || null;
+    if (want && names[want]) setTimeout(() => select(names[want]), 600);
+    else {
+      const region = (navigator.language.split('-')[1] || '').toUpperCase();
+      if (names[region]) { const c = centroid(names[region]); world.pointOfView({...c, altitude: 2.3}, 1500); }
+    }
+  });
+</script>
+</body>
+</html>

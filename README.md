@@ -30,7 +30,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 09 | Nov 24 | [SmallTalk](#day-09--smalltalk) | ✅ Shipped |
 | 10 | Nov 26 | [Podcast Desk](#day-10--podcast-desk) | ✅ Shipped |
 | 11 | Nov 28 | [Cinema Cover Studio](#day-11--cinema-cover-studio) | ✅ Shipped |
-| 12 | Nov 30 | — | 🔒 |
+| 12 | Nov 30 | [CineGlobe](#day-12--cineglobe) | ✅ Shipped |
 | 13 | Dec 2 | — | 🔒 |
 | 14 | Dec 4 | — | 🔒 |
 | 15 | Dec 6 | — | 🔒 |
@@ -193,3 +193,16 @@ Put yourself on the cover of a film magazine, in the style of *Cahiers du ciném
 A fan-made tribute, not affiliated with *Cahiers du cinéma*.
 
 ![Day 11](docs/screenshots/day-11.png)
+
+## Day 12 · CineGlobe
+
+**Shipped Nov 30** · [Spin the globe](https://lesley-qing-gu.github.io/ChristmasChallenge/days/12/) · Source: [`days/12/`](days/12)
+
+What's opening in cinemas in every country, this week and next. A no-AI rebuild of my [CineGlobe](https://github.com/Lesley-Qing-Gu/CineGlobe), which used to ask Gemini to search the web on every click.
+
+- **What it does:** spin a 3D globe where each country glows brighter the more films open there, click one for its release schedule (posters, ratings, genres, runtime, synopsis, links to TMDB and IMDb), or jump to the busiest cinema countries. Links like `#SE` open a country directly.
+- **How it's built:** a small standard-library Python script asks TMDB which films open in each of 175 countries between Monday this week and Sunday next week, adds each film's local release date and details, and writes one static JSON file. A GitHub Action runs it every morning and commits the result, so visitors need no key. The globe is globe.gl with Natural Earth country shapes.
+- **What I learned:** the AI call was standing in for a database that already exists. Swapping it for real data made the app faster, free to run, and right.
+- **Stack:** globe.gl (three.js), plain HTML/CSS/JS, Python, TMDB API, GitHub Actions, GitHub Pages. This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+![Day 12](docs/screenshots/day-12.png)

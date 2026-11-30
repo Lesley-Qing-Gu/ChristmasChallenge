@@ -69,7 +69,7 @@ const DAYS = [
   {
     "day": 12,
     "date": "2026-11-30",
-    "title": "Mystery gift",
+    "title": "CineGlobe",
     "path": "days/12/"
   },
   {
