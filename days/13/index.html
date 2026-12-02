@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cahiers Q&amp;A</title>
+<meta name="description" content="Ask ten scanned issues of Cahiers du cinéma questions in English or Chinese, and get answers with issue and page for every claim. Shipmas Day 13.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* Same look as the private Q&A page: ten covers that spread into a wall as you scroll, mono type for the apparatus,
+   a reading serif for answers, and the 1951 cover yellow. */
+:root {
+  --paper: #fafafa; --ink: #111111; --mute: #8a8a8a; --rule: #dcdcdc; --card: #ffffff;
+  --yellow: #f4c518; --yellow-text: #b8890a; --on-yellow: #111111; --sheet: #ffffff; --soft: #555555;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace;
+  --serif: "Newsreader", Georgia, "Songti SC", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121212; --ink: #ededed; --mute: #8d8d8d; --rule: #2a2a2a; --sheet: #1b1b1b; --card: #181818; --soft: #b5b5b5; --yellow-text: #f4c518; color-scheme: dark } }
+:root[data-theme="dark"] { --paper: #121212; --ink: #ededed; --mute: #8d8d8d; --rule: #2a2a2a; --sheet: #1b1b1b; --card: #181818; --soft: #b5b5b5; --yellow-text: #f4c518; color-scheme: dark }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 13px/1.5 var(--mono); -webkit-font-smoothing: antialiased; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+[hidden] { display: none !important; }
+a { color: inherit; }
+.bracket { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; }
+.bracket::before { content: "[ "; } .bracket::after { content: " ]"; }
+.bracket:hover, .bracket:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
+
+/* top bar */
+.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px); padding-bottom: 10px; text-transform: uppercase; letter-spacing: .04em;
+  background: linear-gradient(var(--paper) 70%, transparent); }
+.bar .r { justify-self: end; color: var(--mute); text-decoration: none; }
+.bar .r:hover { color: var(--ink); }
+.bar.solid { background: var(--paper); box-shadow: 0 3px 0 var(--yellow); }
+.bar nav { display: flex; gap: 14px; }
+@media (max-width: 640px) { .bar { grid-template-columns: 1fr; justify-items: center; font-size: 11px; } .bar > div:first-child, .bar .r { display: none; } .bar nav { gap: 8px; } }
+body { overflow-x: hidden; }
+
+/* act one: covers */
+.covers { position: relative; height: 230vh; }
+.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.cover { position: absolute; left: 50%; top: 50%; width: var(--w); margin: calc(var(--w) * -0.675) 0 0 calc(var(--w) / -2);
+  transform: translate(calc(var(--cx) * (1 - var(--p)) + var(--gx) * var(--p)), calc(var(--cy) * (1 - var(--p)) + var(--gy) * var(--p)))
+             scale(calc(1 + .32 * var(--p)));
+  color: var(--ink); }
+.cover img { display: block; width: 100%; aspect-ratio: 520 / 702; object-fit: cover; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.cover .cap { position: absolute; bottom: 100%; left: 0; right: 0; display: flex; justify-content: space-between; gap: 6px;
+  font-size: 9px; letter-spacing: .03em; padding-bottom: 4px; opacity: var(--p); white-space: nowrap; }
+.hint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); text-align: center; color: var(--mute);
+  text-transform: uppercase; letter-spacing: .06em; opacity: calc(1 - var(--p) * 3); margin: 0; }
+.intro { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 70px); text-align: center; opacity: calc(1 - var(--p) * 3); margin: 0; padding: 0 16px; }
+.intro h1 { margin: 0; font: 300 clamp(30px, 5vw, 52px)/1.1 var(--serif); }
+.intro h1 i { color: var(--yellow-text); }
+.intro p { margin: 10px 0 0; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
+.covers.static { height: auto; }
+.covers.static .stage { position: static; height: auto; overflow: visible; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 34px 18px; padding: calc(env(safe-area-inset-top, 0px) + 84px) max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+.covers.static .cover { position: relative; left: auto; top: auto; width: auto; margin: 0; transform: none; }
+.covers.static .cap { opacity: 1; }
+.covers.static .hint { display: none; }
+.covers.static .intro { position: static; grid-column: 1 / -1; opacity: 1; padding: 0 0 6px; }
+
+/* sections */
+.sec { border-top: 8px solid var(--yellow); padding-block: 64px; }
+.in { max-width: 980px; margin: 0 auto; }
+.kick { text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 0 0 10px; }
+.sec h2 { margin: 0 0 12px; font: 300 clamp(28px, 4vw, 40px)/1.15 var(--serif); }
+.sec h2 i { color: var(--yellow-text); }
+.lead { font: 18px/1.65 var(--serif); max-width: 680px; margin: 0 0 28px; }
+video { display: block; width: 100%; aspect-ratio: 16/9; background: #000; box-shadow: 0 20px 50px rgba(0,0,0,.18); }
+.vcap { color: var(--mute); margin-top: 10px; }
+
+/* how it works */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 900px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+.step { background: var(--card); border: 1px solid var(--rule); padding: 16px 16px 18px; }
+.step .n { color: var(--yellow-text); font-weight: 600; letter-spacing: .1em; }
+.step h3 { margin: 6px 0 6px; font: 500 15px/1.3 var(--mono); }
+.step p { margin: 0; color: var(--soft); font-size: 12.5px; line-height: 1.55; }
+.step b { color: var(--ink); font-weight: 600; background: linear-gradient(transparent 60%, color-mix(in srgb, var(--yellow) 55%, transparent) 60%); }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid var(--rule); text-transform: uppercase; letter-spacing: .05em; color: var(--mute); }
+.stats b { color: var(--ink); font: 500 22px var(--serif); margin-right: 6px; letter-spacing: 0; }
+
+/* the ask page, as designed (private) */
+.ask-in { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.hello { margin: 0 0 6px; text-align: center; font: 300 clamp(24px, 3.6vw, 30px)/1.25 var(--serif); }
+.hello .mark { color: var(--yellow-text); }
+.you { align-self: flex-end; max-width: 85%; background: color-mix(in srgb, var(--ink) 8%, var(--paper)); padding: 10px 14px; border-radius: 16px; font: 15px/1.5 var(--sans); }
+.bot .tools { color: var(--mute); font-size: 12px; margin-bottom: 10px; display: grid; gap: 2px; }
+.bot .tools div::before { content: "— "; }
+.answer { font: 18px/1.7 var(--serif); }
+.answer p { margin: 0 0 .75em; } .answer ul { margin: 0 0 .75em; padding-left: 1.2em; } .answer li { margin-bottom: .35em; }
+.cite { display: inline-block; margin: 0 2px; padding: 0 5px; background: var(--yellow); color: var(--on-yellow); font: 500 10.5px/1.7 var(--mono); letter-spacing: .03em; vertical-align: 2px; }
+.example { color: var(--mute); text-transform: uppercase; letter-spacing: .06em; text-align: center; }
+.composer { background: var(--sheet); border: 1px solid var(--rule); border-radius: 18px; padding: 12px 10px 10px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.05); margin-top: 10px; }
+textarea { display: block; width: 100%; resize: none; border: 0; background: transparent; color: var(--ink); font: 14px/1.5 var(--sans); padding: 2px 4px 0 0; min-height: 22px; }
+textarea:focus-visible { outline: none; }
+@media (max-width: 560px) { textarea { font-size: 16px; } }
+.row { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.chip { font: 12px/1 var(--sans); color: var(--soft); border: 1px solid var(--rule); border-radius: 999px; padding: 6px 10px; }
+.grow { flex: 1; }
+.send { width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: var(--yellow); color: var(--on-yellow); }
+.private { display: none; text-align: center; font: 15px/1.6 var(--sans); background: var(--yellow); color: var(--on-yellow); padding: 12px 16px; border-radius: 12px; }
+.private.show { display: block; }
+.dm { text-align: center; margin-top: 6px; font: 16px/1.6 var(--sans); }
+.dm a { font-weight: 600; text-decoration: underline 3px var(--yellow); text-underline-offset: 4px; }
+footer { text-align: center; color: var(--mute); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 26px 16px 40px; line-height: 1.8; }
+@media (prefers-reduced-motion: reduce) { video { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="bar gutter" id="bar">
+  <div>Cahiers Q&amp;A</div>
+  <nav><a class="bracket" href="#top">Covers</a><a class="bracket" href="#watch">Watch</a><a class="bracket" href="#how">How</a><a class="bracket" href="#ask">Ask</a></nav>
+  <a class="r" href="../../">Shipmas · Day 13</a>
+</header>
+
+<section class="covers" id="top" aria-label="The ten covers">
+  <div class="stage" id="stage">
+    <div class="intro"><h1>Ask <i>Cahiers du cinéma</i> anything</h1><p>Ten 2026 issues · scanned, read and indexed on my Mac</p></div>
+    <p class="hint">Scroll ↓</p>
+  </div>
+</section>
+
+<section class="sec gutter" id="watch">
+  <div class="in">
+    <p class="kick">Shipmas · Day 13</p>
+    <h2>Watch it answer</h2>
+    <p class="lead">I asked, in English, how <i>Cahiers</i> reviewed Ryûsuke Hamaguchi's <i>Soudain</i>. It looked up the name, found the review in issue 833, read it, and answered with the critic, short quotes in French, and the issue and page for every claim.</p>
+    <video controls preload="metadata" poster="demo.jpg" playsinline><source src="demo.mp4" type="video/mp4"></video>
+    <p class="vcap">About a minute, sound on.</p>
+  </div>
+</section>
+
+<section class="sec gutter" id="how">
+  <div class="in">
+    <p class="kick">How it works</p>
+    <h2>From scanned pages to answers <i>with citations</i></h2>
+    <p class="lead">Everything up to the question runs on my Mac. The hard part isn't the AI; it's turning a scanned French magazine into clean, searchable articles.</p>
+    <div class="steps">
+      <div class="step"><div class="n">01 · SCAN</div><h3>Scanned issues</h3><p>Ten issues, <b>about 1,000 pages</b>. Each two-page spread is cut into left and right pages.</p></div>
+      <div class="step"><div class="n">02 · OCR</div><h3>Read the French</h3><p><b>Apple Vision</b> on the Mac. Every line keeps its position on the page.</p></div>
+      <div class="step"><div class="n">03 · ORDER</div><h3>Reading order</h3><p>Magazine pages have <b>several columns</b>. Lines are re-sorted column by column, and drop caps are glued back on.</p></div>
+      <div class="step"><div class="n">04 · TAG</div><h3>Label every line</h3><p>Title, body, caption, credits, byline, header, ad… so <b>only the real text</b> gets indexed.</p></div>
+      <div class="step"><div class="n">05 · SEGMENT</div><h3>Cut into articles</h3><p>Table of contents and headings give <b>678 articles</b> in 20 sections, with their authors, even when signed with initials.</p></div>
+      <div class="step"><div class="n">06 · NAMES</div><h3>People and films</h3><p><b>2,184 people</b> and <b>609 films</b>, with Chinese names from Wikidata, so you can ask in Chinese.</p></div>
+      <div class="step"><div class="n">07 · INDEX</div><h3>Passages + search</h3><p><b>4,233 passages</b> of about 800 characters, searched in the browser with MiniSearch: accent-folding, fuzzy.</p></div>
+      <div class="step"><div class="n">08 · ASK</div><h3>Claude reads, then answers</h3><p>Claude calls the page's own tools (find a name, search passages, read an article, list contents) and cites <b>issue + page</b>.</p></div>
+    </div>
+    <div class="stats"><span><b>10</b>issues</span><span><b>~1,000</b>pages</span><span><b>678</b>articles</span><span><b>4,233</b>passages</span><span><b>2,184</b>people</span><span><b>609</b>films</span></div>
+  </div>
+</section>
+
+<section class="sec gutter" id="ask">
+  <div class="ask-in">
+    <h2 class="hello">Ask the ten issues of <i class="mark">Cahiers du cinéma</i></h2>
+    <p class="example">Example answer, shortened</p>
+    <div class="you">How did Cahiers du cinéma review Ryûsuke Hamaguchi's Soudain?</div>
+    <div class="bot">
+      <div class="tools"><div>Looked up “Hamaguchi”: Ryûsuke Hamaguchi</div><div>Read 833-22 “Soudain de Ryûsuke Hamaguchi · Drive my care”</div></div>
+      <div class="answer">
+        <p>Warmly. Fernando Ganzo Cuesta reviewed it in the <i>Films du mois</i> section of N°833 <span class="cite">833 · p.38</span>.</p>
+        <ul>
+          <li>The film is only interested in what “overflows” (<i>ce qui déborde</i>): feeling spilling from the private into the public <span class="cite">833 · p.38</span>.</li>
+          <li>Its critique of liberalism is “slightly utopian, but never naive” (<i>légèrement utopiste, mais jamais naïve</i>) <span class="cite">833 · p.39</span>.</li>
+          <li>It contains “the most beautiful shot of 2026” (<i>le plus beau plan de 2026</i>): a young man running alongside a tram, shouting <span class="cite">833 · p.39</span>.</li>
+          <li>For an excessive film, “hard to imagine one more welcoming” (<i>difficile d'imaginer plus accueillant</i>) <span class="cite">833 · p.39</span>.</li>
+        </ul>
+      </div>
+    </div>
+    <form class="composer" id="form" autocomplete="off">
+      <label for="q" hidden>Question</label>
+      <textarea id="q" rows="1" placeholder="Ask anything, e.g. who reviewed Hamnet?"></textarea>
+      <div class="row"><span class="chip">All ten issues</span><span class="grow"></span>
+        <button class="send" type="submit" aria-label="Ask"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    </form>
+    <div class="private" id="private">This is the design only. The magazine is copyrighted, so the working Q&amp;A is private: message me for a link.</div>
+    <p class="dm">Want to try it? <a href="https://www.linkedin.com/in/qing-gu-072167322" target="_blank" rel="noopener">Message me on LinkedIn</a> and I'll share a link.</p>
+  </div>
+</section>
+
+<footer>An unofficial personal reading tool. The magazine and its covers © Cahiers du cinéma; nothing from the issues is published here.<br>
+  <a href="../../">Shipmas</a> · one tiny product every two days · Lesley Qing Gu</footer>
+
+<script>
+const ISSUES = [827, 828, 829, 830, 831, 832, 833, 834, 835, 836];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul–Aug", "Sep", "Oct", "Nov"];
+const stage = document.getElementById("stage"), coversEl = document.querySelector(".covers"), bar = document.getElementById("bar");
+ISSUES.forEach((n, i) => {
+  const d = document.createElement("div");
+  d.className = "cover";
+  d.innerHTML = `<span class="cap"><span>N°${n}</span><span>${MONTHS[i]}</span></span><img src="covers/${n}.jpg" alt="Cover of Cahiers du cinéma N°${n}" loading="lazy">`;
+  stage.append(d);
+});
+// cluster (1-3-3-2-1, like a hand of cards) that spreads into two staggered rows of five as you scroll
+const CLUSTER = [[0, -2], [-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-.5, 1], [.5, 1], [0, 2]];
+function layout() {
+  const narrow = innerWidth < 700 || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  coversEl.classList.toggle("static", narrow);
+  if (narrow) return onScroll();
+  const w = Math.min(104, innerWidth / 11, innerHeight / 10.2), h = w * 1.35;
+  stage.querySelectorAll(".cover").forEach((el, i) => {
+    const [cx, cy] = CLUSTER[i], col = i % 5, row = Math.floor(i / 5);
+    el.style.setProperty("--w", w + "px");
+    el.style.setProperty("--cx", cx * w * 1.06 + "px"); el.style.setProperty("--cy", (cy * h * 1.06 + h * .95) + "px");
+    el.style.setProperty("--gx", (col - 2) * Math.min(innerWidth * .19, w * 2.6) + "px");
+    el.style.setProperty("--gy", ((row - .5) * h * 1.75 + (col % 2 ? h * .32 : -h * .12)) + "px");
+  });
+  onScroll();
+}
+function onScroll() {
+  const r = coversEl.getBoundingClientRect(), span = coversEl.offsetHeight - innerHeight;
+  const t = span > 0 ? Math.min(1, Math.max(0, -r.top / (span * .7))) : 1;
+  coversEl.style.setProperty("--p", (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2).toFixed(4));
+  bar.classList.toggle("solid", document.getElementById("watch").getBoundingClientRect().top <= bar.offsetHeight);
+}
+coversEl.style.setProperty("--p", 0);
+addEventListener("scroll", () => requestAnimationFrame(onScroll), { passive: true });
+addEventListener("resize", layout);
+layout();
+// the composer is the real design, but this page doesn't answer: say so
+document.getElementById("form").addEventListener("submit", e => { e.preventDefault(); document.getElementById("private").classList.add("show"); });
+document.getElementById("q").addEventListener("focus", () => document.getElementById("private").classList.add("show"));
+</script>
+</body>
+</html>

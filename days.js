@@ -75,7 +75,7 @@ const DAYS = [
   {
     "day": 13,
     "date": "2026-12-02",
-    "title": "Mystery gift",
+    "title": "Cahiers Q&A",
     "path": "days/13/"
   },
   {

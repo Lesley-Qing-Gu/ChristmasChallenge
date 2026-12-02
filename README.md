@@ -31,7 +31,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 10 | Nov 26 | [Podcast Desk](#day-10--podcast-desk) | ✅ Shipped |
 | 11 | Nov 28 | [Cinema Cover Studio](#day-11--cinema-cover-studio) | ✅ Shipped |
 | 12 | Nov 30 | [CineGlobe](#day-12--cineglobe) | ✅ Shipped |
-| 13 | Dec 2 | — | 🔒 |
+| 13 | Dec 2 | [Cahiers Q&A](#day-13--cahiers-qa) | ✅ Shipped |
 | 14 | Dec 4 | — | 🔒 |
 | 15 | Dec 6 | — | 🔒 |
 | 16 | Dec 8 | — | 🔒 |
@@ -206,3 +206,18 @@ What's opening in cinemas in every country, this week and next. A no-AI rebuild 
 - **Stack:** globe.gl (three.js), plain HTML/CSS/JS, Python, TMDB API, GitHub Actions, GitHub Pages. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ![Day 12](docs/screenshots/day-12.png)
+
+## Day 13 · Cahiers Q&A
+
+**Shipped Dec 2** · [See the design and demo](https://lesley-qing-gu.github.io/ChristmasChallenge/days/13/) · Page: [`days/13/`](days/13)
+
+Ask ten scanned 2026 issues of *Cahiers du cinéma* questions in English, Chinese or French, and get answers with the issue and page for every claim. The magazine is copyrighted, so the working Q&A is private; this page shows the design, a demo and how it works. Message me for a link.
+
+- **What it does:** you ask, for example, how *Cahiers* reviewed Hamaguchi's *Soudain*; Claude looks up the name, finds and reads the review, and answers with the critic, section, short French quotes with translations, and a citation for every claim.
+- **How it's built:** ~1,000 scanned pages are OCR'd on the Mac with Apple Vision, put back into reading order column by column, every line is labelled (title, body, caption, credits, byline, ad…), and the issues are cut into 678 articles with their authors. 2,184 people and 609 films get Chinese names from Wikidata. 4,233 passages are searched in the browser with MiniSearch, and Claude answers by calling the page's own search tools.
+- **What I learned:** the hard part of a RAG over a scanned magazine isn't the model, it's getting clean articles out of multi-column OCR. And deciding what not to publish matters as much as what to build.
+- **Stack:** Python, Apple Vision (ocrmac), PyMuPDF, spaCy, Wikidata, MiniSearch, Claude, plain HTML/CSS/JS.
+
+An unofficial personal reading tool, not affiliated with *Cahiers du cinéma*.
+
+![Day 13](docs/screenshots/day-13.png)
