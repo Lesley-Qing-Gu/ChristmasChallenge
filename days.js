@@ -81,7 +81,7 @@ const DAYS = [
   {
     "day": 14,
     "date": "2026-12-04",
-    "title": "Mystery gift",
+    "title": "Guobao Garden Packs",
     "path": "days/14/"
   },
   {

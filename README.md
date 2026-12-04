@@ -32,7 +32,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 11 | Nov 28 | [Cinema Cover Studio](#day-11--cinema-cover-studio) | ✅ Shipped |
 | 12 | Nov 30 | [CineGlobe](#day-12--cineglobe) | ✅ Shipped |
 | 13 | Dec 2 | [Cahiers Q&A](#day-13--cahiers-qa) | ✅ Shipped |
-| 14 | Dec 4 | — | 🔒 |
+| 14 | Dec 4 | [Guobao Garden Packs](#day-14--guobao-garden-packs) | ✅ Shipped |
 | 15 | Dec 6 | — | 🔒 |
 | 16 | Dec 8 | — | 🔒 |
 | 17 | Dec 10 | — | 🔒 |
@@ -221,3 +221,16 @@ Ask ten scanned 2026 issues of *Cahiers du cinéma* questions in English, Chines
 An unofficial personal reading tool, not affiliated with *Cahiers du cinéma*.
 
 ![Day 13](docs/screenshots/day-13.png)
+
+## Day 14 · Guobao Garden Packs
+
+**Shipped Dec 4** · [Open a pack](https://lesley-qing-gu.github.io/ChristmasChallenge/days/14/) · Source: [`days/14/`](days/14)
+
+A pixel-art card pack made from our group chat's 2026: 47 friends, 47 award cards, five packs per browser.
+
+- **What it does:** shake the pack, tear it open and flip a card: a pixel fruit, vegetable or flower with an award from the year's chat (Chatterbox of the Year, Chief Cinephile, Comeback King, Night Owl…), eight stat bars and a skill. Each browser gets 5 packs, one card each, no repeats, and keeps them in an album. English by default, with a 中文 switch.
+- **How it's built:** one HTML file. The pack, card backs and all 47 sprites are 16×16 pixel grids drawn on canvas in code, with outlines and shading added programmatically. Cards are rendered from a JSON list of awards; draws use `crypto.getRandomValues` and are saved to localStorage before the animation, so reloading can't re-roll.
+- **What I learned:** a year-in-review lands best when it's small and personal, and a five-pack limit turns it into something people compare.
+- **Stack:** plain HTML/CSS/JS, Canvas 2D, Press Start 2P, localStorage, GitHub Pages.
+
+![Day 14](docs/screenshots/day-14.png)

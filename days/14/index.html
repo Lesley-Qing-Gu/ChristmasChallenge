@@ -1,0 +1,3620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>果宝园卡包</title>
+<meta name="description" content="果宝园 2026 年度颁奖卡：47 位园丁，47 张像素风颁奖卡，每个浏览器可以开 5 包。Shipmas Day 14.">
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1d1a24; --sky: #16223a; --sky2: #20335a; --text: #fff6e0; --muted: #a9b8d4; --gold: #ffd23f; --grass: #4fb34a; --grass2: #2f7d3a; --soil: #6e4520; --btn: #ff5c5c; --k: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #1d1a24; --sky: #16223a; --sky2: #20335a; --text: #fff6e0; --muted: #a9b8d4; } }
+:root[data-theme="dark"] { --ink: #1d1a24; --sky: #16223a; --sky2: #20335a; --text: #fff6e0; --muted: #a9b8d4; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--sky); color: var(--text); font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; min-height: 100vh; overflow-x: hidden;
+  background-image: linear-gradient(rgba(255,255,255,.03) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.03) 2px, transparent 2px);
+  background-size: 16px 16px; }
+.sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.sky i { position: absolute; width: 4px; height: 4px; background: #fff6e0; opacity: .5; animation: tw 3s steps(2) infinite; }
+@keyframes tw { 50% { opacity: .1; } }
+.ground { position: fixed; left: 0; right: 0; bottom: 0; height: 28px; z-index: 0; pointer-events: none;
+  background: linear-gradient(var(--grass) 0 8px, var(--grass2) 8px 12px, var(--soil) 12px); }
+.ground::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px;
+  background: repeating-linear-gradient(90deg, transparent 0 8px, var(--grass) 8px 12px, transparent 12px 20px, var(--grass) 20px 24px, transparent 24px 32px); }
+main { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 24px 16px 72px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+h1 { margin: 6px 0 0; font-size: clamp(30px, 8vw, 44px); font-weight: 900; letter-spacing: 4px; color: #fff;
+  text-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink), 3px 3px var(--ink), -3px -3px var(--ink), 3px -3px var(--ink), -3px 3px var(--ink), 6px 6px 0 #e8473f; }
+.sub { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.7; margin: -6px 0 0; }
+.px { font-family: "Press Start 2P", monospace; }
+.left { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; }
+.left .boxes { display: flex; gap: 4px; }
+.left .boxes i { width: 18px; height: 24px; border: 3px solid var(--ink); background: #3592ec; box-shadow: inset 0 -5px 0 #2370c8, 2px 2px 0 var(--ink); }
+.left .boxes i.used { background: #3a4660; box-shadow: inset 0 -5px 0 #2c364b; }
+.stage { position: relative; width: min(360px, calc(100vw - 32px)); padding: 10px 0; display: flex; align-items: center; justify-content: center; }
+/* pack */
+.pack { --pw: min(264px, 66vw); position: relative; width: var(--pw); cursor: pointer; animation: bob 2.4s steps(6) infinite; filter: drop-shadow(6px 8px 0 rgba(0,0,0,.35)); }
+.pack canvas { display: block; width: 100%; image-rendering: pixelated; }
+.pack .top { transition: transform .55s cubic-bezier(.3,.6,.4,1), opacity .55s; transform-origin: 85% 100%; }
+.pack .logo { position: absolute; left: 0; right: 0; top: 13%; text-align: center; pointer-events: none; }
+.pack .logo b { display: block; font-size: calc(var(--pw) * .15); font-weight: 900; letter-spacing: 3px; color: #ffe25c;
+  text-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink), 3px 3px var(--ink), -3px -3px var(--ink), 3px -3px var(--ink), -3px 3px var(--ink), 4px 6px 0 #c0302a; }
+.pack .cards { position: absolute; left: 0; right: 0; top: 79%; text-align: center; font-size: calc(var(--pw) * .068); color: #ffe25c; pointer-events: none;
+  text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 3px 3px 0 var(--ink); }
+.pack .shine { position: absolute; inset: 9% 4%; overflow: hidden; pointer-events: none; }
+.pack .shine::after { content: ""; position: absolute; top: -20%; bottom: -20%; width: 18%; left: -30%; background: rgba(255,255,255,.28); transform: skewX(-18deg); animation: sweep 3.2s steps(12) infinite; }
+@keyframes sweep { 0%, 55% { left: -30%; } 100% { left: 130%; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.pack.shake { animation: shake .5s steps(10); }
+@keyframes shake { 0%, 100% { transform: translate(0) rotate(0); } 20% { transform: translate(-6px, 2px) rotate(-3deg); } 40% { transform: translate(6px, -2px) rotate(3deg); } 60% { transform: translate(-4px, 0) rotate(-2deg); } 80% { transform: translate(4px, 2px) rotate(2deg); } }
+.pack.torn .top { transform: translate(60px, -90px) rotate(28deg); opacity: 0; }
+.pack.gone { transition: transform .45s ease-in, opacity .45s; transform: translateY(120px); opacity: 0; animation: none; }
+.pack.empty { filter: grayscale(1) brightness(.6) drop-shadow(6px 8px 0 rgba(0,0,0,.35)); cursor: default; animation: none; }
+.hint { font-size: 10px; color: var(--gold); animation: blink 1s steps(2) infinite; text-align: center; line-height: 1.8; }
+@keyframes blink { 50% { opacity: .2; } }
+.done { text-align: center; font-size: 14px; font-weight: 800; line-height: 1.8; }
+/* reveal */
+.reveal { position: fixed; inset: 0; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; perspective: 1400px;
+  background: rgba(10,14,26,0); transition: background .4s; }
+.reveal.up { background: rgba(10,14,26,.82); }
+.reveal .btn { position: relative; z-index: 1; }
+.reveal .btn[hidden] { display: block; visibility: hidden; }
+.reveal.on { display: flex; }
+.rays { position: absolute; left: 50%; top: 50%; width: 760px; height: 760px; margin: -380px 0 0 -380px; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: repeating-conic-gradient(rgba(255,226,92,.22) 0 10deg, transparent 10deg 20deg); animation: spin 14s linear infinite;
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 62%); mask: radial-gradient(circle, #000 25%, transparent 62%); }
+.reveal.lit .rays { opacity: 1; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.flip { position: relative; width: calc(360px * var(--kr)); height: calc(540px * var(--kr)); cursor: pointer; transform-style: preserve-3d;
+  transform: translateY(40%) scale(.35); opacity: 0; transition: transform .6s cubic-bezier(.2,1.3,.4,1), opacity .3s; }
+.reveal.up .flip { transform: translateY(0) scale(1); opacity: 1; }
+.reveal.turn .flip { transform: rotateY(180deg); transition: transform .8s cubic-bezier(.4,0,.2,1); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face.front { transform: rotateY(180deg); }
+.flip .scaled { transform: scale(var(--kr)); }
+.scaled { width: 360px; height: 540px; transform: scale(var(--k)); transform-origin: top left; }
+.back { width: 360px; height: 540px; border-radius: 16px; border: 3px solid var(--ink); position: relative; overflow: hidden;
+  background: #3592ec; background-image: repeating-conic-gradient(#2a7fd4 0 25%, #3592ec 0 50%); background-size: 24px 24px;
+  box-shadow: inset 0 0 0 10px #ffe25c, inset 0 0 0 13px var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.back canvas { width: 180px; height: 180px; image-rendering: pixelated; background: #8ee86a; border: 3px solid var(--ink); border-radius: 50%; }
+.back b { font-size: 40px; font-weight: 900; letter-spacing: 6px; color: #ffe25c;
+  text-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink), 3px 3px var(--ink), -3px -3px var(--ink), 3px -3px var(--ink), -3px 3px var(--ink), 5px 6px 0 #c0302a; }
+.back span { font-size: 10px; color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+.btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; min-height: 46px; }
+.btn { font: inherit; font-size: 15px; font-weight: 900; color: #fff; background: var(--btn); border: 3px solid var(--ink); padding: 9px 18px; cursor: pointer;
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.25), 4px 4px 0 var(--ink); letter-spacing: 1px; }
+.btn:active { transform: translate(3px, 3px); box-shadow: inset 0 -5px 0 rgba(0,0,0,.25), 1px 1px 0 var(--ink); }
+.btn.alt { background: #3592ec; }
+.btn[hidden] { display: none; }
+.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+/* album */
+.album { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
+.album h2 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 2px; }
+.album h2 small { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+.slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.slot { width: calc(360px * .38); height: calc(540px * .38); position: relative; }
+@media (max-width: 520px) { .slot { width: calc(360px * .3); height: calc(540px * .3); } .slot .scaled { transform: scale(.3) !important; } .slots { gap: 8px; } }
+.slot .scaled { transform: scale(.38); }
+.slot.empty { border: 3px dashed #3a4a6c; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #3a4a6c; font-family: "Press Start 2P", monospace; font-size: 22px; }
+.slot.has { cursor: pointer; transition: transform .15s; }
+.slot.has:hover { transform: translateY(-4px); }
+.slot.new { animation: pop .5s steps(5); }
+@keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.modal { position: fixed; inset: 0; z-index: 9; background: rgba(10,14,26,.86); display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal.on { display: flex; }
+.modal .box { width: calc(360px * var(--k)); height: calc(540px * var(--k)); }
+.foot { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.8; }
+.ship { position: absolute; left: 16px; top: 14px; z-index: 2; font-size: 11px; color: var(--muted); text-decoration: none; letter-spacing: .5px; }
+.ship:hover { color: var(--gold); }
+.lang { position: absolute; right: 16px; top: 10px; z-index: 2; font: 800 12px -apple-system, "PingFang SC", sans-serif; color: var(--text); background: transparent; border: 2px solid #3a4a6c; padding: 4px 10px; cursor: pointer; }
+.lang:hover { border-color: var(--gold); color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .pack, .rays, .sky i, .hint { animation: none !important; } }
+
+.px { font-family: "Press Start 2P", monospace; }
+.card { width: 360px; height: 540px; border-radius: 16px; border: 3px solid #1d1a24; padding: 12px; position: relative;
+  background: var(--frame); box-shadow: inset 0 0 0 3px rgba(255,255,255,.35); display: flex; flex-direction: column; gap: 8px; }
+body.single .card { border-radius: 0; }
+.top { display: flex; align-items: center; justify-content: space-between; height: 28px; }
+.rar { font-size: 12px; font-weight: 900; color: #1d1a24; background: #fff; border: 2px solid #1d1a24; padding: 5px 6px 4px; box-shadow: 2px 2px 0 #1d1a24; min-width: 44px; text-align: center; }
+.rar.UR { background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff); }
+.rar.SSR { background: #ffd23f; }
+.rar.SR { background: #cfe3ff; }
+.ttl { font-weight: 900; font-size: 19px; color: #1d1a24; letter-spacing: 2px; background: rgba(255,255,255,.6); border: 2px solid #1d1a24; padding: 0 10px; }
+.stars { color: #ffd23f; font-size: 14px; letter-spacing: 1px; -webkit-text-stroke: 1px #1d1a24; min-width: 44px; text-align: right; }
+.pic { flex: 1; min-height: 200px; border: 3px solid #1d1a24; border-radius: 6px; position: relative; overflow: hidden;
+  background-color: var(--bg); background-image: linear-gradient(rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px);
+  background-size: 12px 12px; display: flex; align-items: center; justify-content: center; }
+.pic canvas { width: 176px; height: 176px; image-rendering: pixelated; }
+.pic .no, .pic .lv { position: absolute; font-size: 9px; color: #1d1a24; background: rgba(255,255,255,.8); padding: 4px 5px 3px; border: 2px solid #1d1a24; }
+.pic .no { left: 6px; top: 6px; } .pic .lv { right: 6px; top: 6px; }
+.pic .kind { position: absolute; left: 6px; bottom: 6px; font-size: 11px; font-weight: 800; background: #1d1a24; color: #fff; padding: 2px 7px; }
+.pic .big { position: absolute; right: 6px; bottom: 6px; background: #fff; border: 2px solid #1d1a24; padding: 3px 6px; color: #1d1a24; text-align: right; box-shadow: 2px 2px 0 #1d1a24; }
+.pic .big b { font-size: 13px; } .pic .big span { font-size: 10px; font-weight: 800; margin-left: 2px; }
+.stats { background: rgba(255,255,255,.55); border: 2px solid #1d1a24; border-radius: 6px; padding: 6px 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; }
+.st { display: grid; grid-template-columns: 26px 1fr 34px; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: #1d1a24; }
+.st.hl > span:first-child { background: #1d1a24; color: #fff; text-align: center; }
+.bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1px; height: 10px; }
+.bar i { background: rgba(29,26,36,.12); }
+.bar i.on { background: var(--accent); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.st .v { font-size: 7px; text-align: right; }
+.skill { background: #fffdf4; border: 2px solid #1d1a24; border-radius: 6px; padding: 6px 8px; font-size: 12px; line-height: 1.5; color: #1d1a24; }
+.skill b { color: var(--accent-ink); }
+.skill .more { margin-top: 3px; display: flex; flex-wrap: wrap; gap: 3px; }
+.skill .more span { font-size: 10px; background: var(--bg); border: 1.5px solid #1d1a24; padding: 0 5px; }
+.cnt { font-size: 11px; color: #1d1a24; -webkit-text-stroke: 0; background: #fff; border: 2px solid #1d1a24; padding: 4px 5px 3px; }
+.skill .pod { margin-top: 3px; font-size: 10.5px; color: #5a5260; display: flex; gap: 10px; flex-wrap: wrap; }
+.skill .pod i { font-style: normal; font-weight: 800; color: #1d1a24; }
+.name { text-align: center; font-weight: 900; font-size: 30px; line-height: 1; color: #fff; letter-spacing: 2px; padding-top: 2px;
+  text-shadow: 3px 0 #1d1a24, -3px 0 #1d1a24, 0 3px #1d1a24, 0 -3px #1d1a24, 2px 2px #1d1a24, -2px -2px #1d1a24, 2px -2px #1d1a24, -2px 2px #1d1a24, 4px 4px 0 #1d1a24; }
+.name.latin { font-family: "Press Start 2P", monospace; font-size: 18px; letter-spacing: 0; line-height: 1.3; }
+.name.long { font-size: 22px; }
+.foot { display: flex; justify-content: space-between; font-size: 7px; color: #1d1a24; opacity: .75; }
+.card.en .ttl { letter-spacing: 0; white-space: nowrap; padding: 2px 8px; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.card.en .st { grid-template-columns: 40px 1fr 32px; font-size: 10.5px; }
+.card.en .skill { font-size: 11.5px; line-height: 1.4; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.card.en .kind, .card.en .big span { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<div class="ground"></div>
+<a class="ship" href="../../">← Shipmas · Day 14</a>
+<button class="lang" id="lang" type="button"></button>
+<main>
+  
+  <h1>果宝园卡包</h1>
+  <p class="sub">47 位园丁，47 张颁奖卡<br>每个浏览器可以开 5 包，每包 1 张，不会重复</p>
+  <div class="left" aria-live="polite"><span>剩余卡包</span><span class="boxes" id="boxes"></span><span class="px" id="leftN"></span></div>
+  <div class="stage" id="stage">
+    <div id="packArea" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+      <div class="pack" id="pack" role="button" tabindex="0" aria-label="开启卡包">
+        <canvas class="top" id="packTop"></canvas>
+        <div style="position:relative">
+          <canvas id="packBody"></canvas>
+          <div class="shine"></div>
+          <div class="logo"><b>果宝园</b></div>
+          <div class="cards px">CARDS!</div>
+        </div>
+      </div>
+      <div class="hint px" id="hint">点击卡包开启 ▼</div>
+    </div>
+    <div class="reveal" id="reveal">
+      <div class="rays"></div>
+      <div class="flip" id="flip">
+        <div class="face"><div class="scaled"><div class="back"><canvas id="backArt"></canvas><b>果宝园</b><span class="px">2026 AWARDS</span></div></div></div>
+        <div class="face front"><div class="scaled" id="front"></div></div>
+      </div>
+      <button class="btn" id="keep" hidden>收进卡册</button>
+    </div>
+  </div>
+  <section class="album">
+    <h2>我的卡册<small id="albumN"></small></h2>
+    <div class="slots" id="slots"></div>
+  </section>
+  <p class="foot">卡片数据来自果宝园群聊 2026 年度报告</p>
+
+</main>
+<script>
+// Shipmas page: English by default; the 中文 / EN button switches and remembers
+window.CARD_LANG = (() => { try { return localStorage.getItem('guobao-lang') || 'en'; } catch (e) { return 'en'; } })();
+</script>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box"><div class="scaled" id="modalCard"></div></div></div>
+<script>
+
+let S = {"view": "查看", "done1": "5 包都开完啦", "done2": "点卡册里的卡可以放大看"};
+if (window.CARD_LANG === 'en') {
+  S = {"view": "View", "done1": "All 5 packs opened!", "done2": "Tap a card in your album to see it up close"};
+  document.documentElement.lang = 'en';
+  document.title = 'Guobao Garden Card Packs';
+  const q = s => document.querySelector(s);
+  q('h1').textContent = 'Guobao Garden Packs';
+  q('.sub').innerHTML = '47 gardeners, 47 award cards from our group chat\'s year<br>Open 5 packs per browser, one card each, no repeats';
+  q('.left > span').textContent = 'Packs left';
+  q('#hint').textContent = 'Tap the pack to open ▼';
+  q('#keep').textContent = 'Add to album';
+  q('.album h2').firstChild.textContent = 'My album';
+  q('main > .foot').textContent = 'Card data from the Guobao Garden group chat 2026 year-in-review';
+  q('#pack').setAttribute('aria-label', 'Open a pack');
+}
+document.getElementById('lang').textContent = window.CARD_LANG === 'en' ? '中文' : 'EN';
+document.getElementById('lang').onclick = () => { try { localStorage.setItem('guobao-lang', window.CARD_LANG === 'en' ? 'zh' : 'en'); } catch (e) {} location.reload(); };
+const CARDS = [
+ {
+  "name": "爆竹",
+  "titles": [
+   {
+    "title": "年度话痨",
+    "v": "32,811",
+    "unit": "条",
+    "skill": "刷屏连击",
+    "desc": "全年发出32,811条文字，稳居全群第一",
+    "scope": "top",
+    "title_en": "Chatterbox of the Year",
+    "skill_en": "Combo Spam",
+    "unit_en": "msgs",
+    "desc_en": "Sent 32,811 text messages this year — #1 in the group"
+   },
+   {
+    "title": "深夜党",
+    "v": "2,800",
+    "unit": "条",
+    "skill": "夜行模式",
+    "desc": "凌晨0–6点仍在输出，共2,800条，全群第一",
+    "scope": "top",
+    "title_en": "Night Owl",
+    "skill_en": "Night Mode",
+    "unit_en": "msgs",
+    "desc_en": "2,800 messages between midnight and 6 am — #1 in the group"
+   },
+   {
+    "title": "文字量之王",
+    "v": "261,612",
+    "unit": "字",
+    "skill": "万字长歌",
+    "desc": "累计打出261,612字，全群第一",
+    "scope": "top",
+    "title_en": "Word Count King",
+    "skill_en": "Epic Saga",
+    "unit_en": "chars",
+    "desc_en": "Typed 261,612 characters in total — #1 in the group"
+   },
+   {
+    "title": "百字长文王",
+    "v": "105",
+    "unit": "条",
+    "skill": "长文轰炸",
+    "desc": "百字以上的长消息105条，全群第一",
+    "scope": "top",
+    "title_en": "Essayist",
+    "skill_en": "Wall of Text",
+    "unit_en": "msgs",
+    "desc_en": "105 messages over 100 characters — #1 in the group"
+   },
+   {
+    "title": "复读接力王",
+    "v": "308",
+    "unit": "条",
+    "skill": "复读回响",
+    "desc": "两分钟内接力复读308次，全群第一",
+    "scope": "top",
+    "title_en": "Echo Relay",
+    "skill_en": "Echo",
+    "unit_en": "msgs",
+    "desc_en": "Repeated a message within 2 minutes, 308 times — #1 in the group"
+   },
+   {
+    "title": "表情包大户",
+    "v": "6,238",
+    "unit": "张",
+    "skill": "表情轰炸",
+    "desc": "发出表情包6,238张，全群第一",
+    "scope": "top",
+    "title_en": "Sticker Tycoon",
+    "skill_en": "Sticker Barrage",
+    "unit_en": "stickers",
+    "desc_en": "Sent 6,238 stickers — #1 in the group"
+   },
+   {
+    "title": "头号吃货",
+    "v": "564",
+    "unit": "条",
+    "skill": "干饭之魂",
+    "desc": "吃喝相关消息564条，全群第一",
+    "scope": "top",
+    "title_en": "Top Foodie",
+    "skill_en": "Soul of Dinner",
+    "unit_en": "msgs",
+    "desc_en": "564 messages about food and drink — #1 in the group"
+   }
+  ],
+  "no": 1,
+  "msgs": 41599,
+  "lv": 33,
+  "stats": [
+   [
+    "话量",
+    32811,
+    99
+   ],
+   [
+    "夜行",
+    2800,
+    99
+   ],
+   [
+    "影力",
+    221,
+    19
+   ],
+   [
+    "吃货",
+    564,
+    99
+   ],
+   [
+    "音乐",
+    364,
+    82
+   ],
+   [
+    "读书",
+    86,
+    51
+   ],
+   [
+    "运动",
+    47,
+    21
+   ],
+   [
+    "旅行",
+    39,
+    62
+   ]
+  ],
+  "kind_en": "Firecracker Chili"
+ },
+ {
+  "name": "花地",
+  "titles": [
+   {
+    "title": "链接分享王",
+    "v": "992",
+    "unit": "条",
+    "skill": "情报投递",
+    "desc": "分享链接与卡片992条，全群第一",
+    "scope": "top",
+    "title_en": "Link Dealer",
+    "skill_en": "Intel Drop",
+    "unit_en": "msgs",
+    "desc_en": "Shared 992 links and cards — #1 in the group"
+   },
+   {
+    "title": "引用狂魔",
+    "v": "7,897",
+    "unit": "次",
+    "skill": "引用回旋",
+    "desc": "引用回复7,897次，句句有出处，全群第一",
+    "scope": "top",
+    "title_en": "Quote Machine",
+    "skill_en": "Quote Boomerang",
+    "unit_en": "times",
+    "desc_en": "Replied with a quote 7,897 times — #1 in the group"
+   },
+   {
+    "title": "音乐发烧友",
+    "v": "442",
+    "unit": "条",
+    "skill": "循环播放",
+    "desc": "音乐相关消息442条，全群第一",
+    "scope": "top",
+    "title_en": "Music Nerd",
+    "skill_en": "On Repeat",
+    "unit_en": "msgs",
+    "desc_en": "442 messages about music — #1 in the group"
+   },
+   {
+    "title": "读书担当",
+    "v": "167",
+    "unit": "条",
+    "skill": "书页翻飞",
+    "desc": "读书相关消息167条，全群第一",
+    "scope": "top",
+    "title_en": "Bookworm",
+    "skill_en": "Page Turner",
+    "unit_en": "msgs",
+    "desc_en": "167 messages about books — #1 in the group"
+   },
+   {
+    "title": "运动达人",
+    "v": "223",
+    "unit": "条",
+    "skill": "燃脂冲刺",
+    "desc": "运动相关消息223条，全群第一",
+    "scope": "top",
+    "title_en": "Sports Star",
+    "skill_en": "Fat-Burn Sprint",
+    "unit_en": "msgs",
+    "desc_en": "223 messages about sports — #1 in the group"
+   }
+  ],
+  "no": 2,
+  "msgs": 33156,
+  "lv": 30,
+  "stats": [
+   [
+    "话量",
+    30385,
+    92
+   ],
+   [
+    "夜行",
+    961,
+    34
+   ],
+   [
+    "影力",
+    252,
+    22
+   ],
+   [
+    "吃货",
+    427,
+    75
+   ],
+   [
+    "音乐",
+    442,
+    99
+   ],
+   [
+    "读书",
+    167,
+    99
+   ],
+   [
+    "运动",
+    223,
+    99
+   ],
+   [
+    "旅行",
+    40,
+    64
+   ]
+  ],
+  "kind_en": "Sunflower"
+ },
+ {
+  "name": "Summum Bonum",
+  "titles": [
+   {
+    "title": "艾特达人",
+    "v": "8,207",
+    "unit": "条",
+    "skill": "@锁定",
+    "desc": "全年@人8,207次，点名从不落空，全群第一",
+    "scope": "top",
+    "title_en": "@ Master",
+    "skill_en": "@ Lock-on",
+    "unit_en": "msgs",
+    "desc_en": "@-mentioned people 8,207 times — #1 in the group"
+   }
+  ],
+  "no": 3,
+  "msgs": 25921,
+  "lv": 22,
+  "stats": [
+   [
+    "话量",
+    21962,
+    66
+   ],
+   [
+    "夜行",
+    455,
+    16
+   ],
+   [
+    "影力",
+    74,
+    6
+   ],
+   [
+    "吃货",
+    291,
+    51
+   ],
+   [
+    "音乐",
+    119,
+    27
+   ],
+   [
+    "读书",
+    39,
+    23
+   ],
+   [
+    "运动",
+    98,
+    44
+   ],
+   [
+    "旅行",
+    52,
+    83
+   ]
+  ],
+  "kind_en": "Roll-Call Cauliflower"
+ },
+ {
+  "name": "缺德梅",
+  "titles": [
+   {
+    "title": "咖啡续命王",
+    "v": "75",
+    "unit": "条",
+    "skill": "咖啡因觉醒",
+    "desc": "咖啡相关消息75条，全群第一",
+    "scope": "top",
+    "title_en": "Caffeine Lifeline",
+    "skill_en": "Caffeine Awakening",
+    "unit_en": "msgs",
+    "desc_en": "75 messages about coffee — #1 in the group"
+   }
+  ],
+  "no": 4,
+  "msgs": 25475,
+  "lv": 23,
+  "stats": [
+   [
+    "话量",
+    23303,
+    70
+   ],
+   [
+    "夜行",
+    2035,
+    72
+   ],
+   [
+    "影力",
+    456,
+    39
+   ],
+   [
+    "吃货",
+    417,
+    73
+   ],
+   [
+    "音乐",
+    131,
+    29
+   ],
+   [
+    "读书",
+    144,
+    85
+   ],
+   [
+    "运动",
+    65,
+    29
+   ],
+   [
+    "旅行",
+    30,
+    48
+   ]
+  ],
+  "kind_en": "Coffee Cherry"
+ },
+ {
+  "name": "Predawn.莎",
+  "titles": [
+   {
+    "title": "早起鸟",
+    "v": "748",
+    "unit": "条",
+    "skill": "破晓先声",
+    "desc": "清晨6–9点率先开麦，共748条，全群第一",
+    "scope": "top",
+    "title_en": "Early Bird",
+    "skill_en": "Dawn Call",
+    "unit_en": "msgs",
+    "desc_en": "748 messages between 6 and 9 am — #1 in the group"
+   }
+  ],
+  "no": 5,
+  "msgs": 22881,
+  "lv": 21,
+  "stats": [
+   [
+    "话量",
+    21181,
+    64
+   ],
+   [
+    "夜行",
+    355,
+    13
+   ],
+   [
+    "影力",
+    102,
+    9
+   ],
+   [
+    "吃货",
+    337,
+    59
+   ],
+   [
+    "音乐",
+    153,
+    34
+   ],
+   [
+    "读书",
+    76,
+    45
+   ],
+   [
+    "运动",
+    55,
+    24
+   ],
+   [
+    "旅行",
+    36,
+    57
+   ]
+  ],
+  "kind_en": "Dawn Morning Glory"
+ },
+ {
+  "name": "🍁",
+  "titles": [
+   {
+    "title": "旅行家",
+    "v": "62",
+    "unit": "条",
+    "skill": "说走就走",
+    "desc": "旅行相关消息62条，全群第一",
+    "scope": "top",
+    "title_en": "Globetrotter",
+    "skill_en": "Spontaneous Trip",
+    "unit_en": "msgs",
+    "desc_en": "62 messages about travel — #1 in the group"
+   }
+  ],
+  "no": 6,
+  "msgs": 19104,
+  "lv": 17,
+  "stats": [
+   [
+    "话量",
+    17386,
+    52
+   ],
+   [
+    "夜行",
+    1379,
+    49
+   ],
+   [
+    "影力",
+    282,
+    24
+   ],
+   [
+    "吃货",
+    296,
+    52
+   ],
+   [
+    "音乐",
+    193,
+    43
+   ],
+   [
+    "读书",
+    59,
+    35
+   ],
+   [
+    "运动",
+    22,
+    10
+   ],
+   [
+    "旅行",
+    62,
+    99
+   ]
+  ],
+  "kind_en": "Traveling Persimmon"
+ },
+ {
+  "name": "Rosemary 9.8",
+  "titles": [
+   {
+    "title": "香港通",
+    "v": "65",
+    "unit": "次",
+    "skill": "港岛漫游",
+    "desc": "提到香港65次，全群第一",
+    "scope": "top",
+    "title_en": "Hong Kong Insider",
+    "skill_en": "Island Hopper",
+    "unit_en": "times",
+    "desc_en": "Mentioned Hong Kong 65 times — #1 in the group"
+   }
+  ],
+  "no": 7,
+  "msgs": 15943,
+  "lv": 15,
+  "stats": [
+   [
+    "话量",
+    15102,
+    46
+   ],
+   [
+    "夜行",
+    1090,
+    39
+   ],
+   [
+    "影力",
+    171,
+    15
+   ],
+   [
+    "吃货",
+    217,
+    38
+   ],
+   [
+    "音乐",
+    55,
+    12
+   ],
+   [
+    "读书",
+    10,
+    6
+   ],
+   [
+    "运动",
+    63,
+    28
+   ],
+   [
+    "旅行",
+    60,
+    96
+   ]
+  ],
+  "kind_en": "HK Lychee"
+ },
+ {
+  "name": "Foxcatcher 西卡",
+  "titles": [
+   {
+    "title": "黑泽清头号粉丝",
+    "v": "31",
+    "unit": "次",
+    "skill": "回路",
+    "desc": "提到黑泽清31次，全群第一",
+    "scope": "top",
+    "title_en": "Kurosawa Superfan",
+    "skill_en": "Pulse",
+    "unit_en": "times",
+    "desc_en": "Mentioned Kiyoshi Kurosawa 31 times — #1 in the group"
+   }
+  ],
+  "no": 8,
+  "msgs": 14496,
+  "lv": 11,
+  "stats": [
+   [
+    "话量",
+    10767,
+    32
+   ],
+   [
+    "夜行",
+    160,
+    6
+   ],
+   [
+    "影力",
+    336,
+    29
+   ],
+   [
+    "吃货",
+    124,
+    22
+   ],
+   [
+    "音乐",
+    206,
+    46
+   ],
+   [
+    "读书",
+    40,
+    24
+   ],
+   [
+    "运动",
+    50,
+    22
+   ],
+   [
+    "旅行",
+    21,
+    34
+   ]
+  ],
+  "kind_en": "Kurosawa Eggplant"
+ },
+ {
+  "name": "吴洛斌",
+  "titles": [
+   {
+    "title": "首席影迷",
+    "v": "1,213",
+    "unit": "条",
+    "skill": "影评连发",
+    "desc": "电影相关消息1,213条，全群第一",
+    "scope": "top",
+    "title_en": "Chief Cinephile",
+    "skill_en": "Review Barrage",
+    "unit_en": "msgs",
+    "desc_en": "1,213 messages about films — #1 in the group"
+   }
+  ],
+  "no": 9,
+  "msgs": 13589,
+  "lv": 12,
+  "stats": [
+   [
+    "话量",
+    12187,
+    37
+   ],
+   [
+    "夜行",
+    1417,
+    50
+   ],
+   [
+    "影力",
+    1143,
+    99
+   ],
+   [
+    "吃货",
+    146,
+    26
+   ],
+   [
+    "音乐",
+    177,
+    40
+   ],
+   [
+    "读书",
+    51,
+    30
+   ],
+   [
+    "运动",
+    16,
+    7
+   ],
+   [
+    "旅行",
+    23,
+    37
+   ]
+  ],
+  "kind_en": "Popcorn Corn"
+ },
+ {
+  "name": "藍色大門",
+  "titles": [
+   {
+    "title": "寿司之神",
+    "v": "74",
+    "unit": "条",
+    "skill": "回转寿司",
+    "desc": "日料相关消息74条，全群第一",
+    "scope": "top",
+    "title_en": "Sushi God",
+    "skill_en": "Conveyor Belt",
+    "unit_en": "msgs",
+    "desc_en": "74 messages about Japanese food — #1 in the group"
+   }
+  ],
+  "no": 10,
+  "msgs": 13364,
+  "lv": 12,
+  "stats": [
+   [
+    "话量",
+    12299,
+    37
+   ],
+   [
+    "夜行",
+    520,
+    18
+   ],
+   [
+    "影力",
+    72,
+    6
+   ],
+   [
+    "吃货",
+    366,
+    64
+   ],
+   [
+    "音乐",
+    147,
+    33
+   ],
+   [
+    "读书",
+    24,
+    14
+   ],
+   [
+    "运动",
+    9,
+    4
+   ],
+   [
+    "旅行",
+    41,
+    65
+   ]
+  ],
+  "kind_en": "Avocado Roll"
+ },
+ {
+  "name": "cbt",
+  "titles": [
+   {
+    "title": "拍一拍狂人",
+    "v": "240",
+    "unit": "次",
+    "skill": "拍一拍",
+    "desc": "主动拍了别人240次，全群第一",
+    "scope": "top",
+    "title_en": "Serial Patter",
+    "skill_en": "Pat Pat",
+    "unit_en": "times",
+    "desc_en": "Used WeChat's “pat” 240 times — #1 in the group"
+   }
+  ],
+  "no": 11,
+  "msgs": 11083,
+  "lv": 10,
+  "stats": [
+   [
+    "话量",
+    9644,
+    29
+   ],
+   [
+    "夜行",
+    797,
+    28
+   ],
+   [
+    "影力",
+    177,
+    15
+   ],
+   [
+    "吃货",
+    363,
+    64
+   ],
+   [
+    "音乐",
+    66,
+    15
+   ],
+   [
+    "读书",
+    21,
+    12
+   ],
+   [
+    "运动",
+    20,
+    9
+   ],
+   [
+    "旅行",
+    15,
+    24
+   ]
+  ],
+  "kind_en": "Pat-Pat Pea"
+ },
+ {
+  "name": "阿沁",
+  "titles": [
+   {
+    "title": "夸夸王",
+    "v": "111",
+    "unit": "次",
+    "skill": "彩虹屁",
+    "desc": "说了111次牛逼、厉害、绝了，全群第一",
+    "scope": "top",
+    "title_en": "Hype Master",
+    "skill_en": "Rainbow Praise",
+    "unit_en": "times",
+    "desc_en": "Said “awesome” or “legendary” 111 times — #1 in the group"
+   }
+  ],
+  "no": 12,
+  "msgs": 10310,
+  "lv": 9,
+  "stats": [
+   [
+    "话量",
+    9153,
+    28
+   ],
+   [
+    "夜行",
+    113,
+    4
+   ],
+   [
+    "影力",
+    71,
+    6
+   ],
+   [
+    "吃货",
+    87,
+    15
+   ],
+   [
+    "音乐",
+    25,
+    6
+   ],
+   [
+    "读书",
+    32,
+    19
+   ],
+   [
+    "运动",
+    19,
+    8
+   ],
+   [
+    "旅行",
+    19,
+    30
+   ]
+  ],
+  "kind_en": "Hype Peach"
+ },
+ {
+  "name": "海滩人",
+  "titles": [
+   {
+    "title": "轻食主义者",
+    "v": "35",
+    "unit": "条",
+    "skill": "低卡护体",
+    "desc": "鸡胸肉、减脂、轻食相关消息35条，全群第一",
+    "scope": "top",
+    "title_en": "Clean Eater",
+    "skill_en": "Low-Cal Shield",
+    "unit_en": "msgs",
+    "desc_en": "35 messages about chicken breast and salads — #1 in the group"
+   }
+  ],
+  "no": 13,
+  "msgs": 9938,
+  "lv": 8,
+  "stats": [
+   [
+    "话量",
+    8488,
+    26
+   ],
+   [
+    "夜行",
+    9,
+    1
+   ],
+   [
+    "影力",
+    40,
+    3
+   ],
+   [
+    "吃货",
+    403,
+    71
+   ],
+   [
+    "音乐",
+    11,
+    2
+   ],
+   [
+    "读书",
+    18,
+    11
+   ],
+   [
+    "运动",
+    80,
+    36
+   ],
+   [
+    "旅行",
+    27,
+    43
+   ]
+  ],
+  "kind_en": "Gym Broccoli"
+ },
+ {
+  "name": "Kath",
+  "titles": [
+   {
+    "title": "甜心发射器",
+    "v": "88",
+    "unit": "次",
+    "skill": "宝宝光波",
+    "desc": "喊了88次宝宝、宝贝，全群第一",
+    "scope": "top",
+    "title_en": "Sweetheart Launcher",
+    "skill_en": "Babe Beam",
+    "unit_en": "times",
+    "desc_en": "Called people “baby” 88 times — #1 in the group"
+   }
+  ],
+  "no": 14,
+  "msgs": 9400,
+  "lv": 9,
+  "stats": [
+   [
+    "话量",
+    8663,
+    26
+   ],
+   [
+    "夜行",
+    520,
+    18
+   ],
+   [
+    "影力",
+    12,
+    1
+   ],
+   [
+    "吃货",
+    266,
+    47
+   ],
+   [
+    "音乐",
+    53,
+    12
+   ],
+   [
+    "读书",
+    19,
+    11
+   ],
+   [
+    "运动",
+    17,
+    8
+   ],
+   [
+    "旅行",
+    54,
+    86
+   ]
+  ],
+  "kind_en": "Sweetie Raspberry"
+ },
+ {
+  "name": "西禾禾禾",
+  "titles": [
+   {
+    "title": "演唱会特派员",
+    "v": "10",
+    "unit": "条",
+    "skill": "前排应援",
+    "desc": "演唱会相关消息10条，全群第一",
+    "scope": "top",
+    "title_en": "Concert Correspondent",
+    "skill_en": "Front Row",
+    "unit_en": "msgs",
+    "desc_en": "10 messages about concerts — #1 in the group"
+   }
+  ],
+  "no": 15,
+  "msgs": 8957,
+  "lv": 8,
+  "stats": [
+   [
+    "话量",
+    8195,
+    25
+   ],
+   [
+    "夜行",
+    1315,
+    46
+   ],
+   [
+    "影力",
+    37,
+    3
+   ],
+   [
+    "吃货",
+    215,
+    38
+   ],
+   [
+    "音乐",
+    26,
+    6
+   ],
+   [
+    "读书",
+    12,
+    7
+   ],
+   [
+    "运动",
+    28,
+    12
+   ],
+   [
+    "旅行",
+    28,
+    45
+   ]
+  ],
+  "kind_en": "Cheering Cherries"
+ },
+ {
+  "name": "机麻",
+  "titles": [
+   {
+    "title": "全勤王",
+    "v": "244",
+    "unit": "天",
+    "skill": "全勤护盾",
+    "desc": "248天里有244天在线，几乎从不缺席，全群第一",
+    "scope": "top",
+    "title_en": "Perfect Attendance",
+    "skill_en": "Attendance Shield",
+    "unit_en": "days",
+    "desc_en": "Showed up on 244 of 248 days — #1 in the group"
+   },
+   {
+    "title": "破冰王",
+    "v": "57",
+    "unit": "次",
+    "skill": "破冰一击",
+    "desc": "冷场两小时后第一个开口，共57次，全群第一",
+    "scope": "top",
+    "title_en": "Icebreaker",
+    "skill_en": "Ice Strike",
+    "unit_en": "times",
+    "desc_en": "First to speak after a 2-hour silence, 57 times — #1 in the group"
+   }
+  ],
+  "no": 16,
+  "msgs": 8875,
+  "lv": 7,
+  "stats": [
+   [
+    "话量",
+    7056,
+    21
+   ],
+   [
+    "夜行",
+    1033,
+    37
+   ],
+   [
+    "影力",
+    204,
+    18
+   ],
+   [
+    "吃货",
+    188,
+    33
+   ],
+   [
+    "音乐",
+    29,
+    6
+   ],
+   [
+    "读书",
+    14,
+    8
+   ],
+   [
+    "运动",
+    94,
+    42
+   ],
+   [
+    "旅行",
+    23,
+    37
+   ]
+  ],
+  "kind_en": "Ever-Present Strawberry"
+ },
+ {
+  "name": "H&W",
+  "titles": [
+   {
+    "title": "午安播报员",
+    "v": "15",
+    "unit": "次",
+    "skill": "午间问候",
+    "desc": "说了15次午安，全群第一",
+    "scope": "top",
+    "title_en": "Noon Announcer",
+    "skill_en": "Noon Greeting",
+    "unit_en": "times",
+    "desc_en": "Said “good afternoon” 15 times — #1 in the group"
+   }
+  ],
+  "no": 17,
+  "msgs": 7363,
+  "lv": 5,
+  "stats": [
+   [
+    "话量",
+    4900,
+    15
+   ],
+   [
+    "夜行",
+    429,
+    15
+   ],
+   [
+    "影力",
+    80,
+    7
+   ],
+   [
+    "吃货",
+    111,
+    19
+   ],
+   [
+    "音乐",
+    173,
+    39
+   ],
+   [
+    "读书",
+    7,
+    4
+   ],
+   [
+    "运动",
+    10,
+    4
+   ],
+   [
+    "旅行",
+    2,
+    3
+   ]
+  ],
+  "kind_en": "Noon Daisy"
+ },
+ {
+  "name": "ō_ à",
+  "titles": [
+   {
+    "title": "凌晨守夜人",
+    "v": "19.0",
+    "unit": "%",
+    "skill": "不眠之夜",
+    "desc": "19.0%的消息发在凌晨0–5点，比例全群最高",
+    "scope": "share",
+    "title_en": "Midnight Watch",
+    "skill_en": "Sleepless",
+    "unit_en": "%",
+    "desc_en": "19.0% of messages sent between midnight and 5 am — highest in the group"
+   }
+  ],
+  "no": 18,
+  "msgs": 7293,
+  "lv": 6,
+  "stats": [
+   [
+    "话量",
+    5839,
+    18
+   ],
+   [
+    "夜行",
+    1095,
+    39
+   ],
+   [
+    "影力",
+    108,
+    9
+   ],
+   [
+    "吃货",
+    144,
+    25
+   ],
+   [
+    "音乐",
+    26,
+    6
+   ],
+   [
+    "读书",
+    23,
+    14
+   ],
+   [
+    "运动",
+    12,
+    5
+   ],
+   [
+    "旅行",
+    16,
+    26
+   ]
+  ],
+  "kind_en": "Midnight Blueberry"
+ },
+ {
+  "name": "周日寧靜",
+  "titles": [
+   {
+    "title": "感觉派",
+    "v": "7.9",
+    "unit": "%",
+    "skill": "第六感",
+    "desc": "7.9%的文字里带着「感觉」，常驻成员中比例最高",
+    "scope": "core",
+    "title_en": "Gut Feeler",
+    "skill_en": "Sixth Sense",
+    "unit_en": "%",
+    "desc_en": "Says “I feel like…” in 7.9% of texts — highest among regulars"
+   }
+  ],
+  "no": 19,
+  "msgs": 6547,
+  "lv": 6,
+  "stats": [
+   [
+    "话量",
+    5509,
+    17
+   ],
+   [
+    "夜行",
+    454,
+    16
+   ],
+   [
+    "影力",
+    60,
+    5
+   ],
+   [
+    "吃货",
+    91,
+    16
+   ],
+   [
+    "音乐",
+    73,
+    16
+   ],
+   [
+    "读书",
+    8,
+    5
+   ],
+   [
+    "运动",
+    12,
+    5
+   ],
+   [
+    "旅行",
+    11,
+    18
+   ]
+  ],
+  "kind_en": "Hunch Mushroom"
+ },
+ {
+  "name": "Elanor 鹅拉脑",
+  "titles": [
+   {
+    "title": "海底捞VIP",
+    "v": "10",
+    "unit": "次",
+    "skill": "火锅召唤",
+    "desc": "提到海底捞10次，全群第一",
+    "scope": "top",
+    "title_en": "Haidilao VIP",
+    "skill_en": "Hotpot Summon",
+    "unit_en": "times",
+    "desc_en": "Mentioned Haidilao hotpot 10 times — #1 in the group"
+   }
+  ],
+  "no": 20,
+  "msgs": 6455,
+  "lv": 5,
+  "stats": [
+   [
+    "话量",
+    5254,
+    16
+   ],
+   [
+    "夜行",
+    357,
+    13
+   ],
+   [
+    "影力",
+    17,
+    1
+   ],
+   [
+    "吃货",
+    158,
+    28
+   ],
+   [
+    "音乐",
+    22,
+    5
+   ],
+   [
+    "读书",
+    3,
+    2
+   ],
+   [
+    "运动",
+    10,
+    4
+   ],
+   [
+    "旅行",
+    6,
+    10
+   ]
+  ],
+  "kind_en": "Hotpot Potato"
+ },
+ {
+  "name": "温温",
+  "titles": [
+   {
+    "title": "霸王茶姬常客",
+    "v": "5",
+    "unit": "次",
+    "skill": "续杯",
+    "desc": "提到霸王茶姬5次，全群第一",
+    "scope": "top",
+    "title_en": "Chagee Regular",
+    "skill_en": "Refill",
+    "unit_en": "times",
+    "desc_en": "Mentioned Chagee milk tea 5 times — #1 in the group"
+   }
+  ],
+  "no": 21,
+  "msgs": 5742,
+  "lv": 5,
+  "stats": [
+   [
+    "话量",
+    5335,
+    16
+   ],
+   [
+    "夜行",
+    351,
+    12
+   ],
+   [
+    "影力",
+    33,
+    3
+   ],
+   [
+    "吃货",
+    97,
+    17
+   ],
+   [
+    "音乐",
+    19,
+    4
+   ],
+   [
+    "读书",
+    13,
+    8
+   ],
+   [
+    "运动",
+    6,
+    3
+   ],
+   [
+    "旅行",
+    5,
+    8
+   ]
+  ],
+  "kind_en": "Tea Lemon"
+ },
+ {
+  "name": "Wa",
+  "titles": [
+   {
+    "title": "四连哈",
+    "v": "2.6",
+    "unit": "%",
+    "skill": "哈哈哈哈",
+    "desc": "2.6%的文字是「哈哈哈哈」起步，常驻成员中比例最高",
+    "scope": "core",
+    "title_en": "Quadruple Ha",
+    "skill_en": "HAHAHAHA",
+    "unit_en": "%",
+    "desc_en": "2.6% of texts contain “hahahaha” — highest among regulars"
+   }
+  ],
+  "no": 22,
+  "msgs": 5357,
+  "lv": 4,
+  "stats": [
+   [
+    "话量",
+    4185,
+    13
+   ],
+   [
+    "夜行",
+    188,
+    7
+   ],
+   [
+    "影力",
+    3,
+    1
+   ],
+   [
+    "吃货",
+    157,
+    28
+   ],
+   [
+    "音乐",
+    8,
+    2
+   ],
+   [
+    "读书",
+    11,
+    7
+   ],
+   [
+    "运动",
+    11,
+    5
+   ],
+   [
+    "旅行",
+    21,
+    34
+   ]
+  ],
+  "kind_en": "Haha Grapes"
+ },
+ {
+  "name": "红与橙",
+  "titles": [
+   {
+    "title": "好奇宝宝",
+    "v": "4.9",
+    "unit": "%",
+    "skill": "灵魂发问",
+    "desc": "4.9%的文字在问「什么」，常驻成员中比例最高",
+    "scope": "core",
+    "title_en": "Curious Kid",
+    "skill_en": "Soul Question",
+    "unit_en": "%",
+    "desc_en": "4.9% of texts ask “what” — highest among regulars"
+   }
+  ],
+  "no": 23,
+  "msgs": 4964,
+  "lv": 4,
+  "stats": [
+   [
+    "话量",
+    4098,
+    12
+   ],
+   [
+    "夜行",
+    106,
+    4
+   ],
+   [
+    "影力",
+    101,
+    9
+   ],
+   [
+    "吃货",
+    66,
+    12
+   ],
+   [
+    "音乐",
+    10,
+    2
+   ],
+   [
+    "读书",
+    18,
+    11
+   ],
+   [
+    "运动",
+    15,
+    7
+   ],
+   [
+    "旅行",
+    10,
+    16
+   ]
+  ],
+  "kind_en": "Curious Tomato"
+ },
+ {
+  "name": "陈纳德",
+  "titles": [
+   {
+    "title": "雪道骑士",
+    "v": "12",
+    "unit": "条",
+    "skill": "速降",
+    "desc": "骑行、滑雪相关消息12条，全群第一",
+    "scope": "top",
+    "title_en": "Slope Rider",
+    "skill_en": "Downhill",
+    "unit_en": "msgs",
+    "desc_en": "12 messages about cycling and skiing — #1 in the group"
+   }
+  ],
+  "no": 24,
+  "msgs": 4721,
+  "lv": 4,
+  "stats": [
+   [
+    "话量",
+    3588,
+    11
+   ],
+   [
+    "夜行",
+    24,
+    1
+   ],
+   [
+    "影力",
+    34,
+    3
+   ],
+   [
+    "吃货",
+    149,
+    26
+   ],
+   [
+    "音乐",
+    18,
+    4
+   ],
+   [
+    "读书",
+    8,
+    5
+   ],
+   [
+    "运动",
+    40,
+    18
+   ],
+   [
+    "旅行",
+    14,
+    22
+   ]
+  ],
+  "kind_en": "Ski Radish"
+ },
+ {
+  "name": "H-ww",
+  "titles": [
+   {
+    "title": "狼队应援团长",
+    "v": "19",
+    "unit": "次",
+    "skill": "全员集结",
+    "desc": "提到狼队19次，全群第一",
+    "scope": "top",
+    "title_en": "Wolves Fan Captain",
+    "skill_en": "Assemble",
+    "unit_en": "times",
+    "desc_en": "Mentioned the Wolves (狼队) 19 times — #1 in the group"
+   }
+  ],
+  "no": 25,
+  "msgs": 4649,
+  "lv": 3,
+  "stats": [
+   [
+    "话量",
+    3089,
+    9
+   ],
+   [
+    "夜行",
+    209,
+    7
+   ],
+   [
+    "影力",
+    49,
+    4
+   ],
+   [
+    "吃货",
+    75,
+    13
+   ],
+   [
+    "音乐",
+    76,
+    17
+   ],
+   [
+    "读书",
+    2,
+    1
+   ],
+   [
+    "运动",
+    5,
+    2
+   ],
+   [
+    "旅行",
+    6,
+    10
+   ]
+  ],
+  "kind_en": "Fan-Club Pepper"
+ },
+ {
+  "name": "nansli",
+  "titles": [
+   {
+    "title": "转发小能手",
+    "v": "11.4",
+    "unit": "%",
+    "skill": "一键分享",
+    "desc": "11.4%的消息是链接卡片，比例全群最高",
+    "scope": "share",
+    "title_en": "Share Button",
+    "skill_en": "One-Tap Share",
+    "unit_en": "%",
+    "desc_en": "11.4% of messages are shared links — highest in the group"
+   }
+  ],
+  "no": 26,
+  "msgs": 3101,
+  "lv": 2,
+  "stats": [
+   [
+    "话量",
+    2304,
+    7
+   ],
+   [
+    "夜行",
+    13,
+    1
+   ],
+   [
+    "影力",
+    72,
+    6
+   ],
+   [
+    "吃货",
+    59,
+    10
+   ],
+   [
+    "音乐",
+    14,
+    3
+   ],
+   [
+    "读书",
+    9,
+    5
+   ],
+   [
+    "运动",
+    5,
+    2
+   ],
+   [
+    "旅行",
+    8,
+    13
+   ]
+  ],
+  "kind_en": "Share Edamame"
+ },
+ {
+  "name": "zyt",
+  "titles": [
+   {
+    "title": "沙县小吃代言人",
+    "v": "4",
+    "unit": "次",
+    "skill": "拌面加蛋",
+    "desc": "提到沙县小吃4次，全群第一",
+    "scope": "top",
+    "title_en": "Shaxian Ambassador",
+    "skill_en": "Noodles + Egg",
+    "unit_en": "times",
+    "desc_en": "Mentioned Shaxian Snacks 4 times — #1 in the group"
+   }
+  ],
+  "no": 27,
+  "msgs": 2779,
+  "lv": 2,
+  "stats": [
+   [
+    "话量",
+    2308,
+    7
+   ],
+   [
+    "夜行",
+    268,
+    9
+   ],
+   [
+    "影力",
+    67,
+    6
+   ],
+   [
+    "吃货",
+    129,
+    23
+   ],
+   [
+    "音乐",
+    9,
+    2
+   ],
+   [
+    "读书",
+    3,
+    2
+   ],
+   [
+    "运动",
+    37,
+    16
+   ],
+   [
+    "旅行",
+    11,
+    18
+   ]
+  ],
+  "kind_en": "Shaxian Bok Choy"
+ },
+ {
+  "name": "碱水结",
+  "titles": [
+   {
+    "title": "高原向往者",
+    "v": "4",
+    "unit": "次",
+    "skill": "雪域远行",
+    "desc": "提到西藏4次，全群第一",
+    "scope": "top",
+    "title_en": "Highland Dreamer",
+    "skill_en": "Snowland Trek",
+    "unit_en": "times",
+    "desc_en": "Mentioned Tibet 4 times — #1 in the group"
+   }
+  ],
+  "no": 28,
+  "msgs": 1889,
+  "lv": 2,
+  "stats": [
+   [
+    "话量",
+    1763,
+    5
+   ],
+   [
+    "夜行",
+    109,
+    4
+   ],
+   [
+    "影力",
+    3,
+    1
+   ],
+   [
+    "吃货",
+    47,
+    8
+   ],
+   [
+    "音乐",
+    5,
+    1
+   ],
+   [
+    "读书",
+    9,
+    5
+   ],
+   [
+    "运动",
+    17,
+    8
+   ],
+   [
+    "旅行",
+    13,
+    21
+   ]
+  ],
+  "kind_en": "Highland Cactus"
+ },
+ {
+  "name": "Sanguine 9.10",
+  "titles": [
+   {
+    "title": "杭州代言人",
+    "v": "0.9",
+    "unit": "%",
+    "skill": "西湖漫步",
+    "desc": "0.9%的文字提到杭州，比例全群最高",
+    "scope": "share",
+    "title_en": "Hangzhou Ambassador",
+    "skill_en": "West Lake Stroll",
+    "unit_en": "%",
+    "desc_en": "0.9% of texts mention Hangzhou — highest in the group"
+   }
+  ],
+  "no": 29,
+  "msgs": 1708,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    1353,
+    4
+   ],
+   [
+    "夜行",
+    82,
+    3
+   ],
+   [
+    "影力",
+    12,
+    1
+   ],
+   [
+    "吃货",
+    31,
+    5
+   ],
+   [
+    "音乐",
+    9,
+    2
+   ],
+   [
+    "读书",
+    1,
+    1
+   ],
+   [
+    "运动",
+    17,
+    8
+   ],
+   [
+    "旅行",
+    6,
+    10
+   ]
+  ],
+  "kind_en": "West Lake Lotus"
+ },
+ {
+  "name": "海鸥抹布 8.29",
+  "titles": [
+   {
+    "title": "长句选手",
+    "v": "16.2",
+    "unit": "字",
+    "skill": "一气呵成",
+    "desc": "平均每条16.2字，全群第一",
+    "scope": "top",
+    "title_en": "Long-Sentence Pro",
+    "skill_en": "One Breath",
+    "unit_en": "chars",
+    "desc_en": "Averages 16.2 characters per message — #1 in the group"
+   }
+  ],
+  "no": 30,
+  "msgs": 1704,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    1272,
+    4
+   ],
+   [
+    "夜行",
+    2,
+    1
+   ],
+   [
+    "影力",
+    6,
+    1
+   ],
+   [
+    "吃货",
+    45,
+    8
+   ],
+   [
+    "音乐",
+    6,
+    1
+   ],
+   [
+    "读书",
+    3,
+    2
+   ],
+   [
+    "运动",
+    8,
+    4
+   ],
+   [
+    "旅行",
+    6,
+    10
+   ]
+  ],
+  "kind_en": "Long Cucumber"
+ },
+ {
+  "name": "冬客",
+  "titles": [
+   {
+    "title": "回归之王",
+    "v": "115",
+    "unit": "天",
+    "skill": "王者归来",
+    "desc": "消失115天后回到群里，全群第一",
+    "scope": "top",
+    "title_en": "Comeback King",
+    "skill_en": "Return of the King",
+    "unit_en": "days",
+    "desc_en": "Came back after 115 days away — #1 in the group"
+   }
+  ],
+  "no": 31,
+  "msgs": 1359,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    1254,
+    4
+   ],
+   [
+    "夜行",
+    16,
+    1
+   ],
+   [
+    "影力",
+    24,
+    2
+   ],
+   [
+    "吃货",
+    9,
+    2
+   ],
+   [
+    "音乐",
+    20,
+    4
+   ],
+   [
+    "读书",
+    17,
+    10
+   ],
+   [
+    "运动",
+    5,
+    2
+   ],
+   [
+    "旅行",
+    2,
+    3
+   ]
+  ],
+  "kind_en": "Winter Melon"
+ },
+ {
+  "name": "橘子辉煌",
+  "titles": [
+   {
+    "title": "猪猪大使",
+    "v": "1.9",
+    "unit": "%",
+    "skill": "小猪猪",
+    "desc": "1.9%的文字提到猪，常驻成员中比例最高",
+    "scope": "core",
+    "title_en": "Piggy Ambassador",
+    "skill_en": "Oink",
+    "unit_en": "%",
+    "desc_en": "1.9% of texts mention pigs — highest among regulars"
+   }
+  ],
+  "no": 32,
+  "msgs": 1122,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    982,
+    3
+   ],
+   [
+    "夜行",
+    75,
+    3
+   ],
+   [
+    "影力",
+    6,
+    1
+   ],
+   [
+    "吃货",
+    9,
+    2
+   ],
+   [
+    "音乐",
+    1,
+    1
+   ],
+   [
+    "读书",
+    4,
+    2
+   ],
+   [
+    "运动",
+    1,
+    1
+   ],
+   [
+    "旅行",
+    1,
+    2
+   ]
+  ],
+  "kind_en": "Glorious Tangerine"
+ },
+ {
+  "name": "唯唯",
+  "titles": [
+   {
+    "title": "哦哦派掌门",
+    "v": "1.8",
+    "unit": "%",
+    "skill": "哦哦",
+    "desc": "1.8%的文字是「哦哦」，比例全群最高",
+    "scope": "share",
+    "title_en": "Oh-Oh Grandmaster",
+    "skill_en": "Oh Oh",
+    "unit_en": "%",
+    "desc_en": "1.8% of texts say “oh oh” — highest in the group"
+   }
+  ],
+  "no": 33,
+  "msgs": 653,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    567,
+    2
+   ],
+   [
+    "夜行",
+    63,
+    2
+   ],
+   [
+    "影力",
+    12,
+    1
+   ],
+   [
+    "吃货",
+    9,
+    2
+   ],
+   [
+    "音乐",
+    1,
+    1
+   ],
+   [
+    "读书",
+    2,
+    1
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Oh-Oh Pumpkin"
+ },
+ {
+  "name": "夏萝",
+  "titles": [
+   {
+    "title": "秒回王",
+    "v": "68.5",
+    "unit": "%",
+    "skill": "光速接话",
+    "desc": "68.5%的消息在别人说完15秒内接上，比例全群最高",
+    "scope": "share",
+    "title_en": "Instant Replier",
+    "skill_en": "Light-Speed Reply",
+    "unit_en": "%",
+    "desc_en": "68.5% of messages land within 15 s of someone else's — highest in the group"
+   }
+  ],
+  "no": 34,
+  "msgs": 495,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    429,
+    1
+   ],
+   [
+    "夜行",
+    14,
+    1
+   ],
+   [
+    "影力",
+    6,
+    1
+   ],
+   [
+    "吃货",
+    10,
+    2
+   ],
+   [
+    "音乐",
+    0,
+    0
+   ],
+   [
+    "读书",
+    1,
+    1
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    1,
+    2
+   ]
+  ],
+  "kind_en": "Instant Pineapple"
+ },
+ {
+  "name": "上杉禾子",
+  "titles": [
+   {
+    "title": "晚饭准点",
+    "v": "29.0",
+    "unit": "%",
+    "skill": "开饭啦",
+    "desc": "29.0%的消息发在晚饭时间18–20点，常驻成员中比例最高",
+    "scope": "core",
+    "title_en": "Dinner on Time",
+    "skill_en": "Dinner's Ready",
+    "unit_en": "%",
+    "desc_en": "29.0% of messages sent at dinnertime, 6–8 pm — highest among regulars"
+   }
+  ],
+  "no": 35,
+  "msgs": 469,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    326,
+    1
+   ],
+   [
+    "夜行",
+    12,
+    1
+   ],
+   [
+    "影力",
+    4,
+    1
+   ],
+   [
+    "吃货",
+    7,
+    1
+   ],
+   [
+    "音乐",
+    4,
+    1
+   ],
+   [
+    "读书",
+    1,
+    1
+   ],
+   [
+    "运动",
+    1,
+    1
+   ],
+   [
+    "旅行",
+    1,
+    2
+   ]
+  ],
+  "kind_en": "Dinner Tulip"
+ },
+ {
+  "name": "ddr",
+  "titles": [
+   {
+    "title": "晨光使者",
+    "v": "9.3",
+    "unit": "%",
+    "skill": "早安",
+    "desc": "9.3%的消息发在清晨6–9点，常驻成员中比例最高",
+    "scope": "core",
+    "title_en": "Morning Light",
+    "skill_en": "Good Morning",
+    "unit_en": "%",
+    "desc_en": "9.3% of messages sent between 6 and 9 am — highest among regulars"
+   }
+  ],
+  "no": 36,
+  "msgs": 386,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    299,
+    1
+   ],
+   [
+    "夜行",
+    4,
+    1
+   ],
+   [
+    "影力",
+    12,
+    1
+   ],
+   [
+    "吃货",
+    7,
+    1
+   ],
+   [
+    "音乐",
+    2,
+    1
+   ],
+   [
+    "读书",
+    2,
+    1
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    1,
+    2
+   ]
+  ],
+  "kind_en": "Dawn Bellflower"
+ },
+ {
+  "name": "思路乐",
+  "titles": [
+   {
+    "title": "随手拍",
+    "v": "15.7",
+    "unit": "%",
+    "skill": "咔嚓",
+    "desc": "15.7%的消息是图片，比例全群最高",
+    "scope": "share",
+    "title_en": "Snapshot Artist",
+    "skill_en": "Click",
+    "unit_en": "%",
+    "desc_en": "15.7% of messages are photos — highest in the group"
+   }
+  ],
+  "no": 37,
+  "msgs": 332,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    279,
+    1
+   ],
+   [
+    "夜行",
+    10,
+    1
+   ],
+   [
+    "影力",
+    21,
+    2
+   ],
+   [
+    "吃货",
+    1,
+    1
+   ],
+   [
+    "音乐",
+    0,
+    0
+   ],
+   [
+    "读书",
+    1,
+    1
+   ],
+   [
+    "运动",
+    5,
+    2
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Snapshot Apple"
+ },
+ {
+  "name": "少爷",
+  "titles": [
+   {
+    "title": "引经据典",
+    "v": "47.2",
+    "unit": "%",
+    "skill": "原话奉上",
+    "desc": "47.2%的消息是引用回复，比例全群最高",
+    "scope": "share",
+    "title_en": "Citation Needed",
+    "skill_en": "Exact Quote",
+    "unit_en": "%",
+    "desc_en": "47.2% of messages are quote-replies — highest in the group"
+   }
+  ],
+  "no": 38,
+  "msgs": 142,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    130,
+    1
+   ],
+   [
+    "夜行",
+    0,
+    0
+   ],
+   [
+    "影力",
+    0,
+    0
+   ],
+   [
+    "吃货",
+    1,
+    1
+   ],
+   [
+    "音乐",
+    0,
+    0
+   ],
+   [
+    "读书",
+    0,
+    0
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    1,
+    2
+   ]
+  ],
+  "kind_en": "Quote Onion"
+ },
+ {
+  "name": "Roverandom",
+  "titles": [
+   {
+    "title": "周一战士",
+    "v": "43.1",
+    "unit": "%",
+    "skill": "开工",
+    "desc": "43.1%的消息发在周一，比例全群最高",
+    "scope": "share",
+    "title_en": "Monday Warrior",
+    "skill_en": "Clock In",
+    "unit_en": "%",
+    "desc_en": "43.1% of messages sent on Mondays — highest in the group"
+   }
+  ],
+  "no": 39,
+  "msgs": 137,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    107,
+    1
+   ],
+   [
+    "夜行",
+    6,
+    1
+   ],
+   [
+    "影力",
+    0,
+    0
+   ],
+   [
+    "吃货",
+    4,
+    1
+   ],
+   [
+    "音乐",
+    1,
+    1
+   ],
+   [
+    "读书",
+    1,
+    1
+   ],
+   [
+    "运动",
+    1,
+    1
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Monday Red Onion"
+ },
+ {
+  "name": "橡胶灵魂",
+  "titles": [
+   {
+    "title": "午饭搭子",
+    "v": "36.0",
+    "unit": "%",
+    "skill": "干饭时间",
+    "desc": "36.0%的消息发在午饭时间11–14点，比例全群最高",
+    "scope": "share",
+    "title_en": "Lunch Buddy",
+    "skill_en": "Lunchtime",
+    "unit_en": "%",
+    "desc_en": "36.0% of messages sent at lunch, 11 am–2 pm — highest in the group"
+   }
+  ],
+  "no": 40,
+  "msgs": 114,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    97,
+    1
+   ],
+   [
+    "夜行",
+    14,
+    1
+   ],
+   [
+    "影力",
+    0,
+    0
+   ],
+   [
+    "吃货",
+    5,
+    1
+   ],
+   [
+    "音乐",
+    1,
+    1
+   ],
+   [
+    "读书",
+    0,
+    0
+   ],
+   [
+    "运动",
+    1,
+    1
+   ],
+   [
+    "旅行",
+    1,
+    2
+   ]
+  ],
+  "kind_en": "Lunch Yam"
+ },
+ {
+  "name": "；）",
+  "titles": [
+   {
+    "title": "周末限定",
+    "v": "57.7",
+    "unit": "%",
+    "skill": "放假模式",
+    "desc": "57.7%的消息发在周末，比例全群最高",
+    "scope": "share",
+    "title_en": "Weekend Edition",
+    "skill_en": "Holiday Mode",
+    "unit_en": "%",
+    "desc_en": "57.7% of messages sent on weekends — highest in the group"
+   }
+  ],
+  "no": 41,
+  "msgs": 111,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    80,
+    1
+   ],
+   [
+    "夜行",
+    2,
+    1
+   ],
+   [
+    "影力",
+    1,
+    1
+   ],
+   [
+    "吃货",
+    2,
+    1
+   ],
+   [
+    "音乐",
+    1,
+    1
+   ],
+   [
+    "读书",
+    0,
+    0
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Weekend Watermelon"
+ },
+ {
+  "name": "在流放地",
+  "titles": [
+   {
+    "title": "下午茶时间",
+    "v": "41.4",
+    "unit": "%",
+    "skill": "三点半",
+    "desc": "41.4%的消息发在下午茶时间14–17点，比例全群最高",
+    "scope": "share",
+    "title_en": "Teatime",
+    "skill_en": "Half Past Three",
+    "unit_en": "%",
+    "desc_en": "41.4% of messages sent at teatime, 2–5 pm — highest in the group"
+   }
+  ],
+  "no": 42,
+  "msgs": 87,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    73,
+    1
+   ],
+   [
+    "夜行",
+    0,
+    0
+   ],
+   [
+    "影力",
+    1,
+    1
+   ],
+   [
+    "吃货",
+    0,
+    0
+   ],
+   [
+    "音乐",
+    0,
+    0
+   ],
+   [
+    "读书",
+    0,
+    0
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Teatime Apricot"
+ },
+ {
+  "name": "喷嚏狗 snoogedez",
+  "titles": [
+   {
+    "title": "十万个为什么",
+    "v": "13.3",
+    "unit": "%",
+    "skill": "问号连发",
+    "desc": "13.3%的文字带问号，比例全群最高",
+    "scope": "share",
+    "title_en": "Endless Whys",
+    "skill_en": "Question Barrage",
+    "unit_en": "%",
+    "desc_en": "13.3% of texts contain a question mark — highest in the group"
+   }
+  ],
+  "no": 43,
+  "msgs": 70,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    60,
+    1
+   ],
+   [
+    "夜行",
+    9,
+    1
+   ],
+   [
+    "影力",
+    0,
+    0
+   ],
+   [
+    "吃货",
+    1,
+    1
+   ],
+   [
+    "音乐",
+    0,
+    0
+   ],
+   [
+    "读书",
+    0,
+    0
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Question Pepper"
+ },
+ {
+  "name": "飞檐Faye",
+  "titles": [
+   {
+    "title": "周五限定",
+    "v": "51.9",
+    "unit": "%",
+    "skill": "下班啦",
+    "desc": "51.9%的消息发在周五，比例全群最高",
+    "scope": "share",
+    "title_en": "Friday Edition",
+    "skill_en": "Clocked Out",
+    "unit_en": "%",
+    "desc_en": "51.9% of messages sent on Fridays — highest in the group"
+   }
+  ],
+  "no": 44,
+  "msgs": 27,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    17,
+    1
+   ],
+   [
+    "夜行",
+    0,
+    0
+   ],
+   [
+    "影力",
+    0,
+    0
+   ],
+   [
+    "吃货",
+    0,
+    0
+   ],
+   [
+    "音乐",
+    0,
+    0
+   ],
+   [
+    "读书",
+    0,
+    0
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Friday Grapes"
+ },
+ {
+  "name": "R(oo)sedale",
+  "titles": [
+   {
+    "title": "神秘嘉宾",
+    "v": "20",
+    "unit": "条",
+    "skill": "惊喜登场",
+    "desc": "全年只出现20次，每次都是惊喜",
+    "scope": "",
+    "title_en": "Mystery Guest",
+    "skill_en": "Surprise Entrance",
+    "unit_en": "msgs",
+    "desc_en": "Appeared only 20 times this year, each one a treat"
+   }
+  ],
+  "no": 45,
+  "msgs": 20,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    18,
+    1
+   ],
+   [
+    "夜行",
+    0,
+    0
+   ],
+   [
+    "影力",
+    0,
+    0
+   ],
+   [
+    "吃货",
+    1,
+    1
+   ],
+   [
+    "音乐",
+    0,
+    0
+   ],
+   [
+    "读书",
+    0,
+    0
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Mystery Rose"
+ },
+ {
+  "name": "KX",
+  "titles": [
+   {
+    "title": "表情符号家",
+    "v": "25.0",
+    "unit": "%",
+    "skill": "颜文字",
+    "desc": "25.0%的文字带emoji，比例全群最高",
+    "scope": "share",
+    "title_en": "Emoji Artist",
+    "skill_en": "Emoticon",
+    "unit_en": "%",
+    "desc_en": "25.0% of texts include an emoji — highest in the group"
+   }
+  ],
+  "no": 46,
+  "msgs": 11,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    8,
+    1
+   ],
+   [
+    "夜行",
+    0,
+    0
+   ],
+   [
+    "影力",
+    1,
+    1
+   ],
+   [
+    "吃货",
+    0,
+    0
+   ],
+   [
+    "音乐",
+    0,
+    0
+   ],
+   [
+    "读书",
+    0,
+    0
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Emoji Melon"
+ },
+ {
+  "name": "尼莫",
+  "titles": [
+   {
+    "title": "表情包特使",
+    "v": "66.7",
+    "unit": "%",
+    "skill": "一图胜千言",
+    "desc": "66.7%的消息是表情包，比例全群最高",
+    "scope": "share",
+    "title_en": "Sticker Envoy",
+    "skill_en": "Worth 1000 Words",
+    "unit_en": "%",
+    "desc_en": "66.7% of messages are stickers — highest in the group"
+   }
+  ],
+  "no": 47,
+  "msgs": 6,
+  "lv": 1,
+  "stats": [
+   [
+    "话量",
+    2,
+    1
+   ],
+   [
+    "夜行",
+    0,
+    0
+   ],
+   [
+    "影力",
+    0,
+    0
+   ],
+   [
+    "吃货",
+    0,
+    0
+   ],
+   [
+    "音乐",
+    0,
+    0
+   ],
+   [
+    "读书",
+    0,
+    0
+   ],
+   [
+    "运动",
+    0,
+    0
+   ],
+   [
+    "旅行",
+    0,
+    0
+   ]
+  ],
+  "kind_en": "Nemo Carrot"
+ }
+];
+
+const PAL = { k: '#2b2230', e: '#2b2230', m: '#2b2230', p: '#ff8fa3', w: '#ffffff', r: '#e8473f', g: '#5fb34a', G: '#2f7d3a',
+  y: '#ffd23f', Y: '#f5a623', b: '#8a5a2b', W: '#fff6e0', v: '#8b6cf0', o: '#f58a2c', O: '#d9661a', L: '#9be06a',
+  u: '#7a4bc9', q: '#9b5de5', Q: '#6f3fbf', h: '#ffb0a0', H: '#ff8a80', n: '#e2b3e0', N: '#b77bc0', T: '#e0b066', t: '#b07d3a', R: '#b8282f' };
+const SPRITES = {
+  辣椒: ["................", ".......GG.......", "......GGGG......", ".....rrrrrr.....", "....rrrrrrrr....", "....rwrrrrrr....",
+    "....rerrrrer....", "....rerrrrer....", "....prrmmrrp....", "....rrrrrrrr....", ".....rrrrrr.....", "......rrrrr.....",
+    ".......rrrr.....", "........rr......", ".........r......", "................"],
+  向日葵: ["................", "....y..yy..y....", "...yyyyyyyyyy...", "..yyybbbbbbyyy..", "..yybbbbbbbbyy..", ".yyybebbbbebyyy.",
+    "..yybebbbbebyy..", "..yybpbmmbpbyy..", "..yyybbbbbbyyy..", "...yyyyyyyyyy...", "....y..gg..y....", ".......gg..GG...",
+    "..GG...gg.GGG...", "..GGG..ggGG.....", "....GGggg.......", ".......gg......."],
+  草莓: ["................", "......G..G......", ".....GGGGGG.....", "....GGGGGGGG....", "...rrrGGGGrrr...", "..rrrrrrrrrrrr..",
+    "..rwryrrrryrrr..", "..rrrerrrrerrr..", "..ryrerrrrerry..", "..rrprrmmrrprr..", "...rrryrrryrr...", "...rrrrrrrrrr...",
+    "....rryrrrrr....", ".....rrrrrr.....", "......rrrr......", "................"],
+  花菜: ["................", ".....WW.WW......", "...WWWWWWWWW....", "..WWWWWWWWWWW...", ".WWWWWWWWWWWWW..", ".WWWeWWWWWeWWW..",
+    ".WWWeWWWWWeWWW..", ".WWpWWWmmWWWpW..", "GGWWWWWWWWWWWGG.", "GGGGWWWWWWWGGGG.", ".GGGGGWWWGGGGG..", "..GGGGgggGGGG...",
+    "....GGgggGG.....", "......ggg.......", "......ggg.......", "................"],
+  牵牛花: ["................", "...vvvvvvvvvv...", "..vvvvvvvvvvvv..", ".vvvvWWWWWWvvvv.", ".vvvWWWWWWWWvvv.", ".vvvWeWWWWeWvvv.",
+    ".vvvWeWWWWeWvvv.", ".vvvpWWmmWWpvvv.", "..vvvWWWWWWvvv..", "...vvvvWWvvvv...", ".....vvWWvv.....", "......gWWg......",
+    "..GG...gg...GG..", ".GGGG..gg..GGG..", "...GGgggggGG....", "................"],
+  柿子: ["................", "......GGG.......", "....GGGgGGG.....", "...GG.ooo.GG....", "...ooooooooo....", "..ooooooooooo...",
+    ".oowoooooooooo..", ".oooeoooooeooo..", ".oooeoooooeooo..", ".ooopoommoopoo..", ".ooooooooooooo..", "..ooooooooooo...",
+    "...ooooooooo....", ".....ooooo......", "................", "................"],
+  玉米: ["................", "......yyy.......", ".....yYyYy......", ".....YyYyY......", "....yYyYyYy.....", "....YyeyyeY.....",
+    "....yYeYyeyy....", "....YpymmypY....", "..g.yYyYyYy.g...", "..gg.YyYyY.gg...", "..Ggg.yYy.ggG...", "...GGg.y.gGG....",
+    "....GGgggGG.....", ".....GGgGG......", "......GgG.......", ".......g........"],
+  豌豆: ["................", "...........GG...", "..........GG....", "...gggggggggg...", "..gLLgLLLLgLLg..", ".gLLLLLLLLLLLLg.",
+    ".gLeLLLLLLLeLLg.", ".gLeLLLLLLLeLLg.", ".gLpLLLmmLLLpLg.", ".gLLLLLLLLLLLLg.", "..gLLgLLLLgLLg..", "...gggggggggg...",
+    "................", "................", "................", "................"],
+  茄子: ["................", ".......GG.......", ".....GGGGGG.....", ".....GuuuuG.....", ".....uuuuuu.....", "....uwuuuuuu....",
+    "....uuuuuuuu....", "...uuuuuuuuuu...", "...uueuuuueuu...", "...uueuuuueuu...", "...upuummuupu...", "...uuuuuuuuuu...",
+    "....uuuuuuuu....", ".....uuuuuu.....", "................", "................"],
+  葡萄: ["................", ".......gG.......", "......GG.GG.....", "....qq.qq.qq....", "...qqQqqQqqQq...", "...qwqqqqqqqq...",
+    "....qQqqqqQq....", "...qqeqqqqeqq...", "...qqeqqqqeqq...", "...qpqqmmqqpq...", "....qqQqqQqq....", ".....qqqqqq.....",
+    "......qQqq......", ".......qq.......", "................", "................"],
+  桃子: ["................", "........bGG.....", "....hhhhbGGG....", "...hhhhhhhhhh...", "..hwhhhhhhhhhh..", "..hhhhhhhhhhhh..",
+    "..hhhehhHhehhh..", "..hhhehhHhehhh..", "..hhphhmmhhphh..", "..hhhhhhhHhhhh..", "...hhhhhhHhhh...", "....hhhhHhhh....",
+    ".....hhhhhh.....", "......hhhh......", "................", "................"],
+  南瓜: ["................", ".......bb.......", "........b.......", "..oooOoooOooo...", ".ooooOoooOoooo..", "oowooOoooOooooo.",
+    "ooooeOoooOoeooo.", "ooooeOoooOoeooo.", "ooopoOommOoopoo.", ".ooooOoooOoooo..", "..oooOoooOooo...", "...ooooooooo....",
+    "................", "................", "................", "................"],
+  樱桃: ["................", "..........GG....", ".........GGb....", "........b..b....", ".......b...b....", "......b....b....",
+    ".....b.....b....", "...rrrr...rrrr..", "..rwrrrr.rwrrrr.", "..rererr.rererr.", "..prmrpr.prmrpr.", "..rrrrrr.rrrrrr.",
+    "...rrrr...rrrr..", "................", "................", "................"],
+  白菜: ["................", ".....GG..GG.....", "....GGGGGGGG....", "...GGgGGGGgGG...", "...GgGGGGGGgG...", "...GGGGGGGGGG...",
+    "....GWWWWWWG....", "....WWWWWWWW....", "....WeWWWWeW....", "....WeWWWWeW....", "....pWWmmWWp....", "....WWWWWWWW....",
+    ".....WWWWWW.....", "......WWWW......", "................", "................"],
+  胡萝卜: ["......G..G......", ".......GGG......", "......GGGGG.....", "....oooooooo....", "....owoooooo....", "....oeooooeo....",
+    "....oeooooeo....", "....poommoop....", ".....oooooo.....", ".....oOoooo.....", "......oooo......", "......ooOo......",
+    ".......oo.......", ".......oo.......", "........o.......", "................"],
+  西瓜: ["................", "................", "................", "................", ".rrrrrrrrrrrrrr.", ".rkrrrrrrrrrrkr.",
+    ".rrrerrrrrrerrr.", "..rrerrrrrrerr..", "..rprrrmmrrrpr..", "...rrrkrrkrrr...", "...WWWWWWWWWW...", "....gggggggg....",
+    ".....GGGGGG.....", "................", "................", "................"],
+  洋葱: [".......G........", ".......G........", "......nnn.......", ".....nnNnn......", "....nnnNnnn.....", "...nnwnNnnnn....",
+    "..nnnnnNnnnnn...", "..nnnennNnenn...", "..nnnennNnenn...", "..nnpnnmmnnpn...", "...nnnnNnnnn....", "....nnnNnnn.....",
+    ".....nnnnn......", "......b.b.......", "................", "................"],
+  菠萝: [".....G..G..G....", "......GGGGG.....", ".......GGG......", ".....yYyYyY.....", "....yYyYyYyY....", "....YwYyYyYy....",
+    "....yeyYyYey....", "....yeYyYyey....", "....pyYmmYyp....", "....yYyYyYyY....", "....YyYyYyYy....", ".....YyYyYy.....",
+    "......yYyY......", "................", "................", "................"],
+  黄瓜: [".......G........", "......GgG.......", "......ggg.......", ".....gwggg......", ".....gggLg......", ".....gegeg......",
+    ".....pgmgp......", ".....gggLg......", ".....gLggg......", ".....gggLg......", ".....gLggg......", ".....gggLg......",
+    ".....gLggg......", "......ggg.......", "......ggg.......", "................"],
+  牛油果: ["................", "......GGGG......", ".....GLLLLG.....", "....GLLLLLLG....", "....GLwLLLLG....", "...GLLLLLLLLG...",
+    "...GLeLLLLeLG...", "...GLpLmmLpLG...", "..GLLLLLLLLLLG..", "..GLLLLbbLLLLG..", "..GLLLbbbbLLLG..", "..GLLLbbbbLLLG..",
+    "..GLLLLbbLLLLG..", "...GLLLLLLLLG...", "....GGGGGGGG....", "................"],
+  蘑菇: ["................", "......rrrr......", "....rrWrrrrr....", "...rrWWrrrWrr...", "..rrrrrrrrWWrr..", "..rWWrrrrrrrrr..",
+    ".rrWWrrrWWrrrrr.", ".rrrrrrrWWrrrrr.", "....WWWWWWWW....", "....WeWWWWeW....", "....WeWWWWeW....", "....pWWmmWWp....",
+    "....WWWWWWWW....", ".....WWWWWW.....", "................", "................"],
+  土豆: ["................", "................", "................", ".....TTTTTT.....", "...TTTTTTTTTT...", "..TTwTTtTTTTTT..",
+    ".TTTTTTTTTTtTTT.", ".TTTTeTTTTeTTTT.", ".TTTTeTTTTeTTTT.", ".TtTpTTmmTTpTTT.", "..TTTTTTTTTtTT..", "...TTTTTTTTTT...",
+    ".....TTTTTT.....", "................", "................", "................"],
+  仙人掌: ["................", "......gggg......", ".....gwgggg.....", ".....gggggg.....", ".gg..gggggg..gg.", ".gg..geggeg..gg.",
+    ".ggggpgmmgpgggg.", "..gggggggggggg..", ".....gggggg.....", ".....gggggg.....", "....OOOOOOOO....", "....OOOOOOOO....",
+    ".....OOOOOO.....", ".....OOOOOO.....", "................", "................"],
+  郁金香: ["................", "....H..HH..H....", "....HH.HH.HH....", "....HHHHHHHH....", "...HHHHHHHHHH...", "...HHeHHHHeHH...",
+    "...HHeHHHHeHH...", "...HpHHmmHHpH...", "....HHHHHHHH....", ".....HHHHHH.....", ".......gg.......", "..GG...gg...GG..",
+    "..GGG..gg..GGG..", "....GGgggGG.....", ".......gg.......", "................"],
+  玫瑰: ["................", ".....rrrrrr.....", "....rrRRRRrr....", "...rrRrrrrRrr...", "...rrRrRRrRrr...", "...rrerrrrerr...",
+    "...rrerrrrerr...", "...rprrmmrrpr...", "....rrrrrrrr....", ".....rrrrrr.....", "......GggG......", ".GGG...gg...GGG.",
+    "..GGG..gg..GGG..", "....GGggggG.....", ".......gg.......", "................"],
+};
+// person -> character: s = shape, c = main colour (card colours derive from it), map = recolour of the shape
+const LOOK = {
+  '爆竹': { s: '辣椒', kind: '爆辣辣椒', c: '#ff5c5c', cat: '蔬菜' },
+  '花地': { s: '向日葵', kind: '向日葵', c: '#ffcb3d', cat: '花朵' },
+  'Summum Bonum': { s: '花菜', kind: '点名花菜', c: '#7fd18b', cat: '蔬菜' },
+  '缺德梅': { s: '樱桃', kind: '咖啡果', c: '#a0522d', cat: '水果', map: { r: '#8b3a24' } },
+  'Predawn.莎': { s: '牵牛花', kind: '破晓牵牛花', c: '#a98bff', cat: '花朵' },
+  '🍁': { s: '柿子', kind: '旅行柿子', c: '#ff9a4d', cat: '水果' },
+  'Rosemary 9.8': { s: '桃子', kind: '港式荔枝', c: '#ff6b7a', cat: '水果', map: { h: '#ff6b7a', H: '#e84a5f' } },
+  'Foxcatcher 西卡': { s: '茄子', kind: '黑泽茄子', c: '#7a4bc9', cat: '蔬菜' },
+  '吴洛斌': { s: '玉米', kind: '爆米花玉米', c: '#5ec8e8', cat: '蔬菜', bg: '#2b2f4a' },
+  '藍色大門': { s: '牛油果', kind: '牛油果寿司', c: '#6fbf4a', cat: '水果' },
+  'cbt': { s: '豌豆', kind: '拍拍豌豆', c: '#b6e35a', cat: '蔬菜' },
+  '阿沁': { s: '桃子', kind: '夸夸桃', c: '#ff9eb0', cat: '水果' },
+  '海滩人': { s: '花菜', kind: '健身西兰花', c: '#3f9a36', cat: '蔬菜', map: { W: '#6cbf4a' } },
+  'Kath': { s: '草莓', kind: '甜心树莓', c: '#ff5fa2', cat: '水果', map: { r: '#ff5fa2' } },
+  '西禾禾禾': { s: '樱桃', kind: '应援樱桃', c: '#ff6f91', cat: '水果' },
+  '机麻': { s: '草莓', kind: '全勤草莓', c: '#ff8fc8', cat: '水果' },
+  'H&W': { s: '向日葵', kind: '午安雏菊', c: '#ffb3c7', cat: '花朵', map: { y: '#ffffff', b: '#ffd23f' } },
+  'ō_ à': { s: '柿子', kind: '夜色蓝莓', c: '#4d6bd8', cat: '水果', map: { o: '#4d6bd8' }, bg: '#232545' },
+  '周日寧靜': { s: '蘑菇', kind: '感觉蘑菇', c: '#e8473f', cat: '蔬菜' },
+  'Elanor 鹅拉脑': { s: '土豆', kind: '涮锅土豆', c: '#d9a55b', cat: '蔬菜' },
+  '温温': { s: '柿子', kind: '茶饮柠檬', c: '#f2c419', cat: '水果', map: { o: '#ffe04d' } },
+  'Wa': { s: '葡萄', kind: '哈哈葡萄', c: '#9b5de5', cat: '水果' },
+  '红与橙': { s: '柿子', kind: '好奇番茄', c: '#ef4b3c', cat: '蔬菜', map: { o: '#ef4b3c' } },
+  '陈纳德': { s: '胡萝卜', kind: '滑雪白萝卜', c: '#5ab0e8', cat: '蔬菜', map: { o: '#f4f1ea', O: '#d8d2c4' } },
+  'H-ww': { s: '辣椒', kind: '电竞青椒', c: '#4caf50', cat: '蔬菜', map: { r: '#57b947' } },
+  'nansli': { s: '豌豆', kind: '转发毛豆', c: '#3f8f3a', cat: '蔬菜', map: { L: '#7cc46a', g: '#3f8f3a' } },
+  'zyt': { s: '白菜', kind: '沙县白菜', c: '#9fd8a0', cat: '蔬菜' },
+  '碱水结': { s: '仙人掌', kind: '高原仙人掌', c: '#e07b39', cat: '植物' },
+  'Sanguine 9.10': { s: '牵牛花', kind: '西湖荷花', c: '#ff9ec7', cat: '花朵', map: { v: '#ff9ec7' } },
+  '海鸥抹布 8.29': { s: '黄瓜', kind: '长句黄瓜', c: '#8fd16a', cat: '蔬菜' },
+  '冬客': { s: '南瓜', kind: '回归冬瓜', c: '#6fa35f', cat: '蔬菜', map: { o: '#9cc98a', O: '#6fa35f' } },
+  '橘子辉煌': { s: '柿子', kind: '辉煌橘子', c: '#ffa31a', cat: '水果', map: { o: '#ffa31a' } },
+  '唯唯': { s: '南瓜', kind: '哦哦南瓜', c: '#ff9a3c', cat: '蔬菜' },
+  '夏萝': { s: '菠萝', kind: '秒回菠萝', c: '#ffb627', cat: '水果' },
+  '上杉禾子': { s: '郁金香', kind: '晚饭郁金香', c: '#ff8a80', cat: '花朵' },
+  'ddr': { s: '牵牛花', kind: '晨光桔梗', c: '#5a8cf0', cat: '花朵', map: { v: '#5a8cf0' } },
+  '思路乐': { s: '柿子', kind: '拍照青苹果', c: '#7cc44a', cat: '水果', map: { o: '#9be06a' } },
+  '少爷': { s: '洋葱', kind: '引用洋葱', c: '#e59ad8', cat: '蔬菜' },
+  'Roverandom': { s: '洋葱', kind: '周一紫洋葱', c: '#8e5bd8', cat: '蔬菜', map: { n: '#a46bc9', N: '#7a4bc9' } },
+  '橡胶灵魂': { s: '茄子', kind: '午饭红薯', c: '#c0507a', cat: '蔬菜', map: { u: '#c0507a' } },
+  '；）': { s: '西瓜', kind: '周末西瓜', c: '#4fc3c7', cat: '水果' },
+  '在流放地': { s: '桃子', kind: '下午茶杏子', c: '#f0a030', cat: '水果', map: { h: '#ffc069', H: '#f0a030' } },
+  '喷嚏狗 snoogedez': { s: '辣椒', kind: '问号黄椒', c: '#f2b705', cat: '蔬菜', map: { r: '#ffc93d' } },
+  '飞檐Faye': { s: '葡萄', kind: '周五青提', c: '#78b04a', cat: '水果', map: { q: '#a8d86a', Q: '#78b04a' } },
+  'R(oo)sedale': { s: '玫瑰', kind: '神秘玫瑰', c: '#d63a4a', cat: '花朵' },
+  'KX': { s: '西瓜', kind: '表情哈密瓜', c: '#ff9040', cat: '水果', map: { r: '#ffa040' } },
+  '尼莫': { s: '胡萝卜', kind: '尼莫胡萝卜', c: '#ff7a1a', cat: '蔬菜' },
+};
+const mix = (hex, f) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(x => Math.round(x + (255 - x) * f)); return '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''); };
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(x => Math.round(x * f)); return `rgb(${c})`; }
+function drawAt(ctx, rows, ox, oy, map) {
+  const P = Object.assign({}, PAL, map || {});
+  const N = 16, g = rows.map(r => (r + '.'.repeat(N)).slice(0, N).split(''));
+  const on = (x, y) => y >= 0 && y < N && x >= 0 && x < N && g[y][x] !== '.';
+  ctx.fillStyle = P.k;
+  for (let y = -1; y <= N; y++) for (let x = -1; x <= N; x++) if (!on(x, y) && (on(x + 1, y) || on(x - 1, y) || on(x, y + 1) || on(x, y - 1))) ctx.fillRect(ox + x + 1, oy + y + 1, 1, 1);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = g[y][x]; if (c === '.') continue;
+    let col = P[c] || '#f0f';
+    if (!'kemwp'.includes(c) && (!on(x + 1, y) || !on(x, y + 1))) col = shade(col, 0.78);
+    ctx.fillStyle = col; ctx.fillRect(ox + x + 1, oy + y + 1, 1, 1); }
+}
+function draw(canvas, rows, map) { canvas.width = canvas.height = 18; drawAt(canvas.getContext('2d'), rows, 0, 0, map); }
+const fmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'k' : Number(n).toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// English mode: set window.CARD_LANG = 'en' before this script runs
+const EN = typeof window !== 'undefined' && window.CARD_LANG === 'en';
+const EN_STAT = { 话量: 'Talk', 夜行: 'Night', 影力: 'Film', 吃货: 'Food', 音乐: 'Music', 读书: 'Books', 运动: 'Sport', 旅行: 'Travel' };
+const EN_CAT = { 水果: 'FRUIT', 蔬菜: 'VEG', 花朵: 'FLOWER', 植物: 'PLANT' };
+const T = t => EN ? { title: t.title_en, skill: t.skill_en, desc: t.desc_en, unit: t.unit_en, v: t.v } : t;
+function cardHTML(i) {
+  const c = CARDS[i], L = LOOK[c.name], ts = c.titles.map(T), main = ts[0];
+  const latin = /^[\x00-\x7f]+$/.test(c.name);
+  const sk = ts.slice(0, 2).map(t => EN ? `<div><b>[${esc(t.skill)}]</b> ${esc(t.desc)}</div>` : `<div><b>【${esc(t.skill)}】</b>${esc(t.desc)}</div>`).join('');
+  const more = ts.slice(2).map(t => `<span>${esc(t.title)}</span>`).join('');
+  const sty = `--frame:${mix(L.c, .3)};--bg:${L.bg || mix(L.c, .82)};--accent:${L.c};--accent-ink:${shade(L.c, .72)}`;
+  const tl = main.title.length, tsz = !EN ? '' : ` style="font-size:${tl <= 10 ? 17 : tl <= 14 ? 14.5 : tl <= 18 ? 12.5 : 11}px"`;
+  return `<div class="card${EN ? ' en' : ''}" style="${sty}">
+    <div class="top"><span class="rar">${EN ? EN_CAT[L.cat] : L.cat}</span><span class="ttl"${tsz}>${esc(main.title)}</span><span class="stars">${c.titles.length > 1 ? `<span class="cnt px">×${c.titles.length}</span>` : '★★★'}</span></div>
+    <div class="pic"><span class="no px">NO.${String(c.no).padStart(2, '0')}</span><span class="lv px">LV.${c.lv}</span>
+      <canvas data-i="${i}"></canvas><span class="kind">${esc(EN ? c.kind_en : L.kind)}</span>
+      <span class="big"><b class="px">${esc(main.v)}</b><span>${esc(main.unit)}</span></span></div>
+    <div class="stats">${c.stats.map(([k, v, s]) => `<div class="st"><span>${EN ? EN_STAT[k] : k}</span><div class="bar">${Array.from({ length: 10 }, (_, j) => `<i class="${j < Math.round(s / 10) ? 'on' : ''}"></i>`).join('')}</div><span class="v px">${fmt(v)}</span></div>`).join('')}</div>
+    <div class="skill">${sk}${more ? `<div class="more">${more}</div>` : ''}</div>
+    <div class="name ${latin ? 'latin' : ''} ${!latin && [...c.name].length > 5 ? 'long' : ''}">${esc(c.name)}</div>
+    <div class="foot px"><span>GUOBAO GARDEN 2026</span><span>${String(c.no).padStart(2, '0')}/${CARDS.length}</span></div>
+  </div>`;
+}
+function paint(root) { root.querySelectorAll('canvas[data-i]').forEach(cv => { const L = LOOK[CARDS[+cv.dataset.i].name]; draw(cv, SPRITES[L.s], L.map); }); }
+
+const MAX = 5, KEY = 'guobao-gacha-2026';
+let mem = { drawn: [] };
+function load() { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && Array.isArray(v.drawn)) return v; } catch (e) {} return mem; }
+function save(v) { mem = v; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+let state = load();
+state.drawn = state.drawn.filter(i => Number.isInteger(i) && i >= 0 && i < CARDS.length).slice(0, MAX);
+const $ = id => document.getElementById(id);
+
+// ---------- scale cards to the screen
+function fit() {
+  const w = Math.min(360, window.innerWidth - 32);
+  document.documentElement.style.setProperty('--k', (w / 360).toFixed(4));
+  // the revealed card fits the window height too, leaving room for the button
+  const r = Math.max(160, Math.min(w, (window.innerHeight - 110) * 360 / 540));
+  document.documentElement.style.setProperty('--kr', (r / 360).toFixed(4));
+}
+fit(); window.addEventListener('resize', fit);
+
+// ---------- pixel sky
+(() => { const sky = $('sky'); let h = ''; for (let i = 0; i < 40; i++) h += `<i style="left:${Math.random() * 100}%;top:${Math.random() * 70}%;animation-delay:${(Math.random() * 3).toFixed(2)}s"></i>`; sky.innerHTML = h; })();
+
+// ---------- the pack: 72x104 pixels
+function packPixels() {
+  const W = 72, H = 104, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); const px = (X, Y, col) => { x.fillStyle = col; x.fillRect(X, Y, 1, 1); };
+  const zig = X => [0, 1, 2, 1][X % 4];
+  const inside = (X, Y) => X >= 1 && X <= W - 2 && Y >= zig(X) + 1 && Y <= H - 2 - zig(X);
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
+    if (!inside(X, Y)) continue;
+    let col = '#3592ec';
+    if (Y < 9 || Y > H - 10) col = X % 2 ? '#4aa6f8' : '#2a7fd4';
+    else if (Y === 9 || Y === H - 10) col = '#1f63b0';
+    else if (X < 5 || X > W - 6) col = '#2370c8';
+    else if (X >= 11 && X <= 15) col = '#62b8ff';
+    else if (X === 16 || X === 10) col = '#4aa6f8';
+    px(X, Y, col);
+  }
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++)
+    if (!inside(X, Y) && (inside(X + 1, Y) || inside(X - 1, Y) || inside(X, Y + 1) || inside(X, Y - 1))) px(X, Y, '#14325c');
+  // stars
+  const plus = (X, Y, c1) => { px(X, Y, '#ffffff'); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => px(X + a, Y + b, c1)); };
+  [[8, 14], [62, 13], [6, 40], [65, 34], [9, 82], [63, 86], [22, 90], [50, 92], [58, 62], [12, 64], [30, 12], [44, 18]].forEach(([X, Y]) => plus(X, Y, '#9fd6ff'));
+  [[18, 30], [55, 26], [27, 84], [46, 86], [6, 24], [66, 52], [16, 74], [60, 76], [36, 92]].forEach(([X, Y]) => px(X, Y, '#c9ecff'));
+  // green burst
+  const cx = 36, cy = 58;
+  for (let Y = 28; Y < 90; Y++) for (let X = 6; X < 66; X++) {
+    const dx = X - cx, dy = Y - cy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) / (2 * Math.PI) * 14;
+    const tri = Math.abs((a - Math.floor(a)) - .5) * 2, R = 20 + 6 * tri;
+    if (r < R) px(X, Y, r > R - 2.2 ? '#3fae3f' : (r < 15 && (X + Y) % 2 === 0) ? '#b4f58a' : '#8ee86a');
+    else if (r < R + 1.2) px(X, Y, '#1f5f2a');
+  }
+  // garden: soil, grass, three plants
+  for (let X = 15; X <= 57; X++) for (let Y = 68; Y <= 72; Y++) px(X, Y, (X + Y) % 3 === 0 ? '#6e4520' : '#8a5a2b');
+  for (let X = 15; X <= 57; X++) px(X, 67, X % 3 ? '#4fb34a' : '#2f7d3a');
+  drawAt(x, SPRITES['胡萝卜'], 13, 51); drawAt(x, SPRITES['草莓'], 27, 50); drawAt(x, SPRITES['向日葵'], 41, 49);
+  return c;
+}
+(() => {
+  const src = packPixels(), TOP = 12;
+  const t = $('packTop'), b = $('packBody');
+  t.width = 72; t.height = TOP; t.getContext('2d').drawImage(src, 0, 0, 72, TOP, 0, 0, 72, TOP);
+  b.width = 72; b.height = 104 - TOP; b.getContext('2d').drawImage(src, 0, TOP, 72, 104 - TOP, 0, 0, 72, 104 - TOP);
+  draw($('backArt'), SPRITES['草莓']);
+})();
+
+// ---------- UI state
+function counter() {
+  $('boxes').innerHTML = Array.from({ length: MAX }, (_, i) => `<i class="${i < state.drawn.length ? 'used' : ''}"></i>`).join('');
+  $('leftN').textContent = `${MAX - state.drawn.length}/${MAX}`;
+}
+function render(newest) {
+  const left = MAX - state.drawn.length;
+  counter();
+  $('albumN').textContent = `${state.drawn.length}/${MAX}`;
+  $('slots').innerHTML = Array.from({ length: MAX }, (_, j) => {
+    const i = state.drawn[j];
+    return i === undefined ? `<div class="slot empty">?</div>` : `<div class="slot has ${i === newest ? 'new' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${S.view} ${esc(CARDS[i].name)}"><div class="scaled">${cardHTML(i)}</div></div>`;
+  }).join('');
+  paint($('slots'));
+  const pack = $('pack');
+  if (left <= 0) {
+    pack.classList.add('empty'); pack.setAttribute('aria-disabled', 'true');
+    $('hint').outerHTML = `<div class="done" id="hint">${S.done1}<br><span style="font-size:12px;color:var(--muted)">${S.done2}</span></div>`;
+  }
+}
+let busy = false;
+function pick() {
+  const pool = CARDS.map((_, i) => i).filter(i => !state.drawn.includes(i));
+  const r = new Uint32Array(1); (window.crypto || window.msCrypto).getRandomValues(r);
+  return pool[r[0] % pool.length];
+}
+function open() {
+  if (busy || state.drawn.length >= MAX) return;
+  busy = true;
+  const i = pick();
+  state = { drawn: state.drawn.concat(i) }; save(state);   // saved before the animation, so reloading can't re-roll
+  counter();
+  const pack = $('pack');
+  pack.classList.add('shake');
+  setTimeout(() => { pack.classList.remove('shake'); pack.classList.add('torn'); }, 520);
+  setTimeout(() => { pack.classList.add('gone'); $('hint').style.visibility = 'hidden'; }, 1000);
+  setTimeout(() => {
+    $('packArea').style.visibility = 'hidden';
+    $('front').innerHTML = cardHTML(i); paint($('front'));
+    const rv = $('reveal'); rv.className = 'reveal on';
+    requestAnimationFrame(() => requestAnimationFrame(() => rv.classList.add('up')));
+    setTimeout(() => rv.classList.add('lit', 'turn'), 800);
+    setTimeout(() => { const k = $('keep'); k.hidden = false; k.focus(); k.dataset.i = i; }, 1650);
+  }, 1350);
+}
+function keep() {
+  const i = +$('keep').dataset.i;
+  $('keep').hidden = true;
+  $('reveal').className = 'reveal';
+  const pack = $('pack'); pack.className = 'pack';
+  $('packArea').style.visibility = ''; $('hint').style.visibility = '';
+  render(i); busy = false;
+}
+$('pack').addEventListener('click', open);
+$('pack').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+$('keep').addEventListener('click', keep);
+$('flip').addEventListener('click', () => { if (!$('keep').hidden) keep(); });
+function zoom(i) { $('modalCard').innerHTML = cardHTML(i); paint($('modalCard')); $('modal').classList.add('on'); }
+$('slots').addEventListener('click', e => { const s = e.target.closest('.slot.has'); if (s) zoom(+s.dataset.i); });
+$('slots').addEventListener('keydown', e => { const s = e.target.closest('.slot.has'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zoom(+s.dataset.i); } });
+$('modal').addEventListener('click', () => $('modal').classList.remove('on'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').classList.remove('on'); });
+render();
+</script>
+</body>
+</html>
