@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2026 Rant Wrapped</title>
+<meta name="description" content="A year of rants, wrapped up: my 2026 in job-hunt rage, Swedish admin despair and Cannes ticket tears. Shipmas Day 15.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#c6ff2e;--pink:#ff47a6;--blue:#2f48ff;--orange:#ff7a1a;--yellow:#ffd94d;--teal:#00c2a8;--ink:#111;--paper:#c6ff2e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#111}}
+:root[data-theme="dark"]{--paper:#111}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 18px/1.5 "Source Sans 3",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{color:#fff}}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;padding:18px max(16px,4vw);font-weight:700;font-size:14px;position:relative;z-index:2}
+.top a{text-decoration:none}.top a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:10px max(16px,4vw) 60px;display:grid;grid-template-columns:1fr 400px;gap:56px;align-items:center;position:relative;z-index:1}
+.chip{display:inline-block;background:var(--ink);color:var(--lime);font-weight:900;padding:6px 14px;border-radius:99px;transform:rotate(-3deg);font-size:15px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip{background:var(--lime);color:var(--ink)}}
+h1{margin:18px 0 0;font:400 clamp(60px,9vw,124px)/.86 "Archivo Black",sans-serif;letter-spacing:-.03em}
+h1 .box{display:inline-block;background:var(--ink);color:var(--lime);padding:0 .1em .02em;margin:.06em 0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) h1 .box{background:var(--lime);color:var(--ink)}}
+.lead{font-size:clamp(20px,2.4vw,26px);font-weight:700;line-height:1.3;margin:22px 0 0;max-width:30ch}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0}
+.tags span{border:3px solid currentColor;border-radius:10px;padding:5px 12px;font-weight:900;font-size:16px}
+.tags span:nth-child(1){transform:rotate(-2deg)}.tags span:nth-child(2){transform:rotate(1.5deg)}.tags span:nth-child(3){transform:rotate(-1deg)}.tags span:nth-child(4){transform:rotate(2deg)}
+.phone{position:relative;border-radius:34px;padding:12px;background:var(--ink);box-shadow:14px 14px 0 var(--pink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .phone{background:#222;box-shadow:14px 14px 0 var(--pink)}}
+.phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:24px;background:#000;object-fit:cover}
+.cap{margin-top:22px;font-weight:700;font-size:15px;text-align:center}
+.blob{position:fixed;pointer-events:none;z-index:0}
+.blob.a{width:260px;right:-60px;top:-50px;color:var(--pink)}
+.blob.b{width:200px;left:-50px;bottom:-40px;color:var(--blue)}
+footer{position:relative;z-index:1;text-align:center;font-size:14px;font-weight:700;padding:0 16px 34px}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr;gap:34px;padding-top:0}
+  .side{max-width:380px;width:100%;margin:0 auto}
+}
+@media (prefers-reduced-motion: no-preference){.blob.a{animation:spin 24s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<svg class="blob a" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0l11 34 35-7-24 26 24 26-35-7-11 34-11-34-35 7 24-26L4 27l35 7z"/></svg>
+<svg class="blob b" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 8c9 0 14 10 22 13s18-1 22 7-4 15-4 22 8 14 4 22-14 4-22 7-13 13-22 13-14-10-22-13-18 1-22-7 4-15 4-22-8-14-4-22 14-4 22-7S41 8 50 8z"/></svg>
+
+<nav class="top"><a href="../../">← Shipmas</a><span>Day 15 · Dec 6</span></nav>
+
+<main class="wrap">
+  <div>
+    <span class="chip">Lesley edition</span>
+    <h1>2026<br><span class="box">RANT</span><br>Wrapped</h1>
+    <p class="lead">You ranted hard this year. We noticed. A year of rants, wrapped up like a year-in-review.</p>
+    <div class="tags"><span>#JobHuntRage</span><span>#SwedishAdminDespair</span><span>#CannesTicketTears</span><span>#WixRepairPain</span></div>
+  </div>
+  <div class="side">
+    <div class="phone"><video controls preload="metadata" poster="wrapped.jpg" playsinline><source src="wrapped.mp4" type="video/mp4"></video></div>
+    <p class="cap">69 seconds · sound on 🔊</p>
+  </div>
+</main>
+
+<footer><a href="../../">Shipmas</a> · one tiny product every two days · Lesley Qing Gu</footer>
+</body>
+</html>

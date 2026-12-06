@@ -33,7 +33,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 12 | Nov 30 | [CineGlobe](#day-12--cineglobe) | ✅ Shipped |
 | 13 | Dec 2 | [Cahiers Q&A](#day-13--cahiers-qa) | ✅ Shipped |
 | 14 | Dec 4 | [Guobao Garden Packs](#day-14--guobao-garden-packs) | ✅ Shipped |
-| 15 | Dec 6 | — | 🔒 |
+| 15 | Dec 6 | [2026 Rant Wrapped](#day-15--2026-rant-wrapped) | ✅ Shipped |
 | 16 | Dec 8 | — | 🔒 |
 | 17 | Dec 10 | — | 🔒 |
 | 18 | Dec 12 | — | 🔒 |
@@ -234,3 +234,14 @@ A pixel-art card pack made from our group chat's 2026: 47 friends, 47 award card
 - **Stack:** plain HTML/CSS/JS, Canvas 2D, Press Start 2P, localStorage, GitHub Pages.
 
 ![Day 14](docs/screenshots/day-14.png)
+
+## Day 15 · 2026 Rant Wrapped
+
+**Shipped Dec 6** · [Watch it](https://lesley-qing-gu.github.io/ChristmasChallenge/days/15/) · Page: [`days/15/`](days/15)
+
+A year of my rants, wrapped up like a year-in-review: a 69-second vertical video with a catchphrase of the year, top rant genres, a top five, special awards, a rant personality and a 2027 wishlist.
+
+- **What it is:** #JobHuntRage, #SwedishAdminDespair, #CannesTicketTears and #WixRepairPain, counted down from phone data to laundry-room bookings to Cannes tickets to recruiters, ending with "Thanks for ranting with us."
+- **The page:** the video in a phone frame on its own neon palette, plain HTML/CSS on GitHub Pages.
+
+![Day 15](docs/screenshots/day-15.png)
