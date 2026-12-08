@@ -93,7 +93,7 @@ const DAYS = [
   {
     "day": 16,
     "date": "2026-12-08",
-    "title": "Mystery gift",
+    "title": "Cinemateket Screening Archive",
     "path": "days/16/"
   },
   {

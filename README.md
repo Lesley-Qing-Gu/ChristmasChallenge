@@ -34,7 +34,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 13 | Dec 2 | [Cahiers Q&A](#day-13--cahiers-qa) | ✅ Shipped |
 | 14 | Dec 4 | [Guobao Garden Packs](#day-14--guobao-garden-packs) | ✅ Shipped |
 | 15 | Dec 6 | [2026 Rant Wrapped](#day-15--2026-rant-wrapped) | ✅ Shipped |
-| 16 | Dec 8 | — | 🔒 |
+| 16 | Dec 8 | [Cinemateket Screening Archive](#day-16--cinemateket-screening-archive) | ✅ Shipped |
 | 17 | Dec 10 | — | 🔒 |
 | 18 | Dec 12 | — | 🔒 |
 | 19 | Dec 14 | — | 🔒 |
@@ -245,3 +245,18 @@ A year of my rants, wrapped up like a year-in-review: a 69-second vertical video
 - **The page:** the video in a phone frame on its own neon palette, plain HTML/CSS on GitHub Pages.
 
 ![Day 15](docs/screenshots/day-15.png)
+
+## Day 16 · Cinemateket Screening Archive
+
+**Shipped Dec 8** · [Browse the archive](https://lesley-qing-gu.github.io/ChristmasChallenge/days/16/) · [中文版](https://lesley-qing-gu.github.io/ChristmasChallenge/days/16/zh/) · Source: [`days/16/`](days/16)
+
+Six years of Cinemateket Stockholm's programme in one searchable archive: 2,420 screenings, 13 seasons, 75 countries, 1,149 directors, from February 2020 to December 2026.
+
+- **What it does:** open any of the 13 season cards to see its programme, filter by country, decade or section, and jump from every film to IMDb and Letterboxd. An "Ask the archive" box answers plain questions like "Which Iranian films have been shown?" or "When was Tenet shown?", and can push its answer back into the schedule as a filter. English and Chinese versions.
+- **How it's built:** one JSON file of screenings and a static page. The Q&A uses no AI: it parses the question for countries, decades, seasons, directors and titles, works out what's being asked (top directors, countries, films, counts, dates) and counts the answer straight from the data.
+- **What I learned:** a lot of "ask anything" questions about a dataset are really filters in disguise, and answering them with rules means every number is exactly right.
+- **Stack:** plain HTML/CSS/JS, JSON, GitHub Pages.
+
+An unofficial personal project, not affiliated with Cinemateket or the Swedish Film Institute.
+
+![Day 16](docs/screenshots/day-16.png)

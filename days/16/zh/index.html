@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资料馆放映档案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet cinematheque programme — black type on white paper, generous air.
+   IDEA: the season programme booklet and its fold-out screening schedule.
+   PICTURE: Filmhuset at night, then thirteen season cards that spread from a hand into a wall as you scroll.
+   COLOUR and TYPE: pure white and ink black, night is the black card; Newsreader display serif + Inter Tight grotesk.
+   LAYOUT: title band, season card strip, filters + facet bars, then the schedule; Ask panel at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f2ee);--mute:light-dark(#6b6b6b,#a19d97);--line:light-dark(#d9d9d6,#2c2c2a);--soft:light-dark(#f3f2ef,#171716);--warn:light-dark(#f6ecc9,#3a3216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight","PingFang SC","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.serif{font-family:Newsreader,"Songti SC","Noto Serif SC",Georgia,serif;font-optical-sizing:auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}
+.hero{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#05070d;color:#fff}
+.heroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 45%;filter:brightness(.82)}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.15) 60%),linear-gradient(180deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.15) 35%,rgba(0,0,0,.85) 100%)}
+.herotxt{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,3vw,40px) max(5vw,16px) clamp(28px,5vh,56px)}
+.herotxt .mark{position:absolute;top:clamp(18px,3vw,32px);left:max(5vw,16px)}
+.hero .mark span,.hero .kpis span{color:rgba(255,255,255,.72)}
+.hero h1{margin:0 0 12px;line-height:1.25;padding-top:.08em;letter-spacing:0}
+.hero .dates{border-color:#fff;align-self:flex-start}
+@media(prefers-reduced-motion:no-preference){.heroimg{animation:zoom 14s ease-out both}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}}
+.lang{position:absolute;top:clamp(14px,3vw,28px);right:max(5vw,16px);display:flex;gap:2px;border:1px solid rgba(255,255,255,.7);border-radius:99px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{min-width:44px;min-height:34px;display:flex;align-items:center;justify-content:center;padding:0 12px;border-radius:99px;color:#fff;text-decoration:none}
+.lang span{background:#fff;color:#0b0b0b}
+.lang a:hover{background:rgba(255,255,255,.18)}
+@media(max-width:600px){.lang{font-size:12px;padding:2px}.lang a,.lang span{min-width:36px;min-height:28px;padding:0 8px}.mark span{display:none}}
+header .mark{font-weight:700;font-size:20px;letter-spacing:-.01em}
+header .mark span{font-weight:400;color:var(--mute)}
+h1{font-weight:400;font-size:clamp(34px,4.2vw,58px);line-height:1;letter-spacing:-.02em;margin:28px 0 10px;text-wrap:balance}
+.dates{display:inline-block;border-bottom:1px solid var(--ink);font-size:clamp(18px,2vw,24px)}
+.lede{max-width:62ch;color:var(--mute);margin:18px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:28px}
+.kpis b{display:block;font-size:clamp(30px,4vw,48px);font-weight:400;line-height:1}
+.kpis span{color:var(--mute);font-size:14px}
+/* act two: the season cards gather like a hand, then spread as you scroll */
+.covers{position:relative;height:240vh}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.card{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w) / 1.59);margin:calc(var(--w) / -3.18) 0 0 calc(var(--w) / -2);
+  transform:translate(calc(var(--cx) * (1 - var(--p)) + var(--gx) * var(--p)),calc(var(--cy) * (1 - var(--p)) + var(--gy) * var(--p))) rotate(calc(var(--rot) * (1 - var(--p)))) scale(calc(1 + .3 * var(--p)));
+  border-radius:calc(var(--w) / 17);border:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:calc(var(--w) * .07) calc(var(--w) * .08);text-align:left;font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.card.dk{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card small{font-size:calc(var(--w) * .058);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .serif{font-size:calc(var(--w) * .12);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card em{font-style:normal;white-space:nowrap;font-size:calc(var(--w) * .056);opacity:calc(.25 + .75 * var(--p))}
+.card.img{background:#111;color:#fff;border-color:#111;overflow:hidden}
+.card.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.8)}
+.card.img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.3) 45%,rgba(0,0,0,.8));z-index:1}
+.card.img>*:not(img){position:relative;z-index:2}
+.card[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:4px}
+.card:hover .serif{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.intro{position:absolute;left:0;right:0;top:9vh;text-align:center;opacity:calc(1 - var(--p) * 2.5);padding:0 16px;margin:0;pointer-events:none}
+.intro h2{margin:0;font-weight:400;font-size:clamp(30px,4.5vw,52px);line-height:1.08}
+.intro p{margin:10px 0 0;color:var(--mute)}
+.outro{position:absolute;left:0;right:0;bottom:5vh;text-align:center;color:var(--mute);font-size:14px;margin:0;opacity:calc(var(--p) * 2 - 1)}
+.hint{position:absolute;left:0;right:0;bottom:4vh;text-align:center;color:var(--mute);font-size:24px;margin:0;opacity:calc(1 - var(--p) * 3)}
+.covers.static{height:auto}
+.covers.static .stage{position:static;height:auto;overflow:visible;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.covers.static .card{position:relative;left:auto;top:auto;width:auto;height:auto;aspect-ratio:1.59;margin:0;transform:none;--w:180px;--p:1}
+.covers.static .intro{position:static;grid-column:1/-1;opacity:1;text-align:left;padding:0 0 8px}
+.covers.static .hint,.covers.static .outro{display:none}
+.controls{display:grid;grid-template-columns:1.6fr repeat(5,minmax(0,1fr));gap:12px;margin-top:22px}
+.sel{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:68px;border:1px solid var(--ink);border-radius:12px;padding:10px 14px;background:var(--bg);cursor:pointer;transition:background .15s,color .15s}
+.sel small{font-size:12px;font-weight:600;color:var(--mute)}
+.sel.on small{color:inherit;opacity:.75}
+.sel select,.sel input{appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;color:inherit;padding:0 26px 0 0;min-height:28px;font-family:inherit;font-size:16px;line-height:1.2;cursor:pointer;width:100%;text-overflow:ellipsis}
+.sel input{cursor:text;padding-right:0}
+.sel input::placeholder{color:var(--mute);font-size:15px}
+.sel select:focus-visible,.sel input:focus-visible{outline:none}
+.sel:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.dd select{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.ddb{all:unset;box-sizing:border-box;display:block;width:100%;min-height:28px;padding-right:26px;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ddb::after{content:'';position:absolute;inset:0;border-radius:12px}
+.dd::before{content:'';position:absolute;right:16px;bottom:22px;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);pointer-events:none;transition:transform .15s}
+.dd.open::before{transform:translateY(4px) rotate(-135deg)}
+.dd.open{outline:3px solid var(--ink);outline-offset:3px}
+.ddp{position:absolute;z-index:20;top:calc(100% + 8px);left:-1px;min-width:calc(100% + 2px);width:max-content;max-width:min(320px,90vw);max-height:340px;overflow:auto;margin:0;padding:6px;list-style:none;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.ddp[hidden]{display:none}
+.ddp li{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;cursor:pointer;font-size:15px}
+.ddp li small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ddp li.act{background:var(--ink);color:var(--bg)}
+.ddp li.act small{color:inherit;opacity:.7}
+.ddp li[aria-selected=true]{font-weight:700}
+.ddp li[aria-selected=true]::after{content:'✓';margin-left:auto}
+.ddp li[aria-selected=true] small{display:none}
+
+.sel.on{background:var(--ink);color:var(--bg)}
+
+input,select,button.btn{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 12px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.btn{cursor:pointer;font-weight:600}
+button.btn.solid{background:var(--ink);color:var(--bg)}
+.row2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+.row2 label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.row2 input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--ink)}
+.facets{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-top:30px}
+.facets h3{font-size:14px;font-weight:600;margin:0 0 8px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.fmore{margin-top:8px;background:none;border:0;padding:6px 0;min-height:36px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#bc.long,#br.long{max-height:460px;overflow-y:auto;padding-right:6px}
+#bc.long .fmore,#br.long .fmore{position:sticky;bottom:0;background:var(--bg);width:100%;text-align:left}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;width:100%;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;padding:3px 0;cursor:pointer;text-align:left}
+.bar i{display:block;height:10px;background:var(--ink);max-width:100%}
+.bar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.bar:hover span{text-decoration:underline}
+.bar.on span{font-weight:700}
+.count{font-size:clamp(26px,3vw,36px);margin:40px 0 16px;font-weight:400}
+.season{margin-top:0;border-top:1px solid var(--ink)}
+.season:last-child{border-bottom:1px solid var(--ink)}
+.season summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;align-items:baseline;gap:16px}
+.season summary::-webkit-details-marker{display:none}
+.season summary::after{content:'+';margin-left:auto;font-size:32px;line-height:1;font-weight:300}
+.season[open] summary::after{content:'–'}
+.season summary:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.season h2{font-weight:400;font-size:clamp(28px,4vw,46px);line-height:1.05;margin:0;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.season h2 small{font-family:"Inter Tight",sans-serif;font-size:16px;color:var(--mute)}
+.item{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.when{font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
+.when .d{font-size:22px;line-height:1.1;white-space:nowrap}
+.when .t{color:var(--mute);font-size:14px;line-height:1.35}
+.ttl{font-size:23px;line-height:1.2;margin:0}
+.ttl em{font-style:italic;color:var(--mute);font-size:18px}
+.meta{font-size:14.5px;color:var(--mute);margin-top:4px}
+.meta strong{color:var(--ink);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:none;color:var(--ink);font-family:inherit;cursor:pointer}
+.tag.prog{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--soft)}
+.tag.imdb{text-decoration:none;font-weight:600;border-color:var(--ink)}
+.tag.imdb:hover{background:var(--ink);color:var(--bg)}
+.tag.inf{background:var(--warn);border-color:transparent;cursor:default}
+.more{margin:28px 0 0}
+.empty{padding:40px 0;color:var(--mute)}
+.ask{background:var(--ink);color:var(--bg)}
+.ask h2{font-weight:400;font-size:clamp(32px,4.5vw,52px);margin:0 0 6px;line-height:1.05}
+.ask p{color:color-mix(in srgb,var(--bg) 70%,var(--ink));max-width:62ch}
+.log{display:flex;flex-direction:column;gap:14px;margin:20px 0;max-width:820px}
+.msg{white-space:pre-wrap;line-height:1.6}
+.msg.u{align-self:flex-end;border:1px solid var(--bg);border-radius:10px;padding:8px 14px;max-width:80%}
+.msg.a{font-size:17px}
+.askf{display:flex;gap:10px;max-width:820px}
+.askf input{flex:1;background:var(--ink);color:var(--bg);border-color:var(--bg)}
+.askf button{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sugg button{font:inherit;font-size:14px;background:none;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 45%,var(--ink));border-radius:99px;padding:6px 12px;cursor:pointer;min-height:36px}
+.msg.a ol{margin:8px 0 0;padding-left:1.6em}.msg.a li{margin:2px 0}.msg.a li em{opacity:.7}
+.msg.a .apply{margin-top:10px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink);border:0;border-radius:99px;padding:6px 14px;cursor:pointer;min-height:36px;font-weight:600}
+.msg.a .note{font-size:14px;opacity:.7}
+footer{font-size:14px;color:var(--mute)}
+footer .src{margin:0 0 4px}footer .src a{color:var(--ink);text-underline-offset:3px}
+footer summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+footer ul{margin:0;padding-left:1.2em;line-height:1.8}
+@media(max-width:820px){.controls{grid-template-columns:1fr 1fr}.controls .q{grid-column:1/-1}}
+@media(max-width:600px){.item{grid-template-columns:1fr;gap:4px}.when{flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:baseline}}
+
+.totop{position:fixed;right:max(16px,2.5vw);bottom:max(16px,3vh);z-index:30;width:52px;height:52px;border-radius:50%;border:1px solid var(--bg);background:var(--ink);color:var(--bg);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.22);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
+.totop:hover{background:var(--bg);color:var(--ink);border-color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.totop{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="heroimg" src="../hero.jpg" alt="黄昏中的 Filmhuset，入口亮着红色灯带和 Svenska Filminstitutet 的蓝色字样">
+  <div class="herotxt">
+    <nav class="lang" aria-label="Language"><a href="../" data-lang="en" id="langsw" lang="en">EN</a><span aria-current="true">中文</span></nav>
+    <div class="mark">放映档案<span> · Cinemateket Stockholm</span></div>
+    <h1 class="serif">瑞典电影资料馆<br>放过什么电影</h1>
+    <div class="dates serif">2020 年 2 月 – 2026 年 12 月</div>
+    <div class="kpis" id="kpis"><div><b class="serif">…</b><span>正在载入放映数据</span></div></div>
+  </div>
+</header>
+
+<section class="covers" id="covers" aria-label="季度与主题">
+  <div class="stage" id="stage">
+    <div class="intro"><h2 class="serif">十三个季度</h2></div>
+    <p class="hint">↓</p>
+  </div>
+</section>
+
+<section class="band" id="search"><div class="wrap">
+  <div class="controls">
+    <label class="sel q"><small>搜索</small><input id="q" type="search" placeholder="片名、导演、系列" ></label>
+    <div class="sel dd"><small>季度</small><select id="fs"><option value="">全部季度</option></select></div>
+    <div class="sel dd"><small>制作国</small><select id="fc"><option value="">全部国家</option></select></div>
+    <div class="sel dd"><small>板块</small><select id="fk"><option value="">全部板块</option><option value="主题">主题</option><option value="侧系列">侧系列</option><option value="常设栏目">常设栏目</option><option value="特别放映">特别放映</option></select></div>
+    <div class="sel dd"><small>年代</small><select id="fd"><option value="">全部年代</option></select></div>
+    <div class="sel dd"><small>排序</small><select id="fo"><option value="d">按放映时间</option><option value="y">按影片年份</option><option value="n">按片名</option></select></div>
+  </div>
+  <div class="row2">
+    <label><input type="checkbox" id="fv"> 只看节目册写明国别的</label>
+    <label><input type="checkbox" id="fm"> 不含前片和同场短片</label>
+    <button class="btn" id="reset" type="button">清除筛选</button>
+  </div>
+  <div class="facets">
+    <div><h3>制作国（含合拍）</h3><div id="bc"></div></div>
+    <div><h3>年代</h3><div id="bd"></div></div>
+    <div><h3>导演</h3><div id="br"></div></div>
+  </div>
+  <p class="count serif" id="count"></p>
+  <div id="list"></div>
+  <div class="more"><button class="btn solid" id="more" type="button" hidden>再显示 150 条</button></div>
+</div></section>
+
+
+<section class="band ask" id="ask"><div class="wrap">
+  <h2 class="serif">问问这份档案</h2>
+  <p>用中文问国家、年代、季度、导演或片名。答案直接从档案数据里统计出来：不用 AI，也不会把问题发到任何地方。片名请用原文，比如 Tenet、Vertigo。</p>
+  <div class="sugg" id="sugg">
+    <button type="button">放映过哪些伊朗电影？</button>
+    <button type="button">哪些导演放映得最多？</button>
+    <button type="button">工作季里的德国电影</button>
+    <button type="button">有 1920 年代的苏联电影吗？</button>
+    <button type="button">瓦尔达放映了多少场？</button>
+    <button type="button">Tenet 什么时候放映过？</button>
+  </div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <form class="askf" id="askf" autocomplete="off"><label for="aq" hidden>问题</label><input id="aq" placeholder="随便问，比如：1950 年代的日本电影"><button class="btn" type="submit">提问</button></form>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="src">来源：<a href="https://www.filminstitutet.se/sv/se-och-samtala-om-film/cinemateket-stockholm/tidning/" target="_blank" rel="noopener">Cinemateket Stockholm 节目刊与节目册 ↗</a></p><details><summary>非官方 · 数据说明</summary><ul><li>季度图片取自资料馆各季节目册封面与海报</li><li>来源：2020春–2026秋 节目册、排片表、海报</li><li>缺：2021春、2020年1月及4–6月</li><li>2022春、2022秋 无逐场日期</li><li>2024秋起及 2020秋 的制作国多为推断，未对照原文</li><li>临时改片未收录</li></ul></details>
+</div></footer>
+
+<button class="totop" id="totop" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+<script>
+{
+const SEAS=['2020春','2020秋','2021秋','2022春','2022秋','2023春','2023秋','2024春','2024秋','2025春','2025秋','2026春','2026秋'];
+const THEME={'2020春':'Hitchcock','2021秋':'Immemory','2022春':'Exil','2022秋':'Kropp','2023春':'Lycka','2023秋':'Lögn','2024春':'Kris','2024秋':'Tid','2025春':'Människan','2025秋':'Arbete','2026春':'Svenska bilder','2026秋':'Stadens ljus'};
+const COV={'2021秋':['2021h','50% 35%'],'2022春':['2022v','50% 30%'],'2022秋':['2022h','50% 35%'],'2023春':['2023v','50% 60%'],'2023秋':['2023h','50% 25%'],'2024春':['2024v','40% 35%'],'2024秋':['2024h','50% 50%'],'2025春':['2025v','50% 50%'],'2025秋':['2025h','50% 50%'],'2026春':['2026v','50% 40%'],'2026秋':['2026h','50% 50%']};
+const ZHT={'Hitchcock':'希区柯克','Immemory':'记忆','Exil':'流亡','Kropp':'身体','Lycka':'幸福','Lögn':'谎言','Kris':'危机','Tid':'时间','Människan':'人','Arbete':'工作','Svenska bilder':'瑞典影像','Stadens ljus':'城市之光'};
+const SRCL=['节目册','节目册（同片另一季）','海报文字','推断（未核实）'];
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],WD=['sön','mån','tis','ons','tor','fre','lör'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=[],LAST=[],OPEN=new Set(),shown=150,F={q:'',s:'',c:'',d:'',r:'',k:'',v:false,m:false,o:'d'};
+window.__F=F;
+const fold=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'');
+const KL={'主题':'主题','侧系列':'侧系列','常设栏目':'常设栏目','特别放映':'特别放映'};
+const UIL='zh';
+const LG={svenska:['Swedish','瑞典语'],engelska:['English','英语'],franska:['French','法语'],tyska:['German','德语'],japanska:['Japanese','日语'],italienska:['Italian','意大利语'],mandarin:['Mandarin','普通话'],spanska:['Spanish','西班牙语'],portugisiska:['Portuguese','葡萄牙语'],koreanska:['Korean','韩语'],arabiska:['Arabic','阿拉伯语'],ryska:['Russian','俄语'],ungerska:['Hungarian','匈牙利语'],bulgariska:['Bulgarian','保加利亚语'],georgiska:['Georgian','格鲁吉亚语'],danska:['Danish','丹麦语'],nederländska:['Dutch','荷兰语'],wolof:['Wolof','沃洛夫语'],jiddisch:['Yiddish','意第绪语'],turkiska:['Turkish','土耳其语'],polska:['Polish','波兰语'],finska:['Finnish','芬兰语'],serbokroatiska:['Serbo-Croatian','塞尔维亚-克罗地亚语'],tjeckiska:['Czech','捷克语'],färöiska:['Faroese','法罗语'],moldaviska:['Moldovan','摩尔多瓦语'],amhariska:['Amharic','阿姆哈拉语'],thailändska:['Thai','泰语'],hindi:['Hindi','印地语'],katalanska:['Catalan','加泰罗尼亚语'],persiska:['Persian','波斯语'],algonkinska:['Algonquin','阿尔冈昆语'],norska:['Norwegian','挪威语'],haussa:['Hausa','豪萨语'],serer:['Serer','塞雷尔语'],cree:['Cree','克里语'],lingala:['Lingala','林加拉语'],malajiska:['Malay','马来语'],min:['Min','闽语'],grekiska:['Greek','希腊语'],hebreiska:['Hebrew','希伯来语'],quechua:['Quechua','克丘亚语'],aymara:['Aymara','艾马拉语'],vietnamesiska:['Vietnamese','越南语'],bambara:['Bambara','班巴拉语'],tagalog:['Tagalog','他加禄语'],kreol:['Creole','克里奥尔语'],kinesiska:['Chinese','汉语'],slovakiska:['Slovak','斯洛伐克语'],bengali:['Bengali','孟加拉语'],makedoniska:['Macedonian','马其顿语'],kantonesiska:['Cantonese','粤语'],'mòoré':['Mooré','莫西语'],singalesiska:['Sinhala','僧伽罗语']};
+const ADJ={svensk:'svenska',engelsk:'engelska',fransk:'franska',dansk:'danska',norsk:'norska',finsk:'finska',nederländsk:'nederländska',japansk:'japanska',portugisisk:'portugisiska',tysk:'tyska'};
+const CODE={'s.t':['Swedish subtitles','瑞典语字幕'],'e.t':['English subtitles','英语字幕'],'u.t':['no subtitles','无字幕'],'s.d':['Swedish dialogue','瑞典语对白'],'e.d':['English dialogue','英语对白'],'u.d':['no dialogue','无对白'],'fi.t':['Finnish subtitles','芬兰语字幕'],'f.t':['Finnish subtitles','芬兰语字幕'],'fr.t':['French subtitles','法语字幕'],'d.t':['Danish subtitles','丹麦语字幕'],'n.t':['Norwegian subtitles','挪威语字幕'],'t.t':['German subtitles','德语字幕']};
+const FIXED={'utan text':['no subtitles','无字幕'],'utan textad':['no subtitles','无字幕'],'utan dialog':['no dialogue','无对白'],'ingen dialog':['no dialogue','无对白'],'utan mellantexter':['no intertitles','无插卡字幕'],'utan svensk text':['no Swedish subtitles','无瑞典语字幕']};
+const LI=UIL==='en'?0:1, AND=LI?'、':' and ';
+const lname=w=>{w=w.trim();const k=ADJ[w]||w;return LG[k]?LG[k][LI]:w};
+function trTok(t){
+  t=t.trim();if(!t||t==='Sverige'||t==='Visnings')return '';
+  if(CODE[t])return CODE[t][LI];if(FIXED[t])return FIXED[t][LI];
+  let m=t.match(/^(.+?) ((?:engelsk|svensk|fransk) text)$/);
+  if(m&&!/ och$/.test(m[1])&&!ADJ[m[1]])return trTok(m[1])+(LI?'，':', ')+trTok(m[2]);
+  m=t.match(/^(.+?) utan text$/);
+  if(m)return trTok(m[1])+(LI?'，':', ')+trTok('utan text');
+  m=t.match(/^(.+?) (?:text|texter|undertexter)$/);
+  if(m)return m[1].split(' och ').map(lname).join(AND)+(LI?'字幕':' subtitles');
+  m=t.match(/^(.+?) mellantexter$/);
+  if(m)return m[1].split(' och ').map(lname).join(AND)+(LI?'插卡字幕':' intertitles');
+  const ws=t.split(' och ');if(ws.every(w=>LG[w.trim()]))return ws.map(lname).join(AND);
+  return t;
+}
+function trLang(s){
+  if(!s)return '';
+  s=s.replace(/(\p{L})- (\p{L})/gu,'$1$2').replace(/mellan[- ]*texter|mellantext\b/g,'mellantexter').replace(/\s+/g,' ');
+  return s.split(/,\s*/).map(x=>x.split(/\s*\/\s*/).map(trTok).filter(Boolean).join(' / ')).filter(Boolean).join(LI?'，':', ');
+}
+function trDur(s){
+  if(!s)return '';
+  if(LI)return s.replace(/(\d+) tim,?/g,'$1小时').replace(/(\d+) min/g,'$1分钟').replace(/ min\b/g,'分钟').replace(/\(plus (\d+) x /,'（另加 $1 × ').replace(/\(plus /g,'（另加 ').replace(/\(inklusive paus\)/,'（含休息）').replace(/ paus mellan delarna\)/,'中场休息，两部分之间）').replace(/ paus\)/g,'中场休息）').replace(/\s*\+\s*pauser/,'，含多次休息').replace(/\s*\+\s*paus/,' + 中场休息').replace(/ plus /,' + ').replace(/(分钟)\s+paus/g,'$1中场休息').replace(/^ca /,'约 ').replace(/(\d)小时\s*(\d)/g,'$1小时$2').replace(/singalesiska/,'僧伽罗语').replace(/tjeckiska mellantexter/,'捷克语插卡字幕').replace(/ （/g,'（');
+  return s.replace(/(\d+) tim,?/g,'$1 h').replace(/\(plus (\d+) x /,'(plus $1 × ').replace(/\(inklusive paus\)/,'(incl. break)').replace(/ paus mellan delarna\)/,' break between parts)').replace(/ paus\)/g,' break)').replace(/\+\s*pauser/,'+ breaks').replace(/\+\s*paus\b/,'+ break').replace(/(\d+ min) paus/g,'$1 break').replace(/^ca /,'approx. ').replace(/singalesiska/,'Sinhala').replace(/tjeckiska mellantexter/,'Czech intertitles');
+}
+function trMed(s){
+  if(!s)return '';
+  s=s.replace(/^visningsmaterial:\s*/i,'').replace(/\(digi[^)]*\)/g,m=>/rade\)$/.test(m.replace(/[\s-]/g,''))?'(DIGS)':'(DIG)').replace(/(\d)mm/g,'$1 mm');
+  const E=[['(DIGS)','(digitised)','（数字修复）'],['(DIG)','(digitised)','（数字修复）'],['digitala kopior','digital copies','数字拷贝'],['digital kopia','digital copy','数字拷贝'],['digital fil','digital file','数字文件'],['(visas på skärm i Filmhusets foajé)','(on a screen in the Filmhuset foyer)','（在 Filmhuset 大厅屏幕上放映）']];
+  for(const[a,en,zh]of E)s=s.split(a).join(LI?zh:en);
+  s=s.replace(/\bfil\b/g,LI?'数字文件':'digital file');
+  if(LI)s=s.replace(/ （/g,'（');
+  return s.replace(/\s*\/\s*/g,' / ');
+}
+
+function linkFilms(D){
+  const P=new Map(),f=k=>{while(P.get(k)!==k){P.set(k,P.get(P.get(k)));k=P.get(k)}return k};
+  const add=k=>{if(!P.has(k))P.set(k,k)},uni=(a,b)=>{a=f(a);b=f(b);if(a!==b)P.set(a,b)};
+  for(const r of D){const y=(r.year.match(/\d{4}/)||[''])[0],ks=[r.title,r.orig].filter(Boolean).map(t=>fold(t).replace(/[^a-z0-9]+/g,'')+'|'+y).filter(k=>k.length>3);
+    ks.forEach(add);for(let i=1;i<ks.length;i++)uni(ks[0],ks[i]);r._ks=ks}
+  for(const r of D){r.fid=r._ks.length?f(r._ks[0]):'x'+Math.random();delete r._ks}
+}
+function rec(a){return{s:a[0],date:a[1],time:a[2],venue:a[3],series:a[4],title:a[5],orig:a[6],dir:a[7],year:a[8],dec:a[9],csv:a[10],czh:a[11],src:a[12],dur:trDur(a[13]),lang:trLang(a[14]),med:trMed(a[15]),role:a[16],page:a[17],prog:a[18]||'',kind:a[19]||''}}
+function filt(f){
+  const q=fold(f.q).trim();
+  return D.filter(r=>(!f.s||r.s===f.s)&&(!f.k||r.kind===f.k)&&(!f.c||r.czh.split('、').includes(f.c))&&(!f.d||r.dec===f.d)&&(!f.r||r.dir.includes(f.r))&&(!f.v||r.src<3)&&(!f.m||!r.role)&&(!q||r._k.includes(q)));
+}
+function tally(rows,fn){const m=new Map();for(const r of rows)for(const k of fn(r))if(k)m.set(k,(m.get(k)||0)+1);return[...m].sort((a,b)=>b[1]-a[1])}
+const dirs=r=>r.dir.split(/\s*(?:,|\/| och )\s*/).filter(x=>x&&x.length<40);
+const EXP={};
+function bars(el,list,key,n){
+  const all=EXP[key],top=all?list:list.slice(0,n),mx=Math.max(1,...top.map(x=>x[1]));
+  $(el).innerHTML=top.length?top.map(([k,v])=>`<button type="button" class="bar${F[key]===k?' on':''}" data-k="${key}" data-v="${esc(k)}"><span>${esc(k)}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><b>${v}</b></button>`).join(''):'<p class="empty" style="padding:0">无</p>';
+  if(list.length>n)$(el).insertAdjacentHTML('beforeend',`<button type="button" class="fmore" data-k="${key}">${all?'收起':`查看全部 ${list.length} 项`}</button>`);
+  $(el).classList.toggle('long',!!all);
+}
+function fmtDate(r){
+  if(!r.date)return`<span class="d">—</span><span class="t">${r.page?'目录第 '+esc(r.page)+' 页':''}</span>`;
+  const[y,m,d]=r.date.split('-').map(Number),dt=new Date(y,m-1,d);
+  return`<span class="d">${d} ${MON[m-1]}</span><span class="t">${WD[dt.getDay()]} ${esc(r.time)}</span>`;
+}
+function item(r){
+  const bits=[r.dir&&`<strong>${esc(r.dir)}</strong>`,esc(r.year),esc(r.czh.split('、').join(UIL==='zh'?'、':', ')),esc(r.dur),esc(r.lang),esc(r.med)].filter(Boolean).join(' · ');
+  const ser=r.series.split(' / ').filter(p=>p.length>1).join(' / ');
+  const imq=encodeURIComponent(((r.orig||r.title).split(' / ')[0]+' '+(r.year.match(/\d{4}/)||[''])[0]).trim());
+  const pg=r.prog&&`<button type="button" class="tag prog" data-q="${esc(r.prog)}">同场 · ${esc(r.prog)}</button>`;
+  const tags=[`<a class="tag imdb" href="https://www.imdb.com/find/?q=${imq}&s=tt" target="_blank" rel="noopener">IMDb ↗</a>`,`<a class="tag imdb" href="https://letterboxd.com/search/films/${encodeURIComponent((r.orig||r.title).split(' / ')[0])}/" target="_blank" rel="noopener">Letterboxd ↗</a>`,ser&&`<button type="button" class="tag" data-q="${esc(ser.split(' / ').pop())}">${r.kind?esc(KL[r.kind])+' · ':''}${esc(ser)}</button>`,r.role&&`<span class="tag">${esc(r.role)}</span>`,pg].filter(Boolean).join('');
+  return`<article class="item"><div class="when">${fmtDate(r)}</div><div><h3 class="ttl serif">${esc(r.title)}${r.orig?` <em>${esc(r.orig)}</em>`:''}</h3><div class="meta">${bits}</div>${tags?`<div class="tags">${tags}</div>`:''}</div></article>`;
+}
+function render(){
+  let rows=filt(F);
+  const so=F.o==='y'?(a,b)=>(a.year||'9').localeCompare(b.year||'9'):F.o==='n'?(a,b)=>a.title.localeCompare(b.title,'sv'):null;
+  if(so)rows=[...rows].sort(so);
+  bars('bc',tally(rows,r=>r.czh.split('、')),'c',15);
+  bars('bd',tally(rows,r=>[r.dec]).sort((a,b)=>a[0].localeCompare(b[0])),'d',16);
+  bars('br',tally(rows,dirs),'r',15);
+  const films=new Set(rows.map(r=>r.fid)).size;
+  $('count').textContent=`${rows.length} 场放映 · 约 ${films} 部作品`;
+  let h='';
+  if(so){h=rows.slice(0,shown).map(item).join('');$('more').hidden=rows.length<=shown;}
+  else{
+    $('more').hidden=true;
+    const auto=F.s||rows.length<=60;
+    for(const g of SEAS){
+      const rs=rows.filter(r=>r.s===g);if(!rs.length)continue;
+      const op=auto||OPEN.has(g);
+      h+=`<details class="season" data-s="${g}"${op?' open':''}><summary><h2 class="serif">${esc(THEME[g]||'无季度主题')}<small>${esc(g)}${ZHT[THEME[g]]?' · '+ZHT[THEME[g]]:''} · ${rs.length} 场</small></h2></summary>${op?rs.map(item).join(''):''}</details>`;
+    }
+  }
+  $('list').innerHTML=h||'<p class="empty">没有符合条件的放映。试试清除筛选。</p>';
+  LAST=rows;
+  for(const b of document.querySelectorAll('.card'))b.setAttribute('aria-pressed',b.dataset.s===F.s);
+  $('fs').value=F.s;$('fc').value=F.c;$('fd').value=F.d;$('fk').value=F.k;$('fo').value=F.o;DDS.forEach(f=>f());
+  for(const[id,k]of[['fs','s'],['fc','c'],['fd','d'],['fk','k']])$(id).parentNode.classList.toggle('on',!!F[k]);$('q').value=F.q;$('fv').checked=F.v;$('fm').checked=F.m;$('fo').value=F.o;
+}
+function set(p){Object.assign(F,p);shown=150;render()}
+document.addEventListener('click',e=>{
+  const fm=e.target.closest('.fmore');if(fm){EXP[fm.dataset.k]=!EXP[fm.dataset.k];render();return}
+  const b=e.target.closest('.bar');if(b){const k=b.dataset.k,v=b.dataset.v;set({[k]:F[k]===v?'':v});return}
+  const t=e.target.closest('.tag[data-q]');if(t){set({q:t.dataset.q});$('q').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const c=e.target.closest('.card');if(c){const on=F.s!==c.dataset.s;set({s:on?c.dataset.s:''});if(on)$('search').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+});
+$('list').addEventListener('toggle',e=>{
+  const d=e.target;if(!d.matches?.('details.season'))return;const g=d.dataset.s;
+  if(d.open){OPEN.add(g);if(!d.querySelector('.item'))d.insertAdjacentHTML('beforeend',LAST.filter(r=>r.s===g).map(item).join(''))}
+  else OPEN.delete(g);
+},true);
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>set({q:e.target.value}),180)});
+for(const[id,k]of[['fs','s'],['fc','c'],['fd','d'],['fk','k'],['fo','o']])$(id).addEventListener('change',e=>set({[k]:e.target.value}));
+$('fv').addEventListener('change',e=>set({v:e.target.checked}));
+$('fm').addEventListener('change',e=>set({m:e.target.checked}));
+$('reset').addEventListener('click',()=>set({q:'',s:'',c:'',d:'',r:'',k:'',v:false,m:false,o:'d'}));
+$('more').addEventListener('click',()=>{shown+=150;render()});
+
+// cluster (1-3-4-3-2, a hand of cards) that spreads into rows of five as you scroll
+const CL=[[0,-2],[-1,-1],[0,-1],[1,-1],[-1.5,0],[-.5,0],[.5,0],[1.5,0],[-1,1],[0,1],[1,1],[-.5,2],[.5,2]];
+const covers=$('covers');
+function layout(){
+  const narrow=innerWidth<720||innerHeight<520||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  covers.classList.toggle('static',narrow);if(narrow)return;
+  const w=Math.min(230,innerWidth/6.6,innerHeight/3.9),h=w/1.59,sw=w*1.3,sh=h*1.3;
+  document.querySelectorAll('.card').forEach((el,i)=>{
+    const[cx,cy]=CL[i],col=i%5,row=Math.floor(i/5);
+    el.style.setProperty('--w',w+'px');
+    el.style.setProperty('--cx',cx*w*.42+'px');el.style.setProperty('--cy',cy*h*.36+h*.55+'px');
+    el.style.setProperty('--rot',(cx*3.5+(i%3-1)*1.5)+'deg');
+    const n=row<2?5:3;
+    el.style.setProperty('--gx',(col-(n-1)/2)*Math.min(innerWidth*.185,sw*1.1)+'px');
+    el.style.setProperty('--gy',(row-1)*sh*1.16+(col%2?sh*.1:-sh*.06)+'px');
+  });
+  onScroll();
+}
+function onScroll(){
+  if(covers.classList.contains('static'))return;
+  const r=covers.getBoundingClientRect(),span=covers.offsetHeight-innerHeight;
+  const t=span>0?Math.min(1,Math.max(0,-r.top/(span*.7))):1;
+  covers.style.setProperty('--p',(t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2).toFixed(4));
+}
+covers.style.setProperty('--p',0);
+addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});
+addEventListener('resize',layout);
+
+
+// custom dropdowns over the hidden native selects
+const DDS=[];
+function makeDD(sel){
+  const box=sel.parentNode,btn=document.createElement('button'),pop=document.createElement('ul');
+  btn.type='button';btn.className='ddb';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+  pop.className='ddp';pop.setAttribute('role','listbox');pop.hidden=true;pop.tabIndex=-1;
+  box.append(btn,pop);let act=-1;
+  const opts=()=>[...sel.options];
+  const sync=()=>{const o=sel.options[sel.selectedIndex];btn.textContent=o?o.textContent.replace(/（\d+）$/,''):''};
+  DDS.push(sync);sync();
+  function build(){
+    pop.innerHTML=opts().map((o,i)=>{const m=o.textContent.match(/^(.*?)（(\d+)）$/);return`<li role="option" id="${sel.id}-o${i}" data-i="${i}" aria-selected="${o.selected}">${esc(m?m[1]:o.textContent)}${m?`<small>${m[2]}</small>`:''}</li>`}).join('');
+  }
+  function hi(i){const li=pop.children;if(!li.length)return;act=(i+li.length)%li.length;[...li].forEach((x,k)=>x.classList.toggle('act',k===act));li[act].scrollIntoView({block:'nearest'});pop.setAttribute('aria-activedescendant',li[act].id)}
+  function open(){closeAll();build();pop.hidden=false;box.classList.add('open');btn.setAttribute('aria-expanded','true');hi(sel.selectedIndex);pop.focus()}
+  function close(f){pop.hidden=true;box.classList.remove('open');btn.setAttribute('aria-expanded','false');if(f)btn.focus()}
+  function pick(i){sel.selectedIndex=i;sync();close(true);sel.dispatchEvent(new Event('change'))}
+  box._close=close;
+  btn.addEventListener('click',()=>pop.hidden?open():close());
+  btn.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){e.preventDefault();open()}});
+  pop.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(+li.dataset.i)});
+  pop.addEventListener('mousemove',e=>{const li=e.target.closest('li');if(li&&+li.dataset.i!==act)hi(+li.dataset.i)});
+  let typed='',tt;
+  pop.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();hi(act+1)}else if(e.key==='ArrowUp'){e.preventDefault();hi(act-1)}
+    else if(e.key==='Home'){e.preventDefault();hi(0)}else if(e.key==='End'){e.preventDefault();hi(-1)}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(act>=0)pick(act)}
+    else if(e.key==='Escape'||e.key==='Tab'){close(e.key==='Escape')}
+    else if(e.key.length===1){clearTimeout(tt);typed+=e.key.toLowerCase();tt=setTimeout(()=>typed='',600);const k=opts().findIndex(o=>o.textContent.toLowerCase().startsWith(typed));if(k>=0)hi(k)}
+  });
+}
+function closeAll(){document.querySelectorAll('.dd.open').forEach(b=>b._close())}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dd'))closeAll()});
+fetch('../data.json').then(r=>r.json()).then(a=>{
+  D=a.map(rec);linkFilms(D);for(const r of D)r._k=fold([r.title,r.orig,r.dir,r.series,r.year,r.prog].join(' '));
+  const cnt=s=>D.filter(r=>r.s===s).length;
+  $('stage').insertAdjacentHTML('beforeend',SEAS.map((s,i)=>`<button type="button" class="card${COV[s]?' img':i%2?' dk':''}" data-s="${s}" aria-pressed="false">${COV[s]?`<img src="../cov/${COV[s][0]}.jpg" alt="" loading="lazy" style="object-position:${COV[s][1]}">`:''}<small>${s}${ZHT[THEME[s]]?' · '+ZHT[THEME[s]]:''}</small><span class="serif">${esc(THEME[s]||'无主题')}</span><em>${cnt(s)} 场</em></button>`).join(''));
+  layout();
+  $('fs').innerHTML+=SEAS.map(s=>`<option value="${s}">${s}${THEME[s]?' '+THEME[s]:''}</option>`).join('');
+  $('fc').innerHTML+=tally(D,r=>r.czh.split('、')).map(([k,v])=>`<option value="${esc(k)}">${esc(k)}（${v}）</option>`).join('');
+  $('fd').innerHTML+=tally(D,r=>[r.dec]).sort((a,b)=>a[0].localeCompare(b[0])).map(([k])=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  const nc=tally(D,r=>r.czh.split('、')).length,nd=new Set(D.flatMap(dirs)).size;
+  $('kpis').innerHTML=[[D.length,'场放映'],[13,'个季度'],[nc,'个制作国家/地区'],[nd,'位导演']].map(([n,l])=>`<div><b class="serif">${n}</b><span>${l}</span></div>`).join('');
+  ['fs','fc','fd','fk','fo'].forEach(id=>makeDD($(id)));
+  {const u=new URLSearchParams(location.search);const p={};for(const k of['s','k','q','o'])if(u.get(k))p[k]=u.get(k);Object.assign(F,p);}
+  render();
+}).catch(()=>{$('kpis').innerHTML='<div><span>放映数据载入失败，请刷新页面。</span></div>'});
+
+// ---------- 问问这份档案：只用规则在数据里统计，不用 AI
+const CNC={'伊朗':'伊朗','荷兰':'荷兰','瑞典':'瑞典','法国':'法国','日本':'日本','意大利':'意大利','西德':'西德','东德':'东德','德国':['德国','西德','东德'],'苏联':'苏联','俄罗斯':['俄罗斯','苏联'],'美国':'美国','英国':'英国','韩国':'韩国','南韩':'韩国','中国大陆':'中国大陆','大陆':'中国大陆','香港':'中国香港','台湾':'中国台湾','中国':['中国大陆','中国台湾','中国香港'],'华语':['中国大陆','中国台湾','中国香港'],'丹麦':'丹麦','挪威':'挪威','芬兰':'芬兰','波兰':'波兰','匈牙利':'匈牙利','捷克':'捷克斯洛伐克','西班牙':'西班牙','葡萄牙':'葡萄牙','墨西哥':'墨西哥','巴西':'巴西','阿根廷':'阿根廷','印度':'印度','土耳其':'土耳其','希腊':'希腊','比利时':'比利时','瑞士':'瑞士','奥地利':'奥地利','加拿大':'加拿大','澳大利亚':'澳大利亚','澳洲':'澳大利亚','塞内加尔':'塞内加尔','埃及':'埃及','以色列':'以色列','巴勒斯坦':'巴勒斯坦','黎巴嫩':'黎巴嫩','泰国':'泰国','越南':'越南','菲律宾':'菲律宾','古巴':'古巴','智利':'智利','秘鲁':'秘鲁','格鲁吉亚':'格鲁吉亚','乌克兰':'乌克兰','南斯拉夫':'南斯拉夫','罗马尼亚':'罗马尼亚','保加利亚':'保加利亚','冰岛':'冰岛','爱尔兰':'爱尔兰','马里':'马里','卢森堡':'卢森堡','非洲':['塞内加尔','马里','布基纳法索','喀麦隆','埃及','阿尔及利亚','安哥拉','埃塞俄比亚','科特迪瓦','刚果（金）','毛里塔尼亚','摩洛哥','尼日尔','南非']};
+const CND={'希区柯克':'hitchcock','霍克斯':'hawks','弗里茨·朗':'fritz lang','克里斯·马克':'marker','瓦尔达':'varda','特洛尔':'troell','斯约斯特洛姆':'sjostrom','斯约斯特罗姆':'sjostrom','舍斯特伦':'sjostrom','费里尼':'fellini','戈达尔':'godard','伯格曼':'bergman','黑泽明':'kurosawa','小津':'ozu','沟口':'mizoguchi','基亚罗斯塔米':'kiarostami','阿巴斯':'kiarostami','侯孝贤':'hou hsiao','杨德昌':'edward yang','蔡明亮':'tsai ming','王家卫':'wong kar','贾樟柯':'jia zhangke','洪常秀':'hong sang','是枝裕和':'kore-eda','滨口龙介':'hamaguchi','诺兰':'nolan','斯科塞斯':'scorsese','库布里克':'kubrick','塔可夫斯基':'tarkovsk','安东尼奥尼':'antonioni','帕索里尼':'pasolini','维斯康蒂':'visconti','罗西里尼':'rossellini','布列松':'bresson','特吕弗':'truffaut','侯麦':'rohmer','雷乃':'resnais','德米':'demy','卓别林':'chaplin','基顿':'keaton','刘别谦':'lubitsch','茂瑙':'murnau','考里斯马基':'kaurismaki','肯·洛奇':'ken loach','帕纳西':'panahi','马克马尔巴夫':'makhmalbaf','阿克曼':'akerman','德莱叶':'dreyer','布努埃尔':'bunuel','雷诺阿':'renoir','奥菲尔斯':'ophuls','金·维多':'king vidor','卡普拉':'capra','怀尔德':'wilder','卡索维茨':'cassavetes','凯莉·雷查德':'reichardt','马特尔':'martel','温德斯':'wenders','法斯宾德':'fassbinder','赫尔佐格':'herzog'};
+const TH=Object.entries(THEME).flatMap(([g,t])=>[[fold(t),g],...(ZHT[t]&&ZHT[t].length>1?[[ZHT[t],g]]:[])]);
+const SLZ=g=>g.slice(0,4)+' 年'+(g.endsWith('春')?'春季':'秋季');
+let DIRS=null;
+const findDir=key=>{if(!DIRS)DIRS=tally(D,dirs).map(([d])=>[d,fold(d)]);const hit=DIRS.find(([,fd])=>fd.includes(key));return hit&&hit[0]};
+function parseQ(raw){
+  const q=fold(raw).replace(/[?!.,"“”？！，。、《》]/g,' ');
+  const f={},said=[];
+  for(const k of Object.keys(CNC).sort((a,b)=>b.length-a.length))if(q.includes(k)){f.c=[].concat(CNC[k]);said.push(k);break}
+  let m=q.match(/(1[89]\d0|20[0-2]0)\s*(?:年代|s)/)||q.match(/(?:^|[^\d])(\d0)\s*年代/);
+  if(m){let y=m[1];if(y.length===2)y=(+y>=30?'19':'20')+y;f.d=y+'年代';said.push(f.d)}
+  for(const[t,g]of TH.sort((a,b)=>b[0].length-a[0].length))if(t.length>1&&q.includes(t)&&!(t==='希区柯克'&&!/季/.test(q))&&!(t==='hitchcock'&&!/season|季/.test(q))){f.s=g;said.push((ZHT[THEME[g]]||THEME[g])+'季（'+SLZ(g)+'）');break}
+  m=q.match(/(202[0-6])\s*年?\s*(春|秋)/);if(m&&!f.s){f.s=m[1]+m[2];said.push(SLZ(f.s))}
+  for(const[zh,key]of Object.entries(CND).sort((a,b)=>b[0].length-a[0].length))if(q.includes(zh)){const d=findDir(key);if(d){f.r=d;said.push(d)}else f.miss=zh;break}
+  if(!f.r){if(!DIRS)findDir('§');for(const[d,fd]of DIRS){const last=fd.split(' ').pop();if(fd.length>4&&(q.includes(fd)||(last.length>4&&new RegExp('(^|[^a-z])'+last+'($|[^a-z])').test(q)))){f.r=d;said.push(d);break}}}
+  const intent=/导演/.test(q)?'dirs':/国家|地区/.test(q)?'countries':/(最多|最常).*(片|电影)|(片|电影).*最多/.test(q)&&!f.r?'films':/多少|几场|几部/.test(q)?'count':/什么时候|何时|哪天|哪一天|什么时间/.test(q)?'when':'list';
+  return{f,said,intent,q};
+}
+function rowsFor(f){return D.filter(r=>(!f.s||r.s===f.s)&&(!f.d||r.dec===f.d)&&(!f.r||r.dir.includes(f.r))&&(!f.c||r.czh.split('、').some(c=>f.c.includes(c))))}
+const yr=r=>(r.year.match(/\d{4}/)||[''])[0];
+function answer(raw){
+  const{f,said,intent,q}=parseQ(raw);
+  const scope=said.length?said.join('、'):'整个档案';
+  if(f.miss&&!said.length)return{h:`档案里没有${esc(f.miss)}的放映记录。`};
+  if(intent==='when'||(!said.length&&intent==='list')){
+    const t=q.replace(/[^\x00-\x7f]+/g,' ').replace(/\b(when|was|shown|the|film)\b/g,' ').replace(/\s+/g,' ').trim();
+    const re=t.length>2&&new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])');
+    const hits=re?D.filter(r=>re.test(fold(r.title+' '+r.orig))):[];
+    if(!hits.length)return{h:`没找到。可以问国家（“伊朗电影”）、年代（“1950 年代”）、季度主题（“工作季”）、导演，或者用原文片名（“Tenet 什么时候放映过”）。`};
+    return{h:`《${esc(hits[0].title)}》放映过 ${hits.length} 场：<ol>${hits.slice(0,10).map(r=>`<li>${r.date?esc(r.date):'只见于节目册'} · ${esc(SLZ(r.s))}${THEME[r.s]?' · '+esc(ZHT[THEME[r.s]]||THEME[r.s])+'季':''}${r.series?' · '+esc(r.series):''}</li>`).join('')}</ol>`,apply:{q:hits[0].title}};
+  }
+  const rows=rowsFor(f);
+  if(!rows.length)return{h:`${esc(scope)}：没有找到放映记录。`};
+  const apply={s:f.s||'',d:f.d||'',r:f.r||'',c:f.c&&f.c.length===1?f.c[0]:'',q:''};
+  const films=new Set(rows.map(r=>r.fid)).size;
+  if(intent==='dirs'){const t=tally(rows,dirs).slice(0,8);return{h:`${esc(scope)}里放映场次最多的导演：<ol>${t.map(([d,n])=>`<li>${esc(d)} · ${n} 场</li>`).join('')}</ol><div class="note">按场次算，同一部片放两次算两场。</div>`,apply}}
+  if(intent==='countries'){const t=tally(rows,r=>r.czh.split('、')).slice(0,8);return{h:`${esc(scope)}里放映场次最多的国家（合拍片每个国家都算）：<ol>${t.map(([c,n])=>`<li>${esc(c)} · ${n} 场</li>`).join('')}</ol>`,apply}}
+  if(intent==='films'){const t=tally(rows,r=>[r.fid]).slice(0,8).map(([id,n])=>[rows.find(r=>r.fid===id),n]);return{h:`${esc(scope)}里放映次数最多的电影：<ol>${t.map(([r,n])=>`<li>${esc(r.title)} · ${esc(r.dir||'?')}，${esc(yr(r))} · ${n} 次</li>`).join('')}</ol>`,apply}}
+  if(intent==='count')return{h:`${esc(scope)}：一共 ${rows.length} 场，约 ${films} 部电影。`,apply};
+  const seen=new Map();for(const r of rows){const e=seen.get(r.fid);if(e)e.n++;else seen.set(r.fid,{r,n:1})}
+  const top=[...seen.values()].slice(0,10).map(({r,n})=>`<li>${esc(r.title)}${r.orig&&r.orig!==r.title?` <em>${esc(r.orig)}</em>`:''} · ${esc(r.dir||'?')}，${esc(yr(r))}${n>1?` · 放映 ${n} 次`:''}</li>`);
+  return{h:`${esc(scope)}：一共 ${rows.length} 场，约 ${films} 部电影${films>10?'，按放映日期列出前十部':''}：<ol>${top.join('')}</ol>`,apply};
+}
+function ask(text){
+  if(!text.trim()||!D.length)return;
+  const a=answer(text);
+  $('log').insertAdjacentHTML('beforeend',`<div class="msg u">${esc(text)}</div><div class="msg a">${a.h}${a.apply?`<br><button type="button" class="apply" data-a='${esc(JSON.stringify(a.apply))}'>在上面的放映表里显示 ↑</button>`:''}</div>`);
+  $('aq').value='';
+}
+$('askf').addEventListener('submit',e=>{e.preventDefault();ask($('aq').value)});
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+$('log').addEventListener('click',e=>{const b=e.target.closest('.apply');if(!b)return;const p=JSON.parse(b.dataset.a);set(Object.assign({k:'',v:false,m:false,o:'d'},p));$('search').scrollIntoView({behavior:'smooth'})});
+
+}
+
+{const t=document.getElementById('totop');
+addEventListener('scroll',()=>t.classList.toggle('show',scrollY>innerHeight*1.2),{passive:true});
+t.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));}
+
+{const sw=document.getElementById('langsw');
+ sw.addEventListener('click',e=>{const u=new URLSearchParams(),F=window.__F;for(const k of['s','k','q','o'])if(F[k]&&!(k==='o'&&F[k]==='d'))u.set(k,F[k]);
+   try{localStorage.setItem('lang',sw.dataset.lang)}catch(_){}
+   const qs=u.toString();if(qs){e.preventDefault();location.href=sw.getAttribute('href')+'?'+qs}});}
+</script>
+</body>
+</html>
