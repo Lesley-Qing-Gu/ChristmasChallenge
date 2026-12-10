@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Novel Foley</title>
+<meta name="description" content="Paste a passage from a novel and get it read aloud with rain, footsteps and creaking doors in the right places. A free tool that runs on your own computer, no AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* two colours, after a "life is a wave" poster: lavender and lime, with a deep violet for small text */
+:root{
+  --lav:#9882ff;--lime:#7eff29;--ink:#170f3a;--ink2:#2c2166;
+  --head:"Inter Tight",Inter,system-ui,sans-serif;--sans:Inter,system-ui,-apple-system,"PingFang SC",sans-serif;
+  --serif:Newsreader,"Noto Serif SC",Georgia,serif;--zh:"Noto Serif SC","Songti SC",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--lav);color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+svg.pat{display:block;width:100%;height:auto}
+
+/* hero: a full field of lime stripes cut into waves, the title in lavender on top */
+.hero{position:relative;min-height:min(92vh,860px);display:flex;flex-direction:column;overflow:hidden}
+.hero .field{position:absolute;inset:0}
+.hero .field svg{width:100%;height:100%}
+.top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-size:14px;font-weight:500}
+.top a{text-decoration:none;background:var(--lav);padding:4px 8px;margin:-4px -8px}
+.top span{background:var(--lav);padding:4px 8px}
+.hero .in{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:56px}
+h1{font:700 clamp(84px,17vw,230px)/.82 var(--head);letter-spacing:-.055em;margin:0;color:var(--ink);text-transform:lowercase;paint-order:stroke;-webkit-text-stroke:0}
+h1 span{display:block}
+.hero .card{background:var(--lav);margin-top:34px;padding:22px 24px 24px;max-width:560px}
+.kicker{font:600 13px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
+.zhname{font:500 26px/1.2 var(--zh);margin:0 0 10px}
+.lead{font-size:clamp(18px,2vw,21px);margin:0;line-height:1.45}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;font-weight:600;font-size:15.5px;text-decoration:none;border-radius:99px;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.main{background:var(--ink);color:var(--lime)}
+.btn.ghost{box-shadow:inset 0 0 0 2px var(--ink)}
+.btn small{font-weight:400;opacity:.75}
+
+/* sections alternate lavender and lime; each opens with a strip drawn from a sound */
+.sec{padding:0 0 76px}
+.sec.lime{background:var(--lime)}
+.strip{height:120px;overflow:hidden;margin-bottom:40px}
+.strip svg{width:100%;height:100%}
+.sh{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px;align-items:end;margin-bottom:34px}
+.num{font:600 clamp(70px,10vw,128px)/.85 var(--head);letter-spacing:-.05em;margin:0}
+.sec:not(.lime) .num{color:var(--lime)}
+.sec.lime .num{color:var(--lav)}
+h2{font:600 clamp(32px,4.4vw,52px)/1 var(--head);letter-spacing:-.035em;margin:14px 0 0;text-transform:lowercase}
+h2 small{display:block;font:500 .5em/1.3 var(--zh);letter-spacing:0;margin-top:12px;padding-top:12px;border-top:2px solid var(--ink)}
+.sub{margin:0;font:400 20px/1.5 var(--serif)}
+
+/* sound tiles in the hero card row */
+.tiles{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:0}
+.tile{position:relative;border:0;padding:0;background:var(--lav);cursor:pointer;text-align:left;display:flex;flex-direction:column}
+.tile .art{aspect-ratio:1;background:var(--lav);overflow:hidden}
+.tile .art svg{width:100%;height:100%}
+.tile .lab{padding:8px 2px 0;font:500 13px/1.25 var(--sans)}
+.tile .lab .s{display:block;font:400 12.5px/1.25 var(--serif);opacity:.8}
+.tile:hover .art{outline:2px solid var(--ink);outline-offset:2px}
+.tile.playing .art{outline:3px solid var(--ink);outline-offset:2px}
+.tile.playing .art svg{animation:wob 1s ease-in-out infinite alternate}
+@keyframes wob{to{transform:scaleY(1.06)}}
+.hint{font-size:13.5px;margin:14px 0 0}
+
+/* listening room: lime with deep-violet text, the current line on lavender */
+.room{background:var(--ink);color:var(--lime);border-radius:22px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px}
+.seg{display:inline-flex;background:#ffffff14;border-radius:99px;padding:4px}
+.seg button{border:0;background:none;padding:8px 16px;cursor:pointer;color:var(--lime);font-size:15px;font-weight:500;border-radius:99px}
+.seg button[aria-pressed="true"]{color:var(--ink);background:var(--lime)}
+.seg.ab button[aria-pressed="true"]{background:var(--lav)}
+.player{display:flex;align-items:center;gap:18px;padding:6px 18px 18px}
+.play{width:58px;height:58px;flex:none;border:0;border-radius:50%;background:var(--lime);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.play svg{width:20px;height:20px}
+.track{flex:1;min-width:0}
+.time{display:flex;justify-content:space-between;font-size:12.5px;opacity:.75;margin-top:4px;font-variant-numeric:tabular-nums}
+.scrub{position:relative;height:54px;cursor:pointer;touch-action:none}
+.scrub svg{position:absolute;inset:0;width:100%;height:100%}
+.scrub .fill{position:absolute;left:0;top:0;bottom:0;background:#7eff2914;border-right:2px solid var(--lime);pointer-events:none}
+.stage{display:grid;grid-template-columns:1fr 300px;background:var(--lime);color:var(--ink)}
+.text{padding:14px 0 240px;max-height:470px;overflow-y:auto;scroll-behavior:smooth}
+.ln{padding:12px 24px;cursor:pointer;transition:background .2s,opacity .2s;opacity:.55}
+.ln:hover{opacity:.85}
+.ln.done{opacity:.8}
+.ln .zh{font:400 21px/1.65 var(--zh)}
+.ln .en{font:400 21px/1.5 var(--serif)}
+.ln.on{background:var(--lav);opacity:1}
+.scene-gap{height:2px;background:var(--ink);opacity:.15;margin:10px 24px}
+.now{border-left:2px solid #170f3a22;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.now h4{grid-column:1/-1;margin:0;font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.chip{display:flex;flex-direction:column;opacity:.45;transition:opacity .2s,transform .2s}
+.chip .art{aspect-ratio:1.4;background:var(--lav);overflow:hidden}
+.chip .art svg{width:100%;height:100%}
+.chip .lab{font:500 12px/1.25 var(--sans);padding-top:5px}
+.chip .lab .s{display:block;font:400 11.5px/1.25 var(--serif);opacity:.8}
+.chip.on{opacity:1;transform:translateY(-2px)}
+.mute .chip{opacity:.15!important;transform:none!important}
+.note{font:400 16.5px/1.5 var(--serif);padding:16px 22px 20px;margin:0}
+
+.items{display:grid;gap:26px}
+.items.c4{grid-template-columns:repeat(4,1fr)}.items.c3{grid-template-columns:repeat(3,1fr)}
+.item .art{aspect-ratio:1.3;overflow:hidden;margin-bottom:14px}
+.item .art svg{width:100%;height:100%}
+.item h3{font:600 22px/1.1 var(--head);letter-spacing:-.02em;margin:0;text-transform:lowercase}
+.item h3 .s{display:block;font:500 15px/1.3 var(--zh);margin-top:8px;padding-top:8px;border-top:2px solid var(--ink)}
+.item p{margin:12px 0 0;font-size:15.5px;line-height:1.55}
+.tag{display:inline-block;font:600 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--lime);padding:4px 9px;border-radius:99px;margin-bottom:10px}
+
+.steps{counter-reset:s;border-top:2px solid var(--ink)}
+.step{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:22px 0;border-bottom:2px solid var(--ink)}
+.step::before{counter-increment:s;content:"0" counter(s);font:600 44px/1 var(--head);letter-spacing:-.04em;color:var(--lime)}
+.step b{display:block;font-weight:600;font-size:19px;margin-bottom:4px}
+.step p{margin:0;font-size:16px}
+code{font:500 13.5px ui-monospace,Menlo,monospace;background:var(--ink);color:var(--lime);padding:2px 7px;border-radius:4px}
+
+table{width:100%;border-collapse:collapse;font-size:16.5px}
+th,td{text-align:left;padding:15px 14px 15px 0;border-bottom:2px solid var(--ink);vertical-align:top}
+th{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;border-top:2px solid var(--ink)}
+td:first-child{font-weight:600}
+.yes,.opt{white-space:nowrap;font-weight:600}
+.opt span{background:var(--ink);color:var(--lime);padding:3px 9px;border-radius:99px}
+.tw{overflow-x:auto}
+details.cr{margin-top:26px}
+details.cr summary{cursor:pointer;font-weight:600}
+details.cr ul{margin:12px 0 0;padding-left:18px;font-size:14.5px}
+details.cr li{margin:5px 0}
+details.cr p{font-size:14.5px;margin:12px 0 0}
+
+footer{background:var(--ink);color:var(--lime);padding:30px 0 44px;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+
+@media (max-width:980px){
+  .tiles{grid-template-columns:repeat(5,1fr)}
+  .items.c4{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .hero{min-height:auto}
+  .hero .in{padding-top:120px;padding-bottom:36px}
+  .sh{grid-template-columns:1fr;gap:16px}
+  .tiles{grid-template-columns:repeat(3,1fr)}
+  .stage{grid-template-columns:1fr}
+  .now{border-left:0;border-top:2px solid #170f3a22;grid-template-columns:repeat(4,1fr);padding:12px}
+  .chip .lab .s{display:none}.chip .lab{font-size:10.5px}
+  .text{max-height:360px}
+  .ln{padding:10px 16px}.ln .en{font-size:18px}
+  .items.c3,.items.c4{grid-template-columns:1fr}
+  .seg button{padding:7px 12px;font-size:14px}
+  .step{grid-template-columns:60px 1fr}.step::before{font-size:32px}
+  .strip{height:80px;margin-bottom:28px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}.text{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="field" id="field"></div>
+  <div class="wrap" style="position:relative;display:flex;flex-direction:column;flex:1;width:100%">
+    <nav class="top"><a href="../../">← Shipmas calendar</a><span>Day 17 · Dec 10</span></nav>
+    <div class="in">
+      <h1><span>novel</span><span>foley</span></h1>
+      <div class="card">
+        <p class="kicker">Shipmas · Day 17</p>
+        <p class="lead">Paste a passage from a novel. It's read aloud, with the rain, the footsteps and the creaking door where the text says they are.</p>
+        <div class="cta">
+          <a class="btn main" href="#s1">Listen ↓</a>
+          <a class="btn ghost" href="novel-foley.zip" download>Download for Mac <small>31 KB</small></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="s0">
+  <div class="wrap" style="padding-top:56px">
+    <div class="tiles" id="grid9"></div>
+    <p class="hint">Nine of the sounds it uses. Each pattern is drawn from the sound itself, its loudness or its spectrum. Tap one to hear it.</p>
+  </div>
+</section>
+
+<section class="sec lime" id="s1">
+  <div class="strip" data-k="voice"></div>
+  <div class="wrap">
+    <div class="sh">
+      <div><p class="num">01</p><h2>listen</h2></div>
+      <p class="sub">Two short passages, read by the same voice. Switch to “Voice only” halfway through to hear what the sound adds.</p>
+    </div>
+    <div class="room" id="listen">
+      <div class="bar">
+        <div class="seg" id="story" role="group" aria-label="Story">
+          <button type="button" data-k="usher" aria-pressed="true">The House of Usher</button>
+          <button type="button" data-k="rainy" aria-pressed="false">Rainy night</button>
+        </div>
+        <div class="seg ab" id="ab" role="group" aria-label="Compare">
+          <button type="button" data-v="voice" aria-pressed="false">Voice only</button>
+          <button type="button" data-v="mix" aria-pressed="true">With sound</button>
+        </div>
+      </div>
+      <div class="player">
+        <button class="play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path id="pi" d="M7 4.5v15l13-7.5z"/></svg></button>
+        <div class="track">
+          <div class="scrub" id="scrub" role="slider" aria-label="Seek" tabindex="0"><svg id="wave" preserveAspectRatio="none"></svg><div class="fill" id="fill"></div></div>
+          <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="text" id="text"></div>
+        <div class="now" id="now"></div>
+      </div>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+</section>
+<audio id="aMix" preload="metadata"></audio>
+<audio id="aVoice" preload="metadata"></audio>
+<audio id="aTile" preload="none"></audio>
+
+<section class="sec">
+  <div class="strip" data-k="steps"></div>
+  <div class="wrap">
+    <div class="sh">
+      <div><p class="num">02</p><h2>how it works</h2></div>
+      <p class="sub">I listen to a lot of audiobooks, and the good ones have a little sound design. I wanted that for any page of any book, without an AI model deciding what a scene should sound like.</p>
+    </div>
+    <div class="items c4" id="how"></div>
+  </div>
+</section>
+
+<section class="sec lime">
+  <div class="strip" data-k="thunder"></div>
+  <div class="wrap">
+    <div class="sh">
+      <div><p class="num">03</p><h2>not too much, not too little</h2></div>
+      <p class="sub">The first version gave every keyword a sound, and it got busy fast. Only rain was too thin. Now there's a density setting, and the middle one is the default. Everything it suggests can be changed before you generate.</p>
+    </div>
+    <div class="items c3" id="dens"></div>
+  </div>
+</section>
+
+<section class="sec" id="run">
+  <div class="strip" data-k="door"></div>
+  <div class="wrap">
+    <div class="sh">
+      <div><p class="num">04</p><h2>run it yourself</h2></div>
+      <p class="sub">A small local web page backed by a Python script. Keyword rules for English and Chinese text, an English interface, and voices in English, Chinese and Swedish.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div><b>Install Python and ffmpeg</b><p>Python 3.10 or newer from python.org, then <code>brew install ffmpeg</code>.</p></div></div>
+      <div class="step"><div><b>Download and start it</b><p>Unzip <a href="novel-foley.zip" download>novel-foley.zip</a> and double-click <code>start.command</code>. The first time it installs what it needs, then opens at localhost:8780. On Windows or Linux, run <code>pip install -r requirements.txt</code> and <code>python app.py</code>.</p></div></div>
+      <div class="step"><div><b>Add a free Freesound key</b><p>Make an account at freesound.org, request an API key, and paste it into the page (top right). It's saved in a local <code>.env</code> file.</p></div></div>
+      <div class="step"><div><b>Paste a passage and generate</b><p>Split it, adjust the sounds, pick a voice, and press generate. A one-minute passage takes about half a minute.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec lime">
+  <div class="strip" data-k="rain"></div>
+  <div class="wrap">
+    <div class="sh">
+      <div><p class="num">05</p><h2>does it need ai?</h2></div>
+      <p class="sub">No. The sound choices are plain keyword rules you can read and edit.</p>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Step</th><th>How</th><th>Account</th></tr></thead>
+      <tbody>
+        <tr><td>Choosing sounds</td><td>Keyword rules in the page, on your computer</td><td class="yes">None</td></tr>
+        <tr><td>Narration</td><td>Microsoft neural voices through edge-tts (needs internet), or the built-in macOS voices offline</td><td class="yes">None</td></tr>
+        <tr><td>Sound effects</td><td>Freesound search, cached on your computer; or your own files</td><td class="opt"><span>Free Freesound key</span></td></tr>
+        <tr><td>Mixing</td><td>pydub and ffmpeg on your computer</td><td class="yes">None</td></tr>
+      </tbody>
+    </table></div>
+    <details class="cr"><summary>Sounds used on this page</summary>
+      <ul id="credits"></ul>
+      <p>From Freesound, under the licences shown. The Usher passage is a short retelling of a scene from Edgar Allan Poe's <i>The Fall of the House of Usher</i> (1839). The rainy-night story was written for this demo.</p>
+    </details>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>Shipmas Day 17 · by <a href="https://www.linkedin.com/in/qing-gu-072167322">Lesley Qing Gu</a></span>
+  <a href="../../">One tiny product every two days →</a>
+</div></footer>
+
+<script>
+const CUES = {"usher": {"lines": [[1.5, 4.26, "It was a night of wind and driving rain.", "It was a night of wind and driving rain."], [4.66, 10.88, "The wind howled round the house, gust after gust, rattling the window frames.", "The wind howled round the house, gust after gust, rattling the window frames."], [11.28, 15.88, "Usher, deathly pale, paced back and forth across the room.", "Usher, deathly pale, paced back and forth across the room."], [16.28, 19.6, "To calm him, I picked up an old book and read to him.", "To calm him, I picked up an old book and read to him."], [21.5, 27.4, "In the book, the knight Ethelred raised his mace and struck the wooden door.", "In the book, the knight Ethelred raised his mace and struck the wooden door."], [27.8, 33.61, "The dry wood cracked and burst apart, and the sound echoed through the forest.", "The dry wood cracked and burst apart, and the sound echoed through the forest."], [34.01, 36.38, "I had just read the line when I stopped.", "I had just read the line when I stopped."], [36.78, 43.12, "From deep inside the house came what sounded like real wood cracking, muffled and far away.", "From deep inside the house came what sounded like real wood cracking, muffled and far away."], [43.52, 46.81, "Only the wind, I told myself, and read on.", "Only the wind, I told myself, and read on."]], "fx": [[4.2, 10.2, "thunder rumble distant", 1], [8.7, 11.76, "window glass shaking rattle", 0], [12.94, 17.94, "footsteps wooden floor indoor", 0], [25.61, 26.8, "wooden door smash", 0], [28.77, 31.13, "wood crack break", 0], [33.55, 39.55, "thunder rumble distant", 1], [40.96, 43.32, "wood crack break distant", 0]], "amb": [[0.7, 47.81, "storm wind heavy rain"]]}, "rainy": {"lines": [[1.5, 6.9, "It rained from dusk until late at night, the streaks on the window running together.", "It rained from dusk until late at night, the streaks on the window running together."], [7.3, 11.98, "Lin Wan sat at her desk and heard slow footsteps on the stairs.", "Lin Wan sat at her desk and heard slow footsteps on the stairs."], [12.38, 14.95, "The footsteps stopped outside her door.", "The footsteps stopped outside her door."], [15.35, 19.74, "She hesitated, then got up and opened the old wooden door.", "She hesitated, then got up and opened the old wooden door."], [23.29, 29.46, "No one was there, only a black umbrella, still dripping, leaning against the wall.", "No one was there, only a black umbrella, still dripping, leaning against the wall."], [31.36, 36.11, "She brought the umbrella in and shut the door, and the room went quiet.", "She brought the umbrella in and shut the door, and the room went quiet."], [36.51, 39.1, "The kettle on the stove began to sing.", "The kettle on the stove began to sing."], [42.15, 46.88, "She poured herself a cup of hot water and set it on the table with a soft click.", "She poured herself a cup of hot water and set it on the table with a soft click."], [47.28, 51.7, "Carved into the handle was a name she had not seen in a very long time.", "Carved into the handle was a name she had not seen in a very long time."]], "fx": [[5.71, 11.47, "car passing wet road distant", 1], [11.78, 15.78, "footsteps wooden stairs slow", 0], [19.89, 22.89, "old wooden door creak open", 0], [33.5, 35.5, "door close soft", 0], [36.0, 37.92, "old house wood creak", 1], [39.25, 43.25, "kettle whistle", 0]], "amb": [[0.7, 30.46, "rain on window night"], [30.56, 52.7, "quiet room clock ticking"]]}};
+const CREDITS = [{"what": "Car passing wet road", "name": "Passing Car (Wet road)", "by": "Breviceps", "lic": "https://creativecommons.org/publicdomain/zero/1.0/", "licName": "CC0", "url": "https://freesound.org/s/462862/"}, {"what": "Door close soft", "name": "DOOR Bathroom Wood INT open close soft far MG.wav", "by": "matucha", "lic": "https://creativecommons.org/licenses/by/4.0/", "licName": "CC BY 4.0", "url": "https://freesound.org/s/114511/"}, {"what": "Footsteps wooden floor indoor", "name": "Indoor Footsteps.mp3", "by": "Yin_Yang_Jake007", "lic": "https://creativecommons.org/publicdomain/zero/1.0/", "licName": "CC0", "url": "https://freesound.org/s/415301/"}, {"what": "Footsteps wooden stairs slow", "name": "footsteps staircase carpet", "by": "Yuval", "lic": "https://creativecommons.org/publicdomain/zero/1.0/", "licName": "CC0", "url": "https://freesound.org/s/205749/"}, {"what": "Kettle whistle", "name": "Kettle whistling.wav", "by": "Luzanne0", "lic": "https://creativecommons.org/licenses/by-nc/3.0/", "licName": "CC BY-NC 3.0", "url": "https://freesound.org/s/445327/"}, {"what": "Old house wood creak", "name": "WoodDoor_Creak_01", "by": "Wavewire", "lic": "https://creativecommons.org/licenses/by/4.0/", "licName": "CC BY 4.0", "url": "https://freesound.org/s/813650/"}, {"what": "Old wooden door creak open", "name": "Gate door drawbridge wooden creaky opens closes hinge.wav", "by": "WavJunction.com", "lic": "https://creativecommons.org/publicdomain/zero/1.0/", "licName": "CC0", "url": "https://freesound.org/s/456763/"}, {"what": "Quiet room clock ticking", "name": "170720_SmallAppartment_Kitchen_F.wav", "by": "blaukreuz", "lic": "https://creativecommons.org/publicdomain/zero/1.0/", "licName": "CC0", "url": "https://freesound.org/s/398843/"}, {"what": "Rain on window night", "name": "Rain on Windows, Interior, B.wav", "by": "InspectorJ", "lic": "https://creativecommons.org/licenses/by/4.0/", "licName": "CC BY 4.0", "url": "https://freesound.org/s/346641/"}, {"what": "Storm wind heavy rain", "name": "Heavy Rain & Wind.aif", "by": "jackcursham", "lic": "https://creativecommons.org/publicdomain/zero/1.0/", "licName": "CC0", "url": "https://freesound.org/s/467326/"}, {"what": "Thunder rumble", "name": "Distant Thunder 3", "by": "Fission9", "lic": "https://creativecommons.org/publicdomain/zero/1.0/", "licName": "CC0", "url": "https://freesound.org/s/581124/"}, {"what": "Window glass shaking rattle", "name": "Glass Windows Shaking.aif", "by": "RutgerMuller", "lic": "https://creativecommons.org/publicdomain/zero/1.0/", "licName": "CC0", "url": "https://freesound.org/s/104347/"}, {"what": "Wood crack break", "name": "SFX_wood_crack_destroy_burst_03.wav", "by": "EricsSoundschmiede", "lic": "https://creativecommons.org/publicdomain/zero/1.0/", "licName": "CC0", "url": "https://freesound.org/s/669453/"}, {"what": "Wooden door smash", "name": "wooden door smash open.wav", "by": "Eneasz", "lic": "https://creativecommons.org/licenses/by-nc/4.0/", "licName": "CC BY-NC 4.0", "url": "https://freesound.org/s/161873/"}];
+const WAVES = {"rain":{"env":[0.31,0.51,0.61,0.59,0.76,0.57,0.55,0.69,1.0,0.47,0.6,0.79,0.62,0.49,0.63,0.75,0.66,0.4,0.53,0.59,0.69,0.49,0.56,0.63,0.58,0.62,0.64,0.59,0.48,0.42,0.55,0.51,0.5,0.44,0.44,0.49,0.37,0.56,0.48,0.64,0.41,0.36,0.34,0.43,0.38,0.12,0.07,0.03],"spec":[[0.63,0.94,0.85,0.91,0.85,1.0,0.84,0.74,0.87,0.8,0.96,0.77,0.79,0.77,0.79,0.78,0.83,0.79,0.74,0.77,0.7,0.66,0.78,0.34],[0.59,0.79,0.7,0.7,0.68,0.78,0.68,0.71,0.71,0.7,0.7,0.69,0.75,0.73,0.62,0.64,0.68,0.68,0.62,0.73,0.77,0.65,0.54,0.29],[0.61,0.89,0.71,0.79,0.78,0.89,0.79,0.9,0.77,0.76,0.71,0.76,0.8,0.8,0.74,0.77,0.71,0.8,0.75,0.79,0.74,0.74,0.61,0.44],[0.69,0.83,0.73,0.79,0.78,0.85,0.76,0.85,0.75,0.77,0.74,0.75,0.83,0.77,0.73,0.76,0.76,0.74,0.78,0.73,0.77,0.72,0.66,0.43],[0.63,0.76,0.73,0.72,0.75,0.79,0.7,0.79,0.73,0.75,0.76,0.76,0.73,0.76,0.74,0.77,0.74,0.73,0.68,0.73,0.74,0.65,0.59,0.38],[0.57,0.72,0.71,0.7,0.72,0.75,0.71,0.71,0.69,0.71,0.7,0.71,0.75,0.7,0.72,0.68,0.74,0.74,0.67,0.7,0.71,0.64,0.58,0.37],[0.52,0.65,0.62,0.61,0.63,0.67,0.6,0.65,0.63,0.61,0.62,0.62,0.66,0.65,0.62,0.65,0.66,0.63,0.59,0.61,0.64,0.59,0.5,0.29],[0.52,0.56,0.54,0.52,0.56,0.57,0.54,0.61,0.57,0.54,0.56,0.55,0.6,0.55,0.54,0.55,0.59,0.57,0.54,0.54,0.57,0.52,0.43,0.22],[0.35,0.48,0.44,0.46,0.49,0.52,0.45,0.5,0.49,0.46,0.47,0.49,0.48,0.5,0.46,0.47,0.52,0.47,0.44,0.45,0.5,0.44,0.41,0.13],[0.17,0.29,0.23,0.23,0.27,0.29,0.24,0.27,0.27,0.23,0.25,0.26,0.3,0.29,0.28,0.29,0.4,0.27,0.24,0.26,0.31,0.24,0.22,0.0]]},"storm":{"env":[0.87,0.91,0.96,0.83,0.86,0.81,0.75,1.0,0.89,0.79,0.98,0.83,0.66,0.82,0.87,0.87,0.85,0.89,0.86,0.82,0.83,0.87,0.84,0.9,0.85,0.93,0.84,0.86,0.8,0.7,0.81,0.82,0.84,0.8,0.83,0.69,0.93,0.84,0.82,0.9,0.81,0.81,0.65,0.51,0.41,0.33,0.18,0.08],"spec":[[0.8,0.69,0.77,0.83,0.77,0.87,0.8,0.75,0.79,0.81,0.78,0.86,0.67,0.8,0.61,0.83,0.71,0.58,0.73,0.78,0.64,0.69,0.58,0.19],[0.93,0.81,0.85,0.89,0.87,0.95,0.9,0.93,0.98,0.92,0.91,0.93,1.0,0.93,0.77,0.86,0.89,0.94,0.87,0.82,0.88,0.83,0.7,0.39],[0.86,0.82,0.85,0.84,0.9,0.74,0.69,0.93,0.88,0.86,0.85,0.81,0.66,0.8,0.67,0.88,0.76,0.74,0.86,0.8,0.81,0.76,0.58,0.31],[0.74,0.8,0.71,0.75,0.76,0.78,0.74,0.77,0.78,0.76,0.75,0.78,0.69,0.7,0.63,0.74,0.76,0.73,0.76,0.77,0.66,0.73,0.6,0.25],[0.8,0.77,0.78,0.76,0.74,0.78,0.77,0.79,0.75,0.78,0.81,0.72,0.8,0.76,0.7,0.78,0.76,0.72,0.79,0.83,0.75,0.64,0.59,0.32],[0.71,0.66,0.69,0.7,0.67,0.71,0.66,0.7,0.68,0.69,0.73,0.65,0.67,0.67,0.56,0.71,0.68,0.63,0.73,0.68,0.65,0.61,0.49,0.19],[0.64,0.64,0.62,0.63,0.63,0.64,0.59,0.63,0.61,0.63,0.65,0.62,0.64,0.6,0.53,0.61,0.59,0.6,0.65,0.67,0.63,0.55,0.42,0.14],[0.55,0.54,0.52,0.53,0.53,0.53,0.49,0.54,0.52,0.52,0.5,0.54,0.53,0.5,0.43,0.53,0.5,0.5,0.54,0.53,0.5,0.41,0.31,0.05],[0.48,0.51,0.48,0.49,0.47,0.46,0.41,0.48,0.45,0.44,0.49,0.45,0.46,0.45,0.39,0.44,0.44,0.44,0.45,0.46,0.48,0.36,0.23,0.0],[0.44,0.47,0.47,0.52,0.42,0.45,0.38,0.43,0.44,0.42,0.44,0.42,0.42,0.48,0.47,0.43,0.42,0.45,0.42,0.42,0.49,0.36,0.17,0.05]]},"thunder":{"env":[0.0,0.01,0.02,0.02,0.03,0.54,1.0,0.98,0.43,0.41,0.27,0.29,0.48,0.46,0.29,0.18,0.25,0.46,0.41,0.29,0.19,0.17,0.11,0.2,0.16,0.18,0.14,0.28,0.46,0.23,0.22,0.25,0.2,0.16,0.23,0.23,0.21,0.3,0.41,0.54,0.66,0.36,0.24,0.17,0.12,0.08,0.04,0.01],"spec":[[0.2,0.37,0.78,1.0,0.88,0.71,0.86,0.71,0.8,0.79,0.7,0.65,0.65,0.7,0.86,0.77,0.71,0.73,0.75,0.88,0.83,0.71,0.68,0.44],[0.25,0.42,0.78,0.91,0.81,0.74,0.85,0.73,0.79,0.8,0.71,0.74,0.75,0.76,0.82,0.75,0.67,0.79,0.81,0.83,0.89,0.77,0.69,0.44],[0.22,0.45,0.74,0.95,0.83,0.78,0.84,0.78,0.89,0.83,0.76,0.75,0.72,0.73,0.82,0.76,0.74,0.77,0.77,0.83,0.89,0.77,0.62,0.45],[0.19,0.42,0.69,0.97,0.77,0.72,0.76,0.7,0.76,0.77,0.68,0.65,0.68,0.69,0.76,0.74,0.59,0.67,0.69,0.77,0.75,0.65,0.54,0.39],[0.15,0.3,0.52,0.74,0.58,0.54,0.54,0.52,0.52,0.53,0.48,0.45,0.47,0.47,0.57,0.49,0.48,0.47,0.48,0.56,0.59,0.48,0.42,0.25],[0.12,0.18,0.25,0.47,0.32,0.26,0.29,0.27,0.26,0.26,0.23,0.23,0.24,0.22,0.25,0.24,0.22,0.25,0.25,0.26,0.31,0.21,0.19,0.09],[0.04,0.07,0.09,0.09,0.07,0.09,0.09,0.08,0.08,0.08,0.08,0.09,0.08,0.08,0.09,0.08,0.09,0.08,0.08,0.07,0.08,0.05,0.03,0.02],[0.0,0.01,0.02,0.01,0.01,0.01,0.02,0.02,0.02,0.01,0.02,0.02,0.02,0.02,0.01,0.02,0.02,0.02,0.02,0.01,0.01,0.01,0.01,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]]},"steps":{"env":[0.0,0.0,0.0,0.0,0.0,0.06,0.61,0.12,0.6,0.08,0.05,0.05,0.05,0.99,0.49,0.11,0.24,0.2,0.07,0.83,0.33,0.34,0.17,0.05,0.05,0.05,1.0,0.13,0.05,0.04,0.78,0.28,0.12,0.05,0.23,0.05,0.07,0.07,0.91,0.09,0.05,0.03,0.03,0.24,0.2,0.2,0.02,0.0],"spec":[[0.0,0.0,0.47,0.62,0.49,0.37,0.71,0.53,0.43,0.5,0.55,0.43,0.38,0.61,0.44,0.71,0.54,0.39,0.36,0.65,0.45,0.39,0.55,0.19],[0.0,0.0,0.47,0.7,0.59,0.45,0.83,0.69,0.41,0.55,0.66,0.49,0.37,0.71,0.46,0.74,0.46,0.43,0.37,0.76,0.41,0.57,0.58,0.29],[0.0,0.0,0.47,0.84,0.69,0.48,1.0,0.82,0.5,0.72,0.73,0.52,0.47,0.75,0.47,0.84,0.62,0.46,0.55,0.86,0.48,0.62,0.69,0.29],[0.0,0.0,0.43,0.85,0.64,0.48,0.82,0.7,0.56,0.79,0.67,0.51,0.45,0.59,0.44,0.93,0.6,0.58,0.49,0.7,0.43,0.61,0.7,0.29],[0.0,0.0,0.4,0.77,0.54,0.42,0.68,0.64,0.55,0.63,0.59,0.45,0.44,0.51,0.42,0.76,0.43,0.49,0.52,0.61,0.4,0.46,0.59,0.2],[0.0,0.0,0.33,0.59,0.47,0.37,0.5,0.55,0.58,0.47,0.44,0.39,0.37,0.38,0.37,0.61,0.38,0.43,0.4,0.46,0.34,0.33,0.43,0.18],[0.0,0.0,0.31,0.45,0.47,0.34,0.45,0.46,0.53,0.37,0.41,0.37,0.33,0.34,0.31,0.61,0.32,0.45,0.33,0.43,0.3,0.28,0.35,0.14],[0.0,0.0,0.29,0.37,0.51,0.31,0.45,0.44,0.56,0.33,0.39,0.38,0.31,0.3,0.3,0.54,0.28,0.49,0.29,0.42,0.27,0.23,0.31,0.13],[0.0,0.0,0.27,0.34,0.49,0.31,0.4,0.43,0.6,0.33,0.38,0.39,0.26,0.29,0.27,0.47,0.32,0.5,0.27,0.4,0.23,0.21,0.32,0.13],[0.0,0.0,0.17,0.23,0.32,0.18,0.23,0.29,0.46,0.21,0.24,0.27,0.17,0.16,0.17,0.33,0.18,0.33,0.16,0.26,0.15,0.13,0.19,0.06]]},"door":{"env":[0.01,0.01,0.01,0.03,0.16,0.17,0.21,0.38,0.52,0.62,0.58,0.49,0.5,0.5,0.09,0.05,0.03,0.09,0.15,0.22,0.2,0.14,0.02,0.01,0.03,0.03,0.04,0.02,0.02,0.16,0.35,0.44,0.59,0.68,0.75,0.92,1.0,0.94,0.77,0.69,0.74,0.65,0.47,0.42,0.26,0.09,0.01,0.0],"spec":[[0.07,0.11,0.21,0.37,0.43,0.34,0.35,0.18,0.17,0.19,0.25,0.06,0.05,0.14,0.68,0.64,0.44,0.43,0.37,0.31,0.26,0.11,0.07,0.0],[0.25,0.34,0.35,0.39,0.49,0.62,0.61,0.42,0.37,0.47,0.38,0.23,0.23,0.27,0.84,0.81,0.55,0.62,0.68,0.52,0.73,0.57,0.35,0.15],[0.35,0.45,0.57,0.69,0.73,0.75,0.8,0.55,0.48,0.62,0.64,0.36,0.44,0.42,0.71,0.8,0.91,0.9,0.89,0.83,0.82,0.81,0.74,0.33],[0.35,0.63,0.7,0.79,0.85,0.85,0.88,0.55,0.45,0.69,0.69,0.37,0.47,0.44,0.56,0.87,1.0,1.0,0.96,0.85,0.86,0.79,0.65,0.3],[0.35,0.48,0.75,0.77,0.83,0.8,0.81,0.56,0.5,0.7,0.66,0.32,0.53,0.38,0.43,0.76,0.94,0.99,0.98,0.93,0.9,0.82,0.75,0.29],[0.32,0.36,0.7,0.78,0.86,0.87,0.89,0.53,0.53,0.74,0.74,0.33,0.48,0.33,0.37,0.87,0.91,0.93,0.99,0.94,0.95,0.89,0.75,0.25],[0.24,0.24,0.65,0.74,0.83,0.84,0.81,0.49,0.45,0.6,0.57,0.22,0.4,0.25,0.26,0.68,0.77,0.85,0.91,0.86,0.87,0.79,0.66,0.13],[0.17,0.2,0.53,0.66,0.83,0.82,0.73,0.41,0.46,0.57,0.54,0.15,0.34,0.2,0.22,0.59,0.7,0.68,0.72,0.69,0.66,0.61,0.48,0.1],[0.1,0.15,0.51,0.63,0.71,0.75,0.69,0.34,0.37,0.57,0.46,0.12,0.26,0.19,0.15,0.59,0.65,0.68,0.73,0.68,0.65,0.6,0.43,0.07],[0.08,0.12,0.43,0.53,0.63,0.67,0.6,0.26,0.32,0.54,0.52,0.09,0.22,0.18,0.12,0.54,0.54,0.59,0.6,0.52,0.44,0.47,0.32,0.04]]},"window":{"env":[0.0,0.0,0.01,0.02,0.04,0.07,0.1,0.16,0.15,0.17,0.25,0.26,0.23,0.44,0.44,0.6,0.57,0.5,0.65,0.7,0.58,0.7,0.74,0.56,0.72,0.56,0.48,1.0,0.93,0.87,0.73,0.45,0.46,0.35,0.3,0.21,0.21,0.19,0.1,0.07,0.06,0.07,0.04,0.02,0.01,0.01,0.0,0.0],"spec":[[0.03,0.16,0.59,0.55,0.46,0.64,0.91,0.74,0.93,1.0,0.82,0.85,0.91,0.91,0.99,0.99,0.85,0.73,0.59,0.52,0.49,0.34,0.19,0.04],[0.05,0.2,0.63,0.55,0.62,0.6,0.76,0.66,0.75,0.99,0.96,0.95,0.85,0.81,0.96,0.93,0.95,0.76,0.65,0.56,0.52,0.39,0.23,0.04],[0.05,0.15,0.52,0.49,0.55,0.74,0.8,0.7,0.82,0.89,0.96,0.96,0.86,0.95,0.96,0.92,0.84,0.68,0.69,0.56,0.51,0.45,0.22,0.08],[0.06,0.16,0.4,0.49,0.57,0.61,0.67,0.76,0.84,0.89,0.92,0.97,0.86,0.93,0.99,0.99,0.85,0.73,0.74,0.64,0.56,0.42,0.2,0.03],[0.09,0.16,0.42,0.53,0.62,0.59,0.7,0.77,0.87,0.85,0.95,0.95,0.85,0.91,0.9,0.87,0.87,0.77,0.78,0.6,0.51,0.44,0.26,0.05],[0.09,0.14,0.39,0.49,0.58,0.61,0.65,0.76,0.83,0.81,0.79,0.89,0.81,0.8,0.88,0.83,0.77,0.76,0.67,0.52,0.48,0.38,0.18,0.03],[0.06,0.12,0.33,0.41,0.45,0.52,0.6,0.71,0.75,0.76,0.79,0.8,0.77,0.75,0.82,0.76,0.7,0.67,0.61,0.47,0.43,0.32,0.15,0.02],[0.09,0.13,0.4,0.38,0.46,0.53,0.68,0.71,0.76,0.82,0.78,0.79,0.77,0.79,0.81,0.75,0.68,0.6,0.6,0.41,0.47,0.27,0.1,0.01],[0.08,0.1,0.39,0.29,0.36,0.47,0.66,0.72,0.66,0.81,0.7,0.64,0.73,0.84,0.7,0.69,0.68,0.52,0.44,0.25,0.31,0.15,0.03,0.0],[0.04,0.07,0.29,0.17,0.18,0.4,0.58,0.66,0.52,0.71,0.65,0.43,0.71,0.72,0.54,0.55,0.57,0.38,0.23,0.09,0.13,0.05,0.01,0.0]]},"crack":{"env":[0.0,0.04,0.4,1.0,0.47,0.2,0.59,0.32,0.05,0.32,0.27,0.06,0.13,0.22,0.08,0.07,0.17,0.12,0.17,0.17,0.55,0.02,0.49,0.27,0.31,0.36,0.02,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"spec":[[0.01,0.13,0.08,0.15,0.07,0.02,0.04,0.05,0.04,0.04,0.03,0.1,0.03,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.15,0.21,0.22,0.22,0.24,0.18,0.22,0.17,0.25,0.21,0.13,0.12,0.17,0.11,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.11,0.21,0.2,0.37,0.23,0.19,0.16,0.24,0.31,0.37,0.34,0.69,0.46,0.24,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.11,0.31,0.39,0.65,0.33,0.15,0.21,0.18,0.24,0.41,0.37,0.81,0.57,0.16,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.06,0.43,0.47,0.9,0.35,0.11,0.19,0.16,0.23,0.29,0.22,0.61,0.51,0.07,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.09,0.62,0.55,0.92,0.69,0.23,0.28,0.23,0.42,0.37,0.33,0.81,0.64,0.09,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.14,0.7,0.58,0.85,0.77,0.3,0.4,0.35,0.45,0.47,0.42,0.82,0.7,0.16,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.24,0.85,0.73,0.88,0.77,0.35,0.42,0.29,0.6,0.7,0.58,0.86,0.73,0.12,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.22,1.0,0.7,0.92,0.74,0.42,0.47,0.4,0.56,0.57,0.5,0.88,0.78,0.17,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.19,0.96,0.68,0.79,0.67,0.42,0.47,0.46,0.58,0.47,0.38,0.74,0.72,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]]},"kettle":{"env":[0.51,0.67,0.86,0.78,0.81,0.73,0.93,0.81,0.79,0.87,0.81,0.9,0.85,0.79,0.81,0.79,0.8,0.8,0.89,0.76,0.85,0.98,0.85,0.97,0.97,0.81,0.83,0.83,0.83,0.87,0.78,0.78,0.88,0.98,1.0,0.88,0.73,0.89,0.92,0.86,0.9,0.7,0.61,0.47,0.43,0.3,0.17,0.06],"spec":[[0.69,0.77,0.76,0.79,0.84,0.88,0.77,0.85,0.88,0.8,0.82,0.82,0.82,0.75,0.76,0.75,0.79,0.67,0.88,0.79,0.85,0.75,0.64,0.37],[0.7,0.79,0.76,0.85,0.67,0.82,0.76,0.76,0.83,0.8,0.81,0.88,0.76,0.78,0.87,0.82,0.85,0.79,0.73,0.79,0.86,0.69,0.5,0.35],[0.84,0.84,0.84,0.92,0.82,0.87,0.85,0.83,0.87,0.87,0.89,0.87,0.81,0.84,0.87,0.85,0.85,0.82,0.91,0.86,0.83,0.82,0.68,0.37],[0.77,0.77,0.79,0.79,0.75,0.75,0.73,0.75,0.76,0.72,0.83,0.77,0.74,0.79,0.82,0.8,0.83,0.7,0.82,0.77,0.76,0.71,0.64,0.46],[0.88,0.88,0.88,0.91,0.64,0.69,0.88,0.86,0.86,0.71,0.73,0.7,0.69,0.67,0.69,0.69,0.82,0.68,0.66,0.67,0.65,0.63,0.62,0.54],[0.81,0.89,0.82,0.88,0.98,0.97,0.85,0.84,0.89,0.98,0.99,0.98,0.99,0.98,0.99,0.93,1.0,0.99,1.0,0.99,0.98,0.88,0.8,0.52],[0.89,0.93,0.9,0.92,0.91,0.84,0.88,0.91,0.91,0.88,0.88,0.83,0.86,0.9,0.9,0.86,0.94,0.96,0.84,0.91,0.86,0.84,0.74,0.52],[0.54,0.57,0.58,0.6,0.61,0.56,0.59,0.66,0.61,0.6,0.69,0.83,0.81,0.7,0.65,0.61,0.7,0.67,0.7,0.83,0.77,0.56,0.45,0.2],[0.5,0.54,0.5,0.55,0.66,0.64,0.49,0.57,0.52,0.64,0.69,0.78,0.77,0.69,0.68,0.68,0.7,0.64,0.71,0.74,0.72,0.5,0.4,0.19],[0.35,0.34,0.31,0.33,0.37,0.39,0.33,0.35,0.33,0.41,0.4,0.46,0.45,0.49,0.4,0.41,0.41,0.42,0.43,0.48,0.43,0.3,0.2,0.0]]},"clock":{"env":[0.91,0.55,0.48,0.42,0.44,0.42,0.45,0.45,0.42,0.65,0.77,0.53,0.44,0.4,0.47,0.37,0.43,0.52,0.5,0.69,0.58,0.44,0.48,0.49,0.51,0.43,0.4,0.51,0.6,0.75,0.48,0.45,0.46,0.51,0.46,0.48,0.51,0.54,1.0,0.74,0.45,0.42,0.38,0.29,0.2,0.15,0.1,0.03],"spec":[[0.87,0.88,0.87,0.8,0.91,0.91,0.87,0.82,0.95,0.79,0.9,0.88,0.83,0.89,0.85,0.87,0.84,0.78,0.87,0.74,0.86,0.77,0.71,0.47],[0.92,1.0,0.83,0.91,0.87,0.96,0.94,0.95,0.99,0.94,0.93,0.95,0.92,1.0,0.97,0.89,0.9,0.91,0.98,0.97,0.88,0.85,0.69,0.54],[0.94,0.9,0.78,0.91,0.91,0.91,0.91,0.89,0.9,0.93,0.86,0.92,0.93,0.88,0.94,0.93,0.94,0.91,0.91,0.92,0.91,0.85,0.78,0.55],[0.84,0.79,0.8,0.81,0.79,0.84,0.78,0.76,0.81,0.81,0.85,0.82,0.8,0.79,0.87,0.79,0.81,0.81,0.79,0.87,0.76,0.76,0.62,0.43],[0.75,0.68,0.72,0.75,0.73,0.77,0.67,0.69,0.72,0.73,0.76,0.72,0.72,0.72,0.77,0.73,0.72,0.69,0.74,0.79,0.67,0.62,0.52,0.34],[0.83,0.64,0.66,0.65,0.68,0.72,0.65,0.67,0.68,0.67,0.67,0.63,0.69,0.67,0.83,0.66,0.64,0.64,0.65,0.91,0.66,0.57,0.5,0.29],[0.71,0.52,0.55,0.53,0.55,0.59,0.55,0.52,0.51,0.64,0.54,0.51,0.54,0.53,0.72,0.54,0.54,0.53,0.56,0.86,0.53,0.46,0.36,0.17],[0.55,0.43,0.43,0.46,0.46,0.52,0.44,0.44,0.42,0.55,0.48,0.47,0.44,0.43,0.56,0.46,0.47,0.46,0.51,0.71,0.41,0.37,0.27,0.09],[0.58,0.37,0.38,0.4,0.41,0.53,0.38,0.38,0.37,0.6,0.45,0.46,0.39,0.38,0.64,0.44,0.46,0.43,0.51,0.69,0.39,0.32,0.22,0.04],[0.42,0.34,0.34,0.33,0.34,0.36,0.32,0.32,0.33,0.41,0.35,0.36,0.33,0.34,0.42,0.35,0.36,0.35,0.38,0.5,0.31,0.26,0.17,0.0]]},"voice":{"env":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.75,0.44,0.53,0.5,0.2,0.29,0.3,0.54,0.83,0.3,0.16,0.59,0.17,0.04,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.71,0.73,0.31,0.33,0.25,0.26,0.38,0.19,0.01,0.2,0.41,1.0,0.25,0.19,0.37],"spec":[[0.0,0.0,0.0,0.0,0.02,0.73,0.69,0.73,0.58,0.8,0.81,0.6,0.0,0.0,0.0,0.0,0.52,0.78,0.78,0.62,0.51,0.62,0.59,0.79],[0.0,0.0,0.0,0.0,0.01,1.0,0.9,0.77,0.97,0.95,0.91,0.53,0.0,0.0,0.0,0.0,0.96,0.95,0.88,0.92,0.39,0.99,0.88,0.65],[0.0,0.0,0.0,0.0,0.01,0.91,0.94,0.73,0.77,0.94,0.92,0.49,0.0,0.0,0.0,0.0,0.78,0.9,0.9,0.81,0.36,1.0,0.97,0.73],[0.0,0.0,0.0,0.0,0.0,0.91,0.87,0.7,0.96,0.97,0.89,0.48,0.0,0.0,0.0,0.0,0.92,0.9,0.88,0.94,0.39,0.92,0.98,0.65],[0.0,0.0,0.0,0.0,0.0,0.93,0.82,0.79,0.78,0.95,0.74,0.47,0.0,0.0,0.0,0.0,0.88,0.93,0.89,0.71,0.42,0.66,0.89,0.5],[0.0,0.0,0.0,0.0,0.0,0.9,0.59,0.68,0.78,0.92,0.53,0.61,0.0,0.0,0.0,0.0,0.81,0.88,0.77,0.63,0.55,0.43,0.58,0.42],[0.0,0.0,0.0,0.0,0.0,0.84,0.61,0.39,0.5,0.54,0.46,0.55,0.0,0.0,0.0,0.0,0.53,0.71,0.66,0.51,0.37,0.33,0.46,0.38],[0.0,0.0,0.0,0.0,0.0,0.68,0.6,0.23,0.45,0.35,0.6,0.25,0.0,0.0,0.0,0.0,0.45,0.58,0.72,0.47,0.16,0.54,0.5,0.37],[0.0,0.0,0.0,0.0,0.0,0.65,0.59,0.32,0.4,0.47,0.49,0.23,0.0,0.0,0.0,0.0,0.43,0.56,0.47,0.51,0.17,0.55,0.44,0.31],[0.0,0.0,0.0,0.0,0.0,0.55,0.28,0.24,0.35,0.3,0.26,0.13,0.0,0.0,0.0,0.0,0.29,0.39,0.35,0.59,0.07,0.3,0.54,0.47]]}};
+const VOICE = {"usher": {"dur": 49.71, "env": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.79, 1, 1, 0.63, 0.97, 0.16, 0.21, 0.42, 0.19, 0.07, 0.0, 0.0, 0.0, 0.7, 1, 0.74, 0.9, 0.41, 0.65, 0.49, 0.16, 0.0, 0.43, 0.33, 0.37, 0.29, 0.46, 0.06, 0.0, 0.16, 1, 0.38, 0.36, 0.17, 0.11, 0.05, 0.0, 0.0, 0.0, 0.0, 0.97, 0.41, 0.0, 0.8, 0.56, 0.67, 0.38, 0.0, 0.25, 0.63, 0.72, 0.32, 0.49, 0.25, 0.33, 0.15, 0.05, 0.0, 0.0, 0.0, 0.69, 0.96, 0.2, 0.0, 0.51, 0.64, 0.84, 0.53, 0.17, 0.35, 0.11, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.87, 0.87, 0.0, 0.66, 0.82, 0.0, 0.5, 0.63, 0.59, 0.1, 0.37, 0.81, 0.32, 0.25, 0.08, 0.08, 0.23, 0.53, 0.35, 0.43, 0.26, 0.06, 0.0, 0.0, 0.0, 0.55, 0.97, 0.81, 0.49, 0.73, 0.0, 0.32, 0.56, 0.28, 0.36, 0.0, 0.0, 0.4, 0.94, 0.66, 0.53, 0.27, 0.08, 0.31, 0.19, 0.15, 0.07, 0.0, 0.0, 0.0, 0.77, 0.54, 1, 0.71, 0.53, 0.28, 0.17, 0.09, 0.0, 0.0, 0.0, 0.43, 0.73, 0.52, 0.89, 0.64, 0.47, 0.04, 0.56, 0.41, 0.7, 0.66, 0.26, 0.72, 0.27, 0.73, 0.28, 0.06, 0.7, 0.46, 0.29, 0.12, 0.4, 0.33, 0.11, 0.0, 0.0, 0.0, 0.57, 1, 0.96, 0.25, 0.15, 0.7, 0.64, 0.4, 0.0, 0.19, 0.37, 0.12, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "rainy": {"dur": 54.6, "env": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.69, 0.71, 0.64, 0.66, 0.24, 0.37, 0.48, 0.15, 0.0, 0.05, 0.37, 0.55, 0.71, 0.76, 0.38, 0.26, 0.18, 0.05, 0.0, 0.0, 0.0, 0.95, 1, 0.76, 0.49, 0.27, 0.0, 0.04, 0.75, 0.32, 0.96, 0.15, 0.28, 0.32, 0.14, 0.11, 0.04, 0.0, 0.0, 0.19, 0.62, 0.78, 0.09, 0.8, 0.52, 0.52, 0.13, 0.06, 0.0, 0.0, 0.05, 0.9, 0.56, 0.52, 0.0, 0.5, 0.96, 0.75, 0.0, 0.19, 0.71, 0.53, 0.37, 0.28, 0.08, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.22, 1, 0.75, 0.56, 0.0, 0.62, 0.8, 0.62, 0.44, 0.48, 0.09, 0.0, 0.36, 0.59, 0.54, 0.19, 0.0, 0.22, 0.78, 0.2, 0.15, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.45, 1, 0.82, 1, 0.43, 0.23, 0.31, 0.58, 0.59, 0.22, 0.0, 0.37, 0.82, 0.53, 0.26, 0.08, 0.0, 0.0, 0.0, 0.42, 1, 0.54, 0.62, 0.14, 0.27, 0.11, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.6, 0.95, 0.73, 0.67, 0.52, 0.57, 0.46, 0.0, 0.37, 0.83, 0.61, 0.37, 0.11, 0.39, 0.1, 0.0, 0.0, 0.0, 0.26, 1, 0.76, 0.59, 0.45, 0.63, 0.52, 0.59, 0.16, 0.58, 0.25, 0.34, 0.4, 0.2, 0.15, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const LAV = '#9882ff', LIME = '#7eff29', INK = '#170f3a';
+
+/* ---------- the one pattern: vertical stripes, cut into rows of waves whose swell follows a sound ---------- */
+let uid = 0;
+// env: loudness 0..1. rows: how many bands. W×H: viewBox. stripe: stripe pitch.
+// smooth a loudness curve into big, slow swells (a moving average, wrapped round so rows tile)
+function smooth(env, win) {
+  const n = env.length, out = env.map((_, i) => { let s = 0; for (let k = -win; k <= win; k++) s += env[(i + k + n) % n]; return s / (2 * win + 1); });
+  const lo = Math.min(...out), hi = Math.max(...out); return out.map(v => (v - lo) / (hi - lo || 1));
+}
+function waveField(env, {W = 300, H = 300, rows = 4, stripe = 7, fg = LIME, bg = LAV, phase = 0, swell = .42, fill = .56, humps = 2} = {}) {
+  const id = 'w' + (++uid), rh = H / rows, n = 60, sm = smooth(env, Math.max(2, Math.round(env.length / 10)));
+  const at = (i, r) => { const p = ((i / n) * sm.length * .5 + r * 9 + phase) % sm.length, a = Math.floor(p), f = p - a; return sm[a] * (1 - f) + sm[(a + 1) % sm.length] * f; };
+  let clip = '';
+  for (let r = 0; r <= rows; r++) {
+    // each band is a pillow: the top edge rises where the sound is loud, the bottom edge mirrors it
+    const y0 = r * rh - rh * .5, top = [], bot = [];
+    for (let i = 0; i <= n; i++) {
+      // humps: rounded swells side by side, like stacked discs; their height follows the sound
+      const x = i / n * W, v = at(i, r), hump = Math.sqrt(Math.abs(Math.sin((i / n * humps + (r % 2) * .5) * Math.PI)));
+      const amp = rh * swell * hump * (0.55 + 0.45 * v);
+      top.push(`${x.toFixed(1)} ${(y0 + rh * .5 - amp).toFixed(1)}`);
+      bot.push(`${x.toFixed(1)} ${(y0 + rh * .5 + amp).toFixed(1)}`);
+    }
+    clip += `<path d="M${top.join('L')}L${bot.reverse().join('L')}Z"/>`;
+  }
+  return `<svg class="pat" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>
+    <pattern id="${id}p" width="${stripe}" height="${H}" patternUnits="userSpaceOnUse"><rect width="${stripe * fill}" height="${H}" fill="${fg}"/></pattern>
+    <clipPath id="${id}c">${clip}</clipPath></defs>
+    <rect width="${W}" height="${H}" fill="${bg}"/><rect width="${W}" height="${H}" fill="url(#${id}p)" clip-path="url(#${id}c)"/></svg>`;
+}
+
+const SOUNDS = {
+  rain:    {zh: '雨打窗户', en: 'Rain on the window', p: 'stripes', q: ['rain on window night']},
+  storm:   {zh: '狂风暴雨', en: 'Wind and driving rain', p: 'pixels', q: ['storm wind heavy rain']},
+  window:  {zh: '窗框作响', en: 'Rattling window', p: 'slabs', q: ['window glass shaking rattle']},
+  steps:   {zh: '来回踱步', en: 'Pacing footsteps', p: 'keys', q: ['footsteps wooden floor indoor', 'footsteps wooden stairs slow']},
+  kettle:  {zh: '水壶响了', en: 'Kettle', p: 'keys', q: ['kettle whistle']},
+  door:    {zh: '旧木门', en: 'Creaking door', p: 'domes', q: ['old wooden door creak open', 'door close soft', 'wooden door smash']},
+  thunder: {zh: '远处雷声', en: 'Distant thunder', p: 'stripes', q: ['thunder rumble distant']},
+  crack:   {zh: '木头碎裂', en: 'Wood cracking', p: 'keys', q: ['wood crack break', 'wood crack break distant', 'old house wood creak']},
+  clock:   {zh: '安静的房间', en: 'Quiet room', p: 'scatter', q: ['quiet room clock ticking', 'car passing wet road distant']},
+};
+const ORDER = ['rain', 'storm', 'window', 'steps', 'kettle', 'door', 'thunder', 'crack', 'clock'];
+/* ---------- a different pattern for each sound, drawn from its loudness (env) or spectrum (spec) ---------- */
+const PAT = {
+  // horizontal stripes in two staggered blocks, lengths from loudness
+  stripes(w, fg, W, H) { const e = w.env, n = 17, g = H / n; let b = '';
+    for (let i = 0; i < n; i++) { const v = e[Math.floor(i / n * e.length)], v2 = e[Math.floor(i / n * e.length + e.length / 2) % e.length];
+      b += `<rect x="0" y="${i * g}" width="${(0.25 + 0.5 * v) * W}" height="${g * .55}" fill="${fg}"/><rect x="${(0.45 + 0.2 * v2) * W}" y="${i * g + g * .28}" width="${W}" height="${g * .45}" fill="${fg}" opacity=".9"/>`; }
+    return b; },
+  // piano keys in three tiers, each key's length from loudness
+  keys(w, fg, W, H) { const e = w.env, cols = 15, cw = W / cols, rh = H / 3; let b = '';
+    for (let r = 0; r < 3; r++) for (let c = 0; c < cols; c++) { const v = e[(c * 3 + r * 7) % e.length];
+      if (v < 0.08 && r === 1) continue;
+      b += `<rect x="${c * cw + (r % 2) * cw * .25}" y="${r * rh}" width="${cw * (r === 1 ? .62 : .5)}" height="${rh * (0.35 + 0.6 * v)}" fill="${fg}"/>`; }
+    return b; },
+  // the spectrogram as blocks, each band against its own median; low frequencies at the bottom
+  pixels(w, fg, W, H) { const s = w.spec, rows = s.length, cols = s[0].length, cw = W / cols, rh = H / rows; let b = '';
+    s.map(row => { const m = [...row].sort((x, y) => x - y)[Math.floor(row.length * .45)]; return row.map(v => v > m); })
+     .forEach((row, ri) => row.forEach((on, ci) => { if (on) b += `<rect x="${ci * cw}" y="${(rows - 1 - ri) * rh}" width="${cw + .5}" height="${rh + .5}" fill="${fg}"/>`; }));
+    return b; },
+  // tilted slabs, like a window frame shaking
+  slabs(w, fg, W, H) { const e = w.env, cols = 7, rows = 3, cw = W / cols, rh = H / rows; let b = '';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const v = e[(r * cols + c) * 2 % e.length], x = c * cw + 4, y = r * rh + rh * .18, ww = cw - 9, hh = rh * .62, t = (v - .4) * hh * .9;
+      b += `<path d="M${x} ${y + Math.max(0, t)}L${x + ww} ${y + Math.max(0, -t)}L${x + ww} ${y + hh}L${x} ${y + hh}Z" fill="${fg}"/>`; }
+    return b; },
+  // stacked half-discs, widths from loudness
+  domes(w, fg, W, H) { const e = w.env, n = 9, rh = H / n; let b = '';
+    for (let i = 0; i < n; i++) for (const cx of [W * .3, W * .72]) {
+      const v = e[(i * 5 + (cx > W / 2 ? 11 : 0)) % e.length], rx = W * (.09 + .15 * v), y = i * rh + rh * .5;
+      b += `<path d="M${cx - rx} ${y}A${rx} ${rh * .9} 0 0 ${i % 2} ${cx + rx} ${y}Z" fill="${fg}"/>`; }
+    return b; },
+  // scattered squares, size from the spectrum, turning as they spread
+  scatter(w, fg, W, H) { const s = w.spec, rows = 8, cols = 13, cw = W / cols, rh = H / rows; let b = '';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const v = s[Math.floor(r / rows * s.length)][Math.floor(c / cols * s[0].length)], d = Math.abs(c - cols / 2) / (cols / 2);
+      const sz = Math.max(4, v * cw * (1.5 - d * .7)), x = c * cw + cw / 2, y = r * rh + rh / 2;
+      b += `<rect x="${x - sz / 2}" y="${y - sz * .35}" width="${sz}" height="${sz * (d > .5 ? .25 : .75)}" fill="${fg}" transform="rotate(${(c - cols / 2) * 6 + r * 3} ${x} ${y})"/>`; }
+    return b; },
+};
+// a sound's own pattern on a flat tile; the striped wave stays for the hero and section bands
+function soundArt(k, {W = 300, H = 300, fg = LIME, bg = LAV} = {}) {
+  const p = SOUNDS[k].p, pad = W * .08;
+  return `<svg class="pat" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><rect width="${W}" height="${H}" fill="${bg}"/><g transform="translate(${pad} ${pad})">${PAT[p](WAVES[k], fg, W - 2 * pad, H - 2 * pad)}</g></svg>`;
+}
+
+const soundFor = q => ORDER.find(k => SOUNDS[k].q.includes(q)) || 'clock';
+const lab = (zh, en) => `<div class="lab">${esc(en)}</div>`;
+
+/* hero field: the Usher narration's loudness, stretched across the page */
+function drawField() {
+  const r = $('field').getBoundingClientRect(), W = 600, H = Math.round(600 * r.height / Math.max(1, r.width));
+  $('field').innerHTML = waveField(VOICE.usher.env, {W, H, rows: Math.max(4, Math.round(H / 130)), stripe: 7, swell: .6, fill: .64, humps: Math.max(2, Math.round(W / 260))});
+}
+drawField(); addEventListener('resize', () => { clearTimeout(drawField.t); drawField.t = setTimeout(drawField, 150); });
+document.querySelectorAll('.strip').forEach(el => el.innerHTML = waveField(WAVES[el.dataset.k].env, {W: 1200, H: 120, rows: 1, stripe: 9, swell: .48,
+  fg: el.closest('.sec').classList.contains('lime') ? LAV : LIME, bg: el.closest('.sec').classList.contains('lime') ? LIME : LAV}));
+
+/* ---------- nine sounds: tap to hear ---------- */
+$('grid9').innerHTML = ORDER.map((k, i) => `<button class="tile" type="button" data-k="${k}" aria-label="Play: ${esc(SOUNDS[k].en)}"><div class="art">${soundArt(k, {fg: i % 2 ? LAV : LIME, bg: i % 2 ? LIME : LAV})}</div>${lab(SOUNDS[k].zh, SOUNDS[k].en)}</button>`).join('');
+const aTile = $('aTile');
+function stopTile() { aTile.pause(); document.querySelectorAll('#grid9 .tile').forEach(t => t.classList.remove('playing')); }
+$('grid9').addEventListener('click', e => {
+  const b = e.target.closest('.tile'); if (!b) return;
+  const same = b.classList.contains('playing');
+  stopTile(); if (same) return;
+  cur().pause();
+  aTile.src = `audio/sfx/${b.dataset.k}.mp3`; aTile.currentTime = 0; aTile.play(); b.classList.add('playing');
+});
+aTile.addEventListener('ended', stopTile);
+
+/* ---------- section items ---------- */
+const item = (k, zh, en, body, tag = '', bg = LAV) => `<div class="item"><div class="art">${soundArt(k, {W: 300, H: 230, fg: bg === LAV ? LIME : LAV, bg})}</div>${tag}<h3>${esc(en)}</h3><p>${body}</p></div>`;
+$('how').innerHTML = [
+  item('rain', '读文字', 'Read the text', 'The passage is split into sentences, and a blank line starts a new scene. Each scene gets a setting from words like “downpour”, “street” or “café”. A line the narrator reads out of a book doesn\'t change the room you\'re in.', '', LIME),
+  item('steps', '配声音', 'Match the sounds', 'About 30 keyword rules turn “paced”, “struck the wooden door” or “kettle” into a search like “footsteps wooden floor” and place it on the exact word. “Far away” or “deep inside” make it quieter and more distant.', '', LIME),
+  item('storm', '找素材', 'Find them', 'Each sound is searched on Freesound and re-ranked by how well its name and tags match. If a search finds nothing, it drops words until it does. Or drop your own files into a folder.', '', LIME),
+  item('door', '混音', 'Mix', 'A free Microsoft neural voice reads it. The background ducks under the voice, nothing clips, and it\'s levelled to podcast loudness. You get an mp3, the separate tracks, and Audacity labels.', '', LIME),
+].join('');
+$('dens').innerHTML = [
+  item('crack', '少', 'Light', 'The ambience, plus at most two key actions per scene: the door smashed, the wood cracking.'),
+  item('thunder', '适中', 'Medium', 'One sound per sentence at most, each sound once per scene, no small gestures like turning a page. A distant sound now and then fills the gaps: thunder in a storm, a car on a wet road.', '<span class="tag">Default</span>'),
+  item('clock', '多', 'Full', 'Every keyword gets its sound. A good starting point if you\'d rather delete than add.'),
+].join('');
+
+/* ---------- listening room ---------- */
+const NOTES = {
+  usher: 'Storm ambience, two rolls of distant thunder, and five sounds from the text. Listen for the last one: the crack “deep inside the house” is the same sound as the one in the book, only quieter and further away.',
+  rainy: 'Rain on the window in the first scene, a quiet room in the second. A car passes on the wet road outside; later, the old house creaks.'
+};
+const ZH = {'storm wind heavy rain': '狂风暴雨', 'thunder rumble distant': '远处雷声', 'window glass shaking rattle': '窗框作响', 'footsteps wooden floor indoor': '踱步',
+  'wooden door smash': '砸门', 'wood crack break': '木头碎裂', 'wood crack break distant': '远处碎裂', 'rain on window night': '雨打窗户', 'car passing wet road distant': '远处车声',
+  'footsteps wooden stairs slow': '上楼脚步', 'old wooden door creak open': '开门', 'quiet room clock ticking': '安静的房间', 'door close soft': '关门', 'old house wood creak': '老房子嘎吱', 'kettle whistle': '水壶'};
+const EN = q => q.replace(/ distant$/, ', far off').replace(/^(.)/, c => c.toUpperCase());
+const A = {mix: $('aMix'), voice: $('aVoice')};
+const FILES = {usher: 'usher-en', rainy: 'rainy-night-en'};
+let K = 'usher', V = 'mix', dur = 0;
+const cur = () => A[V];
+
+function drawWave() {
+  // the narration's real loudness, with a lavender mark wherever a sound comes in
+  const c = CUES[K], el = $('wave'), w = 1000, h = 54;
+  el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  let b = '';
+  c.amb.forEach(a => { b += `<rect x="${a[0] / dur * w}" y="${h - 3}" width="${(a[1] - a[0]) / dur * w}" height="3" fill="${LIME}" opacity=".35"/>`; });
+  const ve = VOICE[K], n = ve.env.length, bw = ve.dur / n / dur * w;
+  ve.env.forEach((v, i) => { if (v > .03) b += `<rect x="${i * bw}" y="${(h - 6) / 2 - v * 18}" width="${bw * .55}" height="${Math.max(1, v * 36)}" fill="${LIME}"/>`; });
+  c.fx.forEach(f => { b += `<rect x="${f[0] / dur * w - 2.5}" y="0" width="5" height="${h - 6}" rx="2.5" fill="${LAV}"/>`; });
+  el.innerHTML = b;
+}
+
+function load(k) {
+  K = k;
+  for (const v of ['mix', 'voice']) { A[v].pause(); A[v].src = `audio/${FILES[k]}${v === 'voice' ? '-voice' : ''}.mp3`; A[v].load(); }
+  const c = CUES[k];
+  dur = Math.max(...c.lines.map(l => l[1]), ...c.amb.map(a => a[1])) + 1;
+  let html = '', prev = null;
+  c.lines.forEach((l, i) => {
+    const amb = c.amb.find(a => l[0] >= a[0] && l[0] < a[1]);
+    if (prev && amb && amb !== prev) html += '<div class="scene-gap"></div>';
+    prev = amb;
+    html += `<div class="ln" data-i="${i}" data-t="${l[0]}"><div class="en">${esc(l[3])}</div></div>`;
+  });
+  $('text').innerHTML = html;
+  const chip = (q, attr) => { const s = soundFor(q); return `<div class="chip" ${attr}><div class="art">${soundArt(s, {W: 300, H: 215})}</div>${lab(ZH[q] || q, EN(q))}</div>`; };
+  const seen = new Set();
+  $('now').innerHTML = '<h4>Sounds</h4>' + c.amb.map((a, i) => chip(a[2], `data-a="${i}"`)).join('')
+    + c.fx.map(f => { if (seen.has(f[2])) return ''; seen.add(f[2]); return chip(f[2], `data-q="${esc(f[2])}"`); }).join('');
+  $('note').textContent = NOTES[k];
+  document.querySelectorAll('#story button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $('dur').textContent = fmt(dur); drawWave(); update(0);
+}
+
+function update(t) {
+  const c = CUES[K];
+  $('fill').style.width = Math.min(100, t / dur * 100) + '%';
+  $('cur').textContent = fmt(t);
+  let onLine = null;
+  document.querySelectorAll('.ln').forEach(el => {
+    const l = c.lines[+el.dataset.i], on = t >= l[0] - 0.05 && t < l[1];
+    el.classList.toggle('on', on); el.classList.toggle('done', t >= l[1]);
+    if (on) onLine = el;
+  });
+  if (onLine && onLine !== update.last) { update.last = onLine; const box = $('text'); box.scrollTop += onLine.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3; }
+  // a repeated sound (three rolls of thunder) lights the same tile each time
+  const live = new Set(c.fx.filter(f => t >= f[0] && t < Math.min(f[1], f[0] + 3.5)).map(f => f[2]));
+  document.querySelectorAll('.chip[data-q]').forEach(el => el.classList.toggle('on', live.has(el.dataset.q)));
+  document.querySelectorAll('.chip[data-a]').forEach(el => { const a = c.amb[+el.dataset.a]; el.classList.toggle('on', t >= a[0] + 0.3 && t < a[1] - 0.3); });
+  $('listen').classList.toggle('mute', V === 'voice');
+}
+
+function setPlaying(p) { $('pi').setAttribute('d', p ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4.5v15l13-7.5z'); $('play').setAttribute('aria-label', p ? 'Pause' : 'Play'); }
+$('play').onclick = () => { if (cur().paused) { stopTile(); cur().play(); } else cur().pause(); };
+for (const v of ['mix', 'voice']) {
+  A[v].addEventListener('play', () => v === V && setPlaying(true));
+  A[v].addEventListener('pause', () => v === V && setPlaying(false));
+  A[v].addEventListener('ended', () => v === V && setPlaying(false));
+  A[v].addEventListener('loadedmetadata', () => { if (v === 'mix' && A.mix.duration) { dur = A.mix.duration; $('dur').textContent = fmt(dur); drawWave(); } });
+}
+(function loop() { if (!cur().paused) update(cur().currentTime); requestAnimationFrame(loop); })();
+
+document.querySelectorAll('#ab button').forEach(b => b.onclick = () => {
+  if (b.dataset.v === V) return;
+  const was = cur(), playing = !was.paused, t = was.currentTime;
+  was.pause(); V = b.dataset.v;
+  cur().currentTime = t; if (playing) cur().play();
+  document.querySelectorAll('#ab button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  update(t);
+});
+document.querySelectorAll('#story button').forEach(b => b.onclick = () => { if (b.dataset.k !== K) { setPlaying(false); load(b.dataset.k); } });
+$('text').addEventListener('click', e => { const el = e.target.closest('.ln'); if (!el) return; stopTile(); cur().currentTime = +el.dataset.t; cur().play(); });
+
+function seekAt(x) { const r = $('scrub').getBoundingClientRect(); const t = Math.max(0, Math.min(1, (x - r.left) / r.width)) * dur; cur().currentTime = t; update(t); }
+$('scrub').addEventListener('pointerdown', e => { $('scrub').setPointerCapture(e.pointerId); seekAt(e.clientX); });
+$('scrub').addEventListener('pointermove', e => { if (e.buttons) seekAt(e.clientX); });
+$('scrub').addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : 0; if (d) { cur().currentTime = Math.max(0, cur().currentTime + d); update(cur().currentTime); e.preventDefault(); } });
+
+$('credits').innerHTML = CREDITS.map(c => `<li>${esc(c.what)}: <a href="${esc(c.url)}" target="_blank" rel="noopener">“${esc(c.name)}”</a> by ${esc(c.by)} · <a href="${esc(c.lic)}" target="_blank" rel="noopener">${esc(c.licName)}</a></li>`).join('');
+load('usher');
+</script>
+</body>
+</html>

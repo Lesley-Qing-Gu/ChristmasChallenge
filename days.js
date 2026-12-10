@@ -99,7 +99,7 @@ const DAYS = [
   {
     "day": 17,
     "date": "2026-12-10",
-    "title": "Mystery gift",
+    "title": "Novel Foley",
     "path": "days/17/"
   },
   {

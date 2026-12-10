@@ -1,0 +1,39 @@
+{
+  "title": "rainy night demo",
+  "settings": {
+    "voice": "zh-CN-YunjianNeural",
+    "say_voice": "Tingting",
+    "rate": "-5%",
+    "line_gap_ms": 400,
+    "scene_gap_ms": 1500,
+    "sfx_db": -10,
+    "ambience_db": -22
+  },
+  "scenes": [
+    {
+      "ambience": { "query": "rain on window night", "volume_db": -20 },
+      "lines": [
+        { "text": "雨从傍晚一直下到深夜，窗玻璃上的水痕连成一片。" },
+        { "text": "林晚坐在桌前，听见楼道里传来一阵缓慢的脚步声。",
+          "sfx": [ { "query": "footsteps wooden stairs slow", "at": "end", "max_len": 4, "volume_db": -14 } ] },
+        { "text": "脚步声停在了门外。", "pause_ms": 900 },
+        { "text": "她犹豫了一下，还是起身拧开了那扇旧木门。",
+          "sfx": [ { "query": "old wooden door creak open", "at": "after", "max_len": 3, "volume_db": -8 } ] },
+        { "text": "门外空无一人，只有一把还在滴水的黑伞，靠在墙边。" }
+      ]
+    },
+    {
+      "ambience": { "query": "quiet room clock ticking", "volume_db": -26 },
+      "lines": [
+        { "text": "她把伞拿进屋，关上门，屋里一下子安静下来。",
+          "sfx": [ { "query": "door close soft", "at": "end", "max_len": 2, "volume_db": -10 } ] },
+        { "text": "水壶在炉子上渐渐响了起来。",
+          "sfx": [ { "query": "kettle whistle", "at": "after", "max_len": 4, "hold_ms": 2500, "volume_db": -14 } ] },
+        { "text": "她给自己倒了一杯热水，杯子放在桌上，发出很轻的一声。",
+          "sfx": [ { "query": "pouring hot water cup", "at": "word", "word": "倒了", "max_len": 2.5, "volume_db": -14 },
+                   { "query": "cup placed on wooden table", "at": "end", "max_len": 1.5, "volume_db": -10 } ] },
+        { "text": "伞柄上，刻着一个她很久没有见过的名字。" }
+      ]
+    }
+  ]
+}

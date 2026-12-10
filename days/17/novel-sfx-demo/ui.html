@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novel Foley · 小说背景音</title>
+<style>
+/* poster tiles: flat colour, a pattern drawn from sound, a hairline between two languages */
+:root{--lav:#9882ff;--lime:#7eff29;--warn:#170f3a;--ok:#170f3a;--acc:#170f3a;--black:#9882ff;--ink:#170f3a;--cream:#fbfff5;--dim:#2c2166;--line:#170f3a33;
+  --purple:#7b6fde;--brown:#96683a;--cyan:#27c3ea;--coral:#f2645a;--pink:#f68bc6;--green:#0e9a5e;--yellow:#f6c24a;
+  --sans:-apple-system,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:"Songti SC","Noto Serif SC",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--lav);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+svg.pat{display:block;width:100%;height:auto}
+
+header{max-width:1100px;margin:0 auto;padding:34px 24px 10px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+header .t{flex:1;min-width:260px}
+header h1{margin:0;font:700 clamp(44px,7vw,76px)/1 var(--sans);letter-spacing:-.03em}
+header h1 + p{margin:14px 0 0;padding-top:10px;border-top:2px solid var(--ink);font:400 18px/1.3 var(--serif);color:var(--dim)}
+.pill{font:inherit;font-size:13.5px;font-weight:500;padding:10px 16px;border:0;border-radius:99px;background:none;color:var(--ink);cursor:pointer;box-shadow:inset 0 0 0 2px var(--ink)}
+.pill.on{background:var(--ink);color:var(--lime);box-shadow:none}
+.grow{display:none}
+
+main{max-width:1100px;margin:0 auto;padding:22px 24px 130px;display:grid;gap:14px}
+.card{color:var(--ink);padding:0 0 22px;display:grid;grid-template-columns:240px 1fr;gap:0 26px}
+.card > .side{padding:22px 0 0 22px;display:flex;flex-direction:column;gap:14px}
+.card > .side .num{font:500 64px/1 var(--sans);letter-spacing:-.03em}
+.card > .side .lab{font:500 19px/1.25 var(--sans)}
+.card > .side .lab hr{border:0;border-top:1px solid var(--ink);opacity:.5;margin:8px 0 6px}
+.card > .side .lab .s{font:400 16px/1.3 Georgia,var(--serif)}
+.card > .body{padding:22px 22px 0 0;min-width:0}
+#c1{background:var(--lime)}#c2{background:var(--lav);box-shadow:inset 0 0 0 2px var(--ink)}#c3{background:var(--lime)}#resCard{background:var(--ink);color:var(--lime)}
+#resCard .side .lab hr{border-color:var(--lime)}#resCard .res a{color:var(--lime)}#resCard .miss li,#resCard .miss p{color:var(--lime)!important}
+.card h2{display:none}
+.sub{font-size:13.5px;margin:0 0 12px;opacity:.78}
+textarea,input,select{font:inherit;color:var(--ink);background:var(--cream);border:0;border-radius:0;padding:8px 10px}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--ink);outline-offset:0}
+#prose{width:100%;min-height:200px;resize:vertical;line-height:1.85;font-family:var(--serif);font-size:16px}
+#json{width:100%;min-height:220px;font:13px/1.5 ui-monospace,Menlo,monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.row label.sub{opacity:1;display:flex;gap:8px;align-items:center}
+button.b{font:inherit;font-weight:500;border:0;background:var(--ink);color:var(--cream);padding:10px 16px;cursor:pointer}
+button.b:hover{filter:brightness(1.3)}
+button.p{background:var(--ink);color:var(--lime);font-weight:600}
+button.b{border-radius:99px}
+button.p:hover{filter:brightness(1.06)}
+button.p:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:0;margin-bottom:14px}
+.tabs button{font:inherit;font-size:13.5px;border:0;background:none;color:var(--ink);padding:6px 12px;cursor:pointer;box-shadow:inset 0 0 0 1px #16130f55}
+.tabs button.on{background:var(--ink);color:var(--lime)}
+
+/* step 2: every scene is its own coloured tile */
+#scenes > .sub{opacity:.6}
+.scene{color:var(--ink);padding:14px 16px 10px;margin-top:12px}
+.scene:first-child{margin-top:0}
+.scene{background:var(--lime)}
+.scene .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;padding-bottom:8px}
+.scene .hd b{font:500 22px/1 var(--sans);margin-right:6px;letter-spacing:-.01em}
+.scene .hd + .hd{border-top:1px solid #16130f40;padding-top:8px}
+.scene .hd input.q{width:260px}
+.scene .hd input.v{width:64px}
+.line{padding:10px 0;border-top:1px solid #16130f40}
+.line .t{display:flex;gap:8px;align-items:flex-start}
+.line .t span.n{font:500 13px var(--sans);padding-top:9px;min-width:24px;opacity:.7}
+.line .t textarea{flex:1;min-height:38px;resize:vertical;line-height:1.65;font-family:var(--serif);font-size:15.5px;background:#f4f1eaee}
+.line .t .x{border:0;background:none;color:var(--ink);cursor:pointer;font-size:18px;padding:6px;opacity:.6}
+.fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0 32px;font-size:13px}
+.fx .chip{display:flex;gap:6px;align-items:center;background:var(--ink);color:var(--lime);border-radius:99px;padding:4px 6px 4px 10px}
+.fx .chip input,.fx .chip select{background:#2c2166;color:var(--lime)}
+.fx .chip input.q{width:200px;padding:3px 6px;font-size:13px}
+.fx .chip select,.fx .chip input.w,.fx .chip input.v{padding:3px 4px;font-size:12.5px}
+.fx .chip input.w{width:64px}.fx .chip input.v{width:58px}
+.fx .chip .x{border:0;background:none;color:var(--lime);cursor:pointer;font-size:15px;opacity:.7}
+.fx .chip.miss{box-shadow:inset 0 0 0 2px #ff5a5a}
+.fx .add{border:0;box-shadow:inset 0 0 0 1px #16130f66;background:none;padding:4px 10px;color:var(--ink);cursor:pointer;font:inherit;font-size:12.5px}
+.fx .add:hover{background:#16130f18}
+input.miss{box-shadow:inset 0 0 0 2px var(--ink)}
+
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px 20px}
+.set label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:500}
+.set label small.sub{font-weight:400}
+.set label.ck{flex-direction:row;align-items:center;gap:8px;font-weight:400}
+input[type=range]{accent-color:var(--ink);background:none;padding:0}
+
+/* result: the pattern is drawn from the mix you just made */
+#wavePat{margin:0 0 14px;min-height:20px}
+.res audio{width:100%;margin-top:4px}
+.res a{color:var(--ink);font-weight:500}
+.miss li{color:var(--ink)}
+.miss code{background:#16130f22;padding:1px 5px}
+#log{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#ffffff10;color:var(--lime);padding:10px;max-height:220px;overflow:auto;margin:10px 0 0}
+details summary{cursor:pointer}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);border-top:0;padding:12px 24px;display:flex;gap:16px;align-items:center;z-index:5}
+.bar button.p{background:var(--lime);color:var(--ink);padding:13px 24px;font-size:16px}
+.bar .st{font-size:13.5px;color:var(--lime)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid #16130f44;border-top-color:currentColor;border-radius:50%;animation:r 1s linear infinite;vertical-align:-2px;margin-right:6px}
+.bar .spin{border-color:#ffffff33;border-top-color:var(--cream)}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (max-width:760px){
+  .card{grid-template-columns:1fr}
+  .card > .side{padding:18px 18px 0;flex-direction:row;align-items:flex-end;gap:16px}
+  .card > .side .num{font-size:44px}
+  .card > .side svg.pat{display:none}
+  .card > .body{padding:14px 18px 0}
+  .scene .hd input.q{width:100%}
+  .fx{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="t"><h1 data-i="h1"></h1><p data-i="tag"></p></div>
+  <span class="grow"></span>
+  <button class="pill" id="langBtn" type="button"></button>
+  <button class="pill" id="fsPill" type="button">Freesound</button>
+</header>
+
+<main>
+  <section class="card" id="c1">
+    <div class="side"><span class="pat" data-fg="#9882ff" data-bg="#7eff29" data-seed="3" data-kind="text"></span><div class="num">01</div><div class="lab"><span data-i="s1a"></span><hr><div class="s" data-i="s1b"></div></div></div>
+    <div class="body">
+    <div class="tabs"><button type="button" class="on" data-tab="prose" data-i="tabProse"></button><button type="button" data-tab="json" data-i="tabJson"></button></div>
+    <div id="tabProse">
+      <p class="sub" data-i="proseHelp"></p>
+      <textarea id="prose" data-ph="prosePh"></textarea>
+      <div class="row"><button class="b p" id="split" type="button" data-i="split"></button><label class="sub" style="margin:0"><span data-i="density"></span> <select id="density"><option value="1" data-i="d1"></option><option value="2" selected data-i="d2"></option><option value="3" data-i="d3"></option></select></label><button class="b" id="loadEx" type="button" data-i="loadEx"></button><input id="title" data-ph="titlePh" style="width:200px"></div>
+    </div>
+    <div id="tabJson" hidden>
+      <p class="sub" data-i="jsonHelp"></p>
+      <textarea id="json" spellcheck="false"></textarea>
+      <div class="row"><button class="b p" id="useJson" type="button" data-i="useJson"></button><span class="sub" id="jsonErr" style="margin:0"></span></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="card" id="c2">
+    <div class="side"><span class="pat" data-fg="#7eff29" data-bg="#9882ff" data-seed="7" data-kind="sounds"></span><div class="num">02</div><div class="lab"><span data-i="s2a"></span><hr><div class="s" data-i="s2b"></div></div></div>
+    <div class="body">
+    <p class="sub" data-i="placeHelp"></p>
+    <div id="scenes"><p class="sub" data-i="noScenes"></p></div>
+    </div>
+  </section>
+
+  <section class="card" id="c3">
+    <div class="side"><span class="pat" data-fg="#9882ff" data-bg="#7eff29" data-seed="11" data-kind="voice"></span><div class="num">03</div><div class="lab"><span data-i="s3a"></span><hr><div class="s" data-i="s3b"></div></div></div>
+    <div class="body">
+    <div class="set">
+      <label><span data-i="voice"></span><select id="voice">
+        <option value="en-US-AndrewMultilingualNeural" data-i="vAndrew"></option>
+        <option value="en-US-BrianMultilingualNeural" data-i="vBrian"></option>
+        <option value="en-GB-RyanNeural" data-i="vRyan"></option>
+        <option value="en-US-AvaMultilingualNeural" data-i="vAva"></option>
+        <option value="zh-CN-YunjianNeural" data-i="vYunjian"></option>
+        <option value="zh-CN-YunxiNeural" data-i="vYunxi"></option>
+        <option value="zh-CN-XiaoxiaoNeural" data-i="vXiaoxiao"></option>
+        <option value="zh-CN-XiaoyiNeural" data-i="vXiaoyi"></option>
+        <option value="zh-TW-HsiaoChenNeural" data-i="vHsiaoChen"></option>
+        <option value="sv-SE-SofieNeural" data-i="vSofie"></option>
+      </select></label>
+      <label><span><span data-i="rate"></span> <span id="rateV">-5%</span></span><input id="rate" type="range" min="-30" max="30" step="5" value="-5"></label>
+      <label><span data-i="gap"></span><input id="gap" type="number" value="400" step="50" min="0"></label>
+      <label><span><span data-i="bg"></span> <span id="bgV">-8 dB</span></span><input id="bg" type="range" min="-20" max="0" step="1" value="-8"><small class="sub" style="margin:0" data-i="bgHelp"></small></label>
+      <label><span data-i="ambDb"></span><input id="ambDb" type="number" value="-22" step="1"></label>
+      <label class="ck"><input type="checkbox" id="offline"> <span data-i="offline"></span></label>
+      <label class="ck"><input type="checkbox" id="useFs" checked> <span data-i="useFs"></span></label>
+    </div>
+    </div>
+  </section>
+
+  <section class="card" id="resCard" hidden>
+    <div class="side"><div class="num">04</div><div class="lab"><span data-i="s4a"></span><hr><div class="s" data-i="s4b"></div></div></div>
+    <div class="body">
+    <div id="wavePat"></div>
+    <div class="res" id="res"></div>
+    <details><summary class="sub" style="margin:8px 0 0" data-i="log"></summary><pre id="log"></pre></details>
+    </div>
+  </section>
+</main>
+
+<div class="bar"><button class="b p" id="gen" type="button" data-i="gen"></button><span class="st" id="st" data-i="stIdle"></span></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+let STORY = null, EXAMPLE = null;
+
+/* ---------- 界面语言 / interface language ---------- */
+let LANG = localStorage.getItem('foley-lang') || (/^zh/.test(navigator.language) ? 'zh' : 'en');
+const L = (zh, en) => LANG === 'zh' ? zh : en;
+const I18N = {
+  h1: ['小说背景音', 'Novel Foley'],
+  tag: ['Novel Foley · 旁白 + 音效 + 环境声，自动混音', 'Narration, sound effects and ambience, mixed for you'],
+  s1a: ['小说文字', 'Text'], s1b: ['Paste the text', 'Paste a passage'],
+  s2a: ['逐句调整', 'Sounds'], s2b: ['Place the sounds', 'Check each line'],
+  s3a: ['声音设置', 'Voice'], s3b: ['Voice and mix', 'Voice and mix'],
+  s4a: ['结果', 'Result'], s4b: ['Listen', 'Listen'],
+  tabProse: ['贴一段小说', 'Paste prose'], tabJson: ['直接贴 cue 表 JSON', 'Paste a cue sheet (JSON)'],
+  proseHelp: ['空一行就是新场景。点下面的按钮会按句子拆开，并根据关键词（雨、脚步、开门、水壶……）自动建议音效，下一步可以再改。中文和英文都可以。"适中"会给每个场景铺一层环境声，偶尔加一点远处的点缀声，句子里只给重要的动作配音效，同一种声音一个场景只出现一次。',
+              'A blank line starts a new scene. The button below splits the text into sentences and suggests sounds from keywords (rain, footsteps, a door opening, a kettle…); you can change them in the next step. English and Chinese both work. “Medium” lays an ambience under each scene, adds the odd distant sound, gives sound effects only to the important actions, and uses each sound once per scene.'],
+  prosePh: ['把小说段落贴在这里', 'Paste a passage from a novel here'],
+  split: ['拆句并自动配音效 ↓', 'Split and suggest sounds ↓'],
+  density: ['音效密度', 'Density'], d1: ['少：只留关键动作', 'Light: key actions only'], d2: ['适中（推荐）', 'Medium (recommended)'], d3: ['多：每个关键词都配', 'Full: every keyword'],
+  loadEx: ['载入示例（雨夜）', 'Load an example (rainy night)'], titlePh: ['标题（用作文件名）', 'Title (used as the file name)'],
+  jsonHelp: ['如果你让 Claude 按 README 的格式写好了 cue 表，贴在这里，点"使用这份 JSON"。', 'If you had Claude write a cue sheet in the README format, paste it here and press “Use this JSON”.'],
+  useJson: ['使用这份 JSON ↓', 'Use this JSON ↓'],
+  placeHelp: ['音效写英文搜索词（Freesound 用英文搜）。位置：句首 / 句尾 / 句后（留空白播放）/ 对齐到句中某个词。音量是 dB，越负越轻。', 'Each sound is an English search on Freesound. Position: start or end of the line, after it (with a pause), or on a word. Volume is in dB; more negative is quieter.'],
+  noScenes: ['先在上面拆句，或者载入示例。', 'Split a passage above, or load the example.'],
+  voice: ['旁白声音', 'Narrator'],
+  vAndrew: ['Andrew · 英文男声', 'Andrew · English, warm (default)'], vBrian: ['Brian · 英文男声', 'Brian · English'], vRyan: ['Ryan · 英式男声', 'Ryan · British English'], vAva: ['Ava · 英文女声', 'Ava · English, female'],
+  vYunjian: ['云健 · 低沉男声（默认）', 'Yunjian · Chinese, deep'], vYunxi: ['云希 · 男声', 'Yunxi · Chinese'], vXiaoxiao: ['晓晓 · 女声', 'Xiaoxiao · Chinese, female'], vXiaoyi: ['晓伊 · 女声', 'Xiaoyi · Chinese, female'],
+  vHsiaoChen: ['曉臻 · 台湾女声', 'HsiaoChen · Taiwanese Mandarin'], vSofie: ['Sofie · 瑞典语', 'Sofie · Swedish'],
+  rate: ['语速', 'Speed'], gap: ['句间停顿（毫秒）', 'Pause between lines (ms)'], bg: ['背景整体音量', 'Background level'],
+  bgHelp: ['音效和环境声一起调，越往左越轻', 'Sound effects and ambience together; left is quieter'], ambDb: ['环境声音量（dB）', 'Ambience level (dB)'],
+  offline: ['用 macOS 离线语音（较机械，不用联网）', 'Use the offline macOS voices (more robotic, no internet)'], useFs: ['从 Freesound 下载音效', 'Download sounds from Freesound'],
+  log: ['运行日志', 'Log'], gen: ['生成音频', 'Generate'], stIdle: ['本地运行，结果在 out/ 文件夹', 'Runs on your computer; results go to the out/ folder'],
+};
+function applyLang() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  document.title = LANG === 'zh' ? '小说背景音 · Novel Foley' : 'Novel Foley';
+  document.querySelectorAll('[data-i]').forEach(el => { const t = I18N[el.dataset.i]; if (t) el.textContent = t[LANG === 'zh' ? 0 : 1]; });
+  document.querySelectorAll('[data-ph]').forEach(el => { const t = I18N[el.dataset.ph]; if (t) el.placeholder = t[LANG === 'zh' ? 0 : 1]; });
+  $('langBtn').textContent = LANG === 'zh' ? 'English' : '中文';
+  if (typeof render === 'function' && STORY) render();
+  if (typeof fsPill === 'function') fsPill($('fsPill').classList.contains('on'));
+}
+
+/* ---------- 声波图案：装饰用的来自种子噪声，结果用的来自刚生成的混音 ---------- */
+// vertical stripes cut into rows of rounded swells; the swell follows a loudness curve
+let uid = 0;
+function smooth(env, win) {
+  const n = env.length, out = env.map((_, i) => { let s = 0; for (let k = -win; k <= win; k++) s += env[(i + k + n) % n]; return s / (2 * win + 1); });
+  const lo = Math.min(...out), hi = Math.max(...out); return out.map(v => (v - lo) / (hi - lo || 1));
+}
+function waveField(env, {W = 300, H = 230, rows = 3, stripe = 7, fg = '#7eff29', bg = '#9882ff', swell = .6, fill = .6, humps = 2} = {}) {
+  const id = 'w' + (++uid), rh = H / rows, n = 60, sm = smooth(env, Math.max(2, Math.round(env.length / 10)));
+  const at = (i, r) => { const p = ((i / n) * sm.length * .5 + r * 9) % sm.length, a = Math.floor(p), f = p - a; return sm[a] * (1 - f) + sm[(a + 1) % sm.length] * f; };
+  let clip = '';
+  for (let r = 0; r <= rows; r++) {
+    const y0 = r * rh - rh * .5, top = [], bot = [];
+    for (let i = 0; i <= n; i++) {
+      const x = i / n * W, hump = Math.sqrt(Math.abs(Math.sin((i / n * humps + (r % 2) * .5) * Math.PI))), amp = rh * swell * hump * (0.55 + 0.45 * at(i, r));
+      top.push(`${x.toFixed(1)} ${(y0 + rh * .5 - amp).toFixed(1)}`); bot.push(`${x.toFixed(1)} ${(y0 + rh * .5 + amp).toFixed(1)}`);
+    }
+    clip += `<path d="M${top.join('L')}L${bot.reverse().join('L')}Z"/>`;
+  }
+  return `<svg class="pat" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="${id}p" width="${stripe}" height="${H}" patternUnits="userSpaceOnUse"><rect width="${stripe * fill}" height="${H}" fill="${fg}"/></pattern><clipPath id="${id}c">${clip}</clipPath></defs><rect width="${W}" height="${H}" fill="${bg}"/><rect width="${W}" height="${H}" fill="url(#${id}p)" clip-path="url(#${id}c)"/></svg>`;
+}
+const seeded = (seed, n = 48) => { let x = seed * 9301 + 49297; return Array.from({length: n}, (_, i) => { x = (x * 9301 + 49297) % 233280; return Math.min(1, .25 + .55 * Math.abs(Math.sin(i * .37 + seed)) + .3 * x / 233280); }); };
+// one picture per step, each saying what the step does
+const rnd = seed => () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const SIDE = {
+  // 01 text: a page of text, word blocks in ragged lines, a blank line between two scenes
+  text({fg, bg, W = 300, H = 230}) {
+    const r = rnd(5); let o = '', y = 14;
+    for (const lines of [6, 5]) {
+      for (let l = 0; l < lines; l++) {
+        const end = l === lines - 1 ? W * (.35 + .3 * r()) : W - 14 - r() * 40; let x = l === 0 ? 34 : 14;
+        while (x < end - 12) { const w = Math.min(end - x, 14 + r() * 46); o += `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="9" rx="1" fill="${fg}"/>`; x += w + 6; }
+        y += 17;
+      }
+      y += 17;
+    }
+    return `<svg class="pat" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><rect width="${W}" height="${H}" fill="${bg}"/>${o}</svg>`;
+  },
+  // 02 sounds: a cue grid, one row per line, lit cells where a sound lands, an ambience track along the bottom
+  sounds({fg, bg, W = 300, H = 230}) {
+    const id = 'g' + (++uid), cols = 12, rows = 7, cw = W / cols, ch = (H - 46) / rows, lit = new Set(['0,2', '1,7', '2,4', '3,10', '4,1', '4,2', '5,8', '6,5', '6,11']);
+    let o = '';
+    for (let rr = 0; rr < rows; rr++) for (let c = 0; c < cols; c++) {
+      const on = lit.has(`${rr},${c}`), x = c * cw + 3, y = rr * ch + 3;
+      o += on ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cw - 6).toFixed(1)}" height="${(ch - 6).toFixed(1)}" fill="${fg}"/>`
+              : `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cw - 6).toFixed(1)}" height="${(ch - 6).toFixed(1)}" fill="none" stroke="${fg}" stroke-width="1.5"/>`;
+    }
+    return `<svg class="pat" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="${id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4.5" height="9" fill="${fg}"/></pattern></defs><rect width="${W}" height="${H}" fill="${bg}"/>${o}<rect x="3" y="${H - 36}" width="${W - 6}" height="33" fill="url(#${id})"/></svg>`;
+  },
+  // 03 voice: a narrator's waveform, mirrored bars in bursts with pauses between sentences
+  voice({fg, bg, W = 300, H = 230}) {
+    const r = rnd(11), n = 34, bw = W / n, mid = H / 2, gaps = [7, 15, 16, 25]; let o = '';
+    for (let i = 0; i < n; i++) {
+      const g = gaps.includes(i), env = Math.sin(((i % 9) / 9) * Math.PI) * .6 + .35, h = g ? 3 : Math.max(6, (H * .44) * env * (.45 + .55 * r()));
+      o += `<rect x="${(i * bw + bw * .15).toFixed(1)}" y="${(mid - h).toFixed(1)}" width="${(bw * .7).toFixed(1)}" height="${(2 * h).toFixed(1)}" rx="1" fill="${fg}"/>`;
+    }
+    return `<svg class="pat" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><rect width="${W}" height="${H}" fill="${bg}"/>${o}</svg>`;
+  },
+};
+document.querySelectorAll('span.pat').forEach(s => s.outerHTML = SIDE[s.dataset.kind] ? SIDE[s.dataset.kind]({fg: s.dataset.fg, bg: s.dataset.bg}) : waveField(seeded(+s.dataset.seed), {fg: s.dataset.fg, bg: s.dataset.bg}));
+// the mix itself, as a strip of bars: tall where it's loud
+async function drawResult(url) {
+  try {
+    const buf = await (await fetch(url)).arrayBuffer();
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const a = await ac.decodeAudioData(buf); ac.close();
+    const d = a.getChannelData(0), n = 120, step = Math.floor(d.length / n), env = [];
+    for (let i = 0; i < n; i++) { let s = 0; for (let j = i * step; j < (i + 1) * step; j += 16) s += d[j] * d[j]; env.push(Math.sqrt(s / (step / 16))); }
+    const mx = Math.max(...env) || 1;
+    $('wavePat').innerHTML = waveField(env.map(v => v / mx), {W: 1000, H: 140, rows: 2, stripe: 8, fg: '#7eff29', bg: '#170f3a', swell: .5, humps: 7});
+    $('wavePat').firstChild.style.height = '140px';
+  } catch (e) { $('wavePat').innerHTML = ''; }
+}
+
+/* ---------- 关键词 → 音效（不用 AI）---------- */
+const AMB = [
+  [/狂风暴雨|暴风雨|风雨交加|风雨大作|暴雨|风暴/, 'storm wind heavy rain', -18],
+  [/雷雨|雷声|打雷/, 'thunderstorm rain', -20],
+  [/雨/, 'rain on window night', -20],
+  [/大风|狂风|风声|呼啸/, 'wind howling', -22],
+  [/海边|海浪|浪花|沙滩|海风/, 'ocean waves beach', -20],
+  [/森林|树林|林间|鸟叫|鸟鸣/, 'forest birds morning', -22],
+  [/咖啡馆|咖啡店|餐厅|酒吧|饭馆/, 'cafe ambience chatter', -24],
+  [/(街|巷|路)[^，。]{0,6}(安静|寂静|没有人)|(安静|空荡荡)的(街|巷)/, 'quiet street night ambience', -24],
+  [/街上|街道|马路|车流|路口|城市/, 'city street traffic', -24],
+  [/火车|车厢|列车|地铁/, 'train interior ambience', -22],
+  [/壁炉|炉火|篝火/, 'fireplace crackling', -20],
+  [/虫鸣|蟋蟀|夏夜/, 'night crickets', -24],
+  [/安静|时钟|钟声|屋里|房间|卧室/, 'quiet room clock ticking', -26],
+];
+const SFX = [
+  [/(窗框|窗户|窗子|门窗|百叶窗)[^，。]{0,8}(嘎嘎|作响|哐|晃|摇|吹得|拍打)/, 'window glass shaking rattle', 'word', -12, 4, 0, 2],
+  [/呼啸|风声/, 'wind gust howling', 'word', -14, 5, 0, 2],
+  [/(来回踱步|踱步|走来走去|来回地走|来回走)/, 'footsteps wooden floor indoor', 'word', -16, 5, 0, 2],
+  [/(拿起|翻开|打开|合上)[^，。]{0,4}书/, 'book page turn', 'word', -14, 2, 0, 1],
+  [/(砸向|砸在|撞向|撞开|劈开|砸开|劈向)[^，。]{0,4}门|(砸|撞|劈)[^，。]{0,2}门/, 'wooden door smash', 'word', -8, 3, 0, 3],
+  [/(木头|木板|木门|房梁)[^，。]{0,4}(碎裂|断裂|裂开|迸开)|碎裂|断裂/, 'wood crack break', 'word', -10, 3, 0, 3],
+  [/(敲门|叩门|敲了敲门)/, 'knocking on wooden door', 'word', -10, 2.5, 0, 3],
+  [/((拧开|推开|打开|拉开)(了)?[^，。]{0,4}门|开门)/, 'old wooden door creak open', 'after', -8, 3, 0, 3],
+  [/(关(上|了)?(了)?门|带上门|门关上)/, 'door close soft', 'word', -10, 2, 0, 2],
+  [/(上楼|下楼|楼梯|楼道)[^，。]{0,8}脚步|脚步[^，。]{0,4}(楼梯|楼道)/, 'footsteps wooden stairs slow', 'end', -14, 4, 0, 2],
+  [/脚步/, 'footsteps wooden floor slow', 'end', -14, 4, 0, 2],
+  [/(水壶|烧水|水开了)/, 'kettle whistle', 'after', -14, 4, 2500, 2],
+  [/(倒了一杯|倒水|倒了杯|倒茶)/, 'pouring water into cup', 'word', -14, 2.5, 0, 1],
+  [/(杯子|茶杯|放下杯|杯底)/, 'cup placed on wooden table', 'end', -10, 1.5, 0, 1],
+  [/(电话响|电话铃|手机响|手机震|铃声)/, 'phone ringing', 'word', -12, 3, 0, 3],
+  [/(雷声|一声雷|打雷|闪电)/, 'thunder crack', 'word', -10, 4, 0, 3],
+  [/(狗叫|犬吠|狗在叫)/, 'dog barking distant', 'word', -14, 3, 0, 2],
+  [/(猫叫|喵)/, 'cat meow', 'word', -12, 2, 0, 2],
+  [/钥匙/, 'keys jingle', 'word', -12, 2, 0, 1],
+  [/(喇叭|汽车驶过|车开过)/, 'car passing street', 'word', -14, 3, 0, 1],
+  [/(玻璃[^，。]{0,3}碎|摔碎|打碎)/, 'glass shatter', 'word', -10, 2, 0, 3],
+  [/(枪声|开枪|枪响)/, 'gunshot distant', 'word', -12, 2, 0, 3],
+  [/心跳/, 'heartbeat slow', 'start', -14, 4, 0, 2],
+  [/(翻开书|翻书|书页|翻了一页|翻页)/, 'book page turn', 'word', -12, 1.5, 0, 1],
+  [/(打字|键盘)/, 'keyboard typing', 'word', -14, 3, 0, 1],
+  [/风铃/, 'wind chimes', 'word', -14, 4, 0, 1],
+  [/(撑开伞|打开伞|撑伞)/, 'umbrella open', 'word', -12, 1.5, 0, 1],
+  [/(划了根火柴|火柴|打火机|点烟)/, 'lighter flick', 'word', -12, 1.5, 0, 1],
+  [/车门/, 'car door close', 'word', -10, 1.5, 0, 2],
+  [/(叹了口气|叹气)/, 'sigh', 'end', -14, 2, 0, 1],
+];
+// occasional sounds that belong to each setting: placed every few seconds over the ambience, ducked under the voice
+const ACCENT = {
+  'storm wind heavy rain': ['thunder rumble distant', -14, 14, 22],
+  'thunderstorm rain': ['thunder rumble distant', -14, 14, 22],
+  'rain on window night': ['car passing wet road distant', -20, 18, 28],
+  'wind howling': ['wind gust howling', -18, 10, 18],
+  'ocean waves beach': ['seagull', -20, 14, 24],
+  'forest birds morning': ['bird call single', -20, 8, 16],
+  'cafe ambience chatter': ['cup saucer clink', -20, 8, 14],
+  'quiet street night ambience': ['dog barking distant', -22, 16, 26],
+  'city street traffic': ['car horn distant', -22, 12, 20],
+  'train interior ambience': ['train horn distant', -20, 20, 30],
+  'night crickets': ['owl hoot', -20, 14, 24],
+  'quiet room clock ticking': ['old house wood creak', -20, 16, 26],
+};
+const FAR = /远处|深处|隐约|又闷又远|闷闷|远远|很远/;
+
+/* English rules: same sounds, English words */
+const AMB_EN = [
+  [/\b(storms?|stormy|tempest|gale|downpour|driving rain|wind and (driving )?rain)\b/i, 'storm wind heavy rain', -18],
+  [/\b(thunderstorm|thunder)\b/i, 'thunderstorm rain', -20],
+  [/\brain(ed|ing|s|y)?\b/i, 'rain on window night', -20],
+  [/\b(howling wind|wind howled|windy)\b/i, 'wind howling', -22],
+  [/\b(sea|ocean|waves|beach|shore)\b/i, 'ocean waves beach', -20],
+  [/\b(forest|woods|birdsong|birds)\b/i, 'forest birds morning', -22],
+  [/\b(caf[eé]|restaurant|pub|diner)\b/i, 'cafe ambience chatter', -24],
+  [/\b(empty|quiet|deserted) (street|road|alley)|\bstreet was (quiet|empty|deserted)/i, 'quiet street night ambience', -24],
+  [/\b(street|traffic|city|crossroads)\b/i, 'city street traffic', -24],
+  [/\b(train|carriage|subway)\b/i, 'train interior ambience', -22],
+  [/\b(fireplace|hearth|campfire)\b/i, 'fireplace crackling', -20],
+  [/\b(crickets|summer night)\b/i, 'night crickets', -24],
+  [/\b(quiet|silence|silent|clock|room|bedroom)\b/i, 'quiet room clock ticking', -26],
+];
+const SFX_EN = [
+  [/\b(window|shutter|casement|sash)\w*\b[^.]{0,30}\b(rattl|shak|bang)\w*|\b(rattl\w*|shaking) the (window|shutter|casement)\w*/i, 'window glass shaking rattle', 'word', -12, 4, 0, 2],
+  [/\b(howl\w*|gusts?)\b/i, 'wind gust howling', 'word', -14, 5, 0, 2],
+  [/\b(pac(ed|ing|es)|walked back and forth|back and forth)\b/i, 'footsteps wooden floor indoor', 'word', -16, 5, 0, 2],
+  [/\b(picked up|opened|took down|closed) (an? |the )?(old )?book\b/i, 'book page turn', 'word', -14, 2, 0, 1],
+  [/\b(struck|smashed|broke down|battered|kicked|hammered on|forced)\b[^.]{0,25}\bdoor\b/i, 'wooden door smash', 'word', -8, 3, 0, 3],
+  [/\b(cracked|cracking|splinter\w*|ripped|burst apart|tore apart)\b/i, 'wood crack break', 'word', -10, 3, 0, 3],
+  [/\bknock(ed|ing|s)?\b/i, 'knocking on wooden door', 'word', -10, 2.5, 0, 3],
+  [/\b(opened|pushed open|pulled open|unlocked)\b[^.]{0,20}\bdoor\b|\bdoor (creaked|swung) open\b/i, 'old wooden door creak open', 'after', -8, 3, 0, 3],
+  [/\b(shut|closed|slammed)\b[^.]{0,15}\bdoor\b|\bdoor (shut|closed|slammed)\b/i, 'door close soft', 'word', -10, 2, 0, 2],
+  [/\b(foot)?steps?\b[^.]{0,20}\bstairs?\b|\bstairs?\b[^.]{0,20}\bfootsteps?\b/i, 'footsteps wooden stairs slow', 'end', -14, 4, 0, 2],
+  [/\bfootsteps?\b/i, 'footsteps wooden floor slow', 'end', -14, 4, 0, 2],
+  [/\bkettle\b/i, 'kettle whistle', 'after', -14, 4, 2500, 2],
+  [/\bpour(ed|ing|s)?\b/i, 'pouring water into cup', 'word', -14, 2.5, 0, 1],
+  [/\b(cup|mug) (on|down)\b|\bset (it|the cup|the mug) (on|down)\b/i, 'cup placed on wooden table', 'end', -10, 1.5, 0, 1],
+  [/\b(phone|telephone) (rang|ringing|buzzed)\b/i, 'phone ringing', 'word', -12, 3, 0, 3],
+  [/\b(thunder\w*|lightning)\b/i, 'thunder crack', 'word', -10, 4, 0, 3],
+  [/\bbark(ed|ing|s)?\b/i, 'dog barking distant', 'word', -14, 3, 0, 2],
+  [/\bmeow\w*\b/i, 'cat meow', 'word', -12, 2, 0, 2],
+  [/\bkeys\b/i, 'keys jingle', 'word', -12, 2, 0, 1],
+  [/\b(car (passed|went by|drove past)|horn)\b/i, 'car passing street', 'word', -14, 3, 0, 1],
+  [/\bshatter\w*\b/i, 'glass shatter', 'word', -10, 2, 0, 3],
+  [/\b(gunshot|gunfire|a shot rang)\b/i, 'gunshot distant', 'word', -12, 2, 0, 3],
+  [/\bheart (pounded|was pounding|raced|was racing)\b/i, 'heartbeat slow', 'start', -14, 4, 0, 2],
+  [/\b(turned the page|turned a page)\b/i, 'book page turn', 'word', -12, 1.5, 0, 1],
+  [/\b(typ(ed|ing)|keyboard)\b/i, 'keyboard typing', 'word', -14, 3, 0, 1],
+  [/\bwind ?chimes?\b/i, 'wind chimes', 'word', -14, 4, 0, 1],
+  [/\bopened (the|an|her|his) umbrella\b/i, 'umbrella open', 'word', -12, 1.5, 0, 1],
+  [/\b(struck a match|lit a cigarette|lighter)\b/i, 'lighter flick', 'word', -12, 1.5, 0, 1],
+  [/\bcar door\b/i, 'car door close', 'word', -10, 1.5, 0, 2],
+  [/\bsigh(ed|s)?\b/i, 'sigh', 'end', -14, 2, 0, 1],
+];
+const FAR_EN = /\b(distant|far away|far off|deep inside|from deep|faint(ly)?|muffled)\b/i;
+const isZh = t => /[一-鿿]/.test(t);
+// density 1 = only plot actions, 2 = actions + atmosphere, 3 = every keyword
+function suggestFx(text, density = 3) {
+  const zh = isZh(text), out = [], far = (zh ? FAR : FAR_EN).test(text);
+  for (const [re, query, at, db, len, hold, w] of (zh ? SFX : SFX_EN)) {
+    if (w < 4 - density) continue;
+    if (out.length >= (density >= 3 ? 2 : 1) || out.some(f => f.query === query)) continue;
+    const m = text.match(re);
+    if (!m || (query.startsWith('footsteps') && out.some(f => f.query.startsWith('footsteps')))) continue;
+    // "after"/"end" only fit when the keyword is near the end of the line; if the line goes on to
+    // another action ("the kettle began to sing, and she poured the tea…"), put the sound on the word
+    const rest = text.slice(m.index + m[0].length), early = at !== 'word' && at !== 'start' && /[，,;；]/.test(rest) && m.index + m[0].length < text.length * 0.6;
+    const fx = {query, at: early ? 'word' : at, volume_db: db, max_len: len};
+    if (fx.at === 'word') fx.word = m[0];
+    if (hold && !early) fx.hold_ms = hold;
+    if (far && !/wind|rain/.test(query)) { fx.query += ' distant'; fx.volume_db -= 8; }   // 远处传来的声音：更轻，搜"distant"
+    fx.w = w;
+    out.push(fx);
+  }
+  return out;
+}
+// where the scene happens, not what a character reads or quotes: drop quoted text and "书里写道：……" sentences
+function settingText(lines) {
+  let reading = false;
+  return lines.filter(t => {
+    if (/(写道|念道|读道|写着|读到)[：:]/.test(t) || /^(in the book|the book (said|read)|it read)\b|\b(wrote|read|says?):/i.test(t)) { reading = true; return false; }
+    if (reading && (/念完|读完|停住|停下|合上|放下|抬起头|^我|，我/.test(t) || /^I (had|stopped|paused|put|closed|looked|read)\b|\bI stopped\b/.test(t))) reading = false;   // the narrator is back
+    return !reading;
+  }).join(' ').replace(/[「“『"][^」”』"]*[」”』"]/g, '');
+}
+function suggestAmb(text) { for (const [re, query, db] of (isZh(text) ? AMB : AMB_EN)) if (re.test(text)) return {query, volume_db: db}; return null; }
+// keep the scene from getting busy: each sound once per scene
+function thin(sc, density) {
+  const seen = new Set(), accentQ = sc.accent?.query, kind = q => q.split(' ')[0];
+  let prevKinds = [];
+  sc.lines.forEach(ln => {
+    ln.sfx = ln.sfx.filter(f => {
+      if (seen.has(f.query) || f.query === accentQ) return false;   // "wood crack" and a later "wood crack distant" are both kept: the echo is the point
+      if (prevKinds.includes(kind(f.query))) return false;          // no footsteps right after footsteps
+      seen.add(f.query); return true;
+    });
+    prevKinds = ln.sfx.map(f => kind(f.query));
+  });
+  if (density === 1) {           // 少: at most two sounds in a whole scene, the most important ones
+    const all = sc.lines.flatMap(l => l.sfx).sort((a, b) => b.w - a.w).slice(0, 2);
+    sc.lines.forEach(l => l.sfx = l.sfx.filter(f => all.includes(f)));
+  }
+}
+function splitProse(raw, density = 2) {
+  let prev = null;
+  return raw.split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, isZh(p) ? '' : ' ')).filter(p => p.trim()).map(p => {
+    const lines = (isZh(p) ? p.match(/[^。！？!?…]+[。！？!?…]+[」』”"）)]*|[^。！？!?…]+$/g) : p.match(/[^.!?…]+[.!?…]+["'”’)]*|[^.!?…]+$/g) || [p]).map(s => s.trim()).filter(Boolean);
+    // a scene with no clear setting of its own continues the previous one (same stormy night)
+    const amb = suggestAmb(settingText(lines)) || (prev && {...prev});
+    prev = amb;
+    const sc = {ambience: amb, lines: lines.map(text => ({text, sfx: suggestFx(text, density)}))};
+    const acc = density >= 2 && amb && ACCENT[amb.query];
+    if (acc) sc.accent = {query: acc[0], volume_db: acc[1], every_s: [acc[2], acc[3]]};
+    if (density <= 2) thin(sc, density);
+    return sc;
+  });
+}
+
+/* ---------- 编辑器 ---------- */
+const AT = () => [['start', L('句首', 'start')], ['end', L('句尾', 'end')], ['after', L('句后', 'after')], ['word', L('对齐词', 'on word')]];
+function render(missing = []) {
+  if (!STORY || !STORY.scenes.length) { $('scenes').innerHTML = `<p class="sub">${L('先在上面拆句，或者载入示例。', 'Split a passage above, or load the example.')}</p>`; return; }
+  const miss = new Set(missing.map(m => m.query));
+  let n = 0;
+  $('scenes').innerHTML = STORY.scenes.map((sc, si) => `<div class="scene" data-s="${si}">
+    <div class="hd"><b>${L('场景', 'Scene')} ${si + 1}</b> ${L('环境声', 'Ambience')} <input class="q amb ${sc.ambience && miss.has(sc.ambience.query) ? 'miss' : ''}" data-s="${si}" value="${esc(sc.ambience?.query || '')}" placeholder="${L('比如 rain on window night（留空 = 没有）', 'e.g. rain on window night (empty = none)')}">
+      <input class="v ambv" data-s="${si}" type="number" value="${sc.ambience?.volume_db ?? -22}" style="width:64px"> dB</div>
+    <div class="hd">${L('点缀声', 'Now and then')} <input class="q acc ${sc.accent && miss.has(sc.accent.query) ? 'miss' : ''}" value="${esc(sc.accent?.query || '')}" placeholder="${L('偶尔出现的远处声音，比如 thunder rumble distant（留空 = 没有）', 'an occasional distant sound, e.g. thunder rumble distant')}">
+      ${L('每', 'every')} <input class="v accs" type="number" value="${sc.accent?.every_s?.[0] ?? 14}" style="width:52px">–<input class="v acce" type="number" value="${sc.accent?.every_s?.[1] ?? 22}" style="width:52px"> ${L('秒', 's')}
+      <input class="v accv" type="number" value="${sc.accent?.volume_db ?? -16}" style="width:64px"> dB</div>
+    ${sc.lines.map((ln, li) => `<div class="line" data-s="${si}" data-l="${li}">
+      <div class="t"><span class="n">${++n}</span><textarea class="txt" rows="1">${esc(ln.text)}</textarea><button class="x del" type="button" title="${L('删掉这句', 'Delete this line')}">×</button></div>
+      <div class="fx">${(ln.sfx || []).map((f, fi) => `<span class="chip ${miss.has(f.query) ? 'miss' : ''}" data-f="${fi}" title="${miss.has(f.query) ? L('上次没找到这个音效', 'Not found last time') : ''}">
+          🔊<input class="q" value="${esc(f.query || '')}" placeholder="${L('英文搜索词', 'search words')}">
+          <select class="at">${AT().map(([v, l]) => `<option value="${v}"${(f.at || 'after') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          <input class="w" value="${esc(f.word || '')}" placeholder="${L('词', 'word')}" ${f.at === 'word' ? '' : 'hidden'}>
+          <input class="v" type="number" value="${f.volume_db ?? -10}" title="${L('音量 dB', 'Volume dB')}"><button class="x" type="button" title="${L('删掉这个音效', 'Remove this sound')}">×</button></span>`).join('')}
+        <button class="add" type="button">${L('+ 音效', '+ sound')}</button></div>
+    </div>`).join('')}
+  </div>`).join('');
+}
+// keep STORY in step with the inputs
+$('scenes').addEventListener('input', e => {
+  const t = e.target, sc = t.closest('.scene'), ln = t.closest('.line'), ch = t.closest('.chip');
+  if (!sc) return;
+  const S = STORY.scenes[+sc.dataset.s];
+  if (['acc', 'accs', 'acce', 'accv'].some(c => t.classList.contains(c))) {
+    const q = sc.querySelector('.acc').value.trim();
+    S.accent = q ? {query: q, volume_db: +sc.querySelector('.accv').value, every_s: [+sc.querySelector('.accs').value, +sc.querySelector('.acce').value]} : null; return;
+  }
+  if (t.classList.contains('amb') || t.classList.contains('ambv')) {
+    const q = sc.querySelector('.amb').value.trim();
+    S.ambience = q ? {query: q, volume_db: +sc.querySelector('.ambv').value} : null; return;
+  }
+  const L = S.lines[+ln.dataset.l];
+  if (t.classList.contains('txt')) { L.text = t.value; return; }
+  if (ch) {
+    const F = L.sfx[+ch.dataset.f];
+    F.query = ch.querySelector('.q').value; F.at = ch.querySelector('.at').value; F.volume_db = +ch.querySelector('.v').value;
+    F.word = ch.querySelector('.w').value || undefined;
+    ch.querySelector('.w').hidden = F.at !== 'word';
+  }
+});
+$('scenes').addEventListener('click', e => {
+  const t = e.target, ln = t.closest('.line'); if (!ln) return;
+  const S = STORY.scenes[+ln.dataset.s], L = S.lines[+ln.dataset.l];
+  if (t.classList.contains('add')) { (L.sfx = L.sfx || []).push({query: '', at: 'end', volume_db: -12, max_len: 3}); render(); }
+  else if (t.classList.contains('x') && t.closest('.chip')) { L.sfx.splice(+t.closest('.chip').dataset.f, 1); render(); }
+  else if (t.classList.contains('del')) { S.lines.splice(+ln.dataset.l, 1); if (!S.lines.length) STORY.scenes.splice(+ln.dataset.s, 1); render(); }
+});
+
+/* ---------- 输入方式 ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('tabProse').hidden = b.dataset.tab !== 'prose'; $('tabJson').hidden = b.dataset.tab !== 'json';
+  if (b.dataset.tab === 'json') $('json').value = JSON.stringify(currentStory(), null, 2);
+});
+$('split').onclick = () => {
+  if (!$('prose').value.trim()) return;
+  STORY = {title: $('title').value.trim() || 'my story', settings: {}, scenes: splitProse($('prose').value, +$('density').value)};
+  // an English passage with a Chinese narrator (or the other way round) would be read badly: switch to a matching voice
+  const zh = isZh($('prose').value), v = $('voice').value;
+  if (zh && !/^zh-/.test(v)) $('voice').value = 'zh-CN-YunjianNeural';
+  if (!zh && /^zh-/.test(v)) $('voice').value = 'en-US-AndrewMultilingualNeural';
+  render(); document.querySelector('#scenes').scrollIntoView({behavior: 'smooth'});
+};
+const EXAMPLE_EN = 'It rained from dusk until late at night, the streaks on the window running together. Lin Wan sat at her desk and heard slow footsteps on the stairs. The footsteps stopped outside her door. She hesitated, then got up and opened the old wooden door. No one was there, only a black umbrella, still dripping, leaning against the wall.\n\nShe brought the umbrella in and shut the door, and the room went quiet. The kettle on the stove began to sing. She poured herself a cup of hot water and set it on the table with a soft click. Carved into the handle was a name she had not seen in a very long time.';
+$('loadEx').onclick = () => {
+  if (LANG === 'en') { $('prose').value = EXAMPLE_EN; $('title').value = 'rainy night'; $('split').click(); return; }
+  if (!EXAMPLE) return;
+  STORY = JSON.parse(JSON.stringify(EXAMPLE));
+  $('prose').value = STORY.scenes.map(s => s.lines.map(l => l.text).join('')).join('\n\n');
+  $('title').value = STORY.title || '';
+  const st = STORY.settings || {};
+  if (st.voice) $('voice').value = st.voice;
+  if (st.rate) { $('rate').value = parseInt(st.rate); $('rateV').textContent = st.rate; }
+  if (st.line_gap_ms) $('gap').value = st.line_gap_ms;
+  if (st.ambience_db) $('ambDb').value = st.ambience_db;
+  if (st.bg_db != null) { $('bg').value = st.bg_db; $('bgV').textContent = st.bg_db + ' dB'; }
+  render();
+};
+$('useJson').onclick = () => {
+  try { const s = JSON.parse($('json').value); if (!Array.isArray(s.scenes)) throw new Error(L('缺少 scenes', 'no scenes')); STORY = s; $('jsonErr').textContent = ''; render(); }
+  catch (e) { $('jsonErr').textContent = L('JSON 有问题：', 'JSON problem: ') + e.message; }
+};
+$('density').onchange = () => { if (STORY && $('prose').value.trim()) $('split').click(); };
+$('bg').oninput = () => $('bgV').textContent = $('bg').value + ' dB';
+$('rate').oninput = () => $('rateV').textContent = (+$('rate').value >= 0 ? '+' : '') + $('rate').value + '%';
+function currentStory() {
+  const s = STORY ? JSON.parse(JSON.stringify(STORY)) : {scenes: []};
+  s.title = $('title').value.trim() || s.title || 'my story';
+  s.settings = Object.assign({}, s.settings, {voice: $('voice').value, say_voice: /^en-GB/.test($('voice').value) ? 'Daniel' : /^en-/.test($('voice').value) ? 'Samantha' : /^sv-/.test($('voice').value) ? 'Alva' : 'Tingting',
+    rate: $('rateV').textContent, bg_db: +$('bg').value, line_gap_ms: +$('gap').value, ambience_db: +$('ambDb').value});
+  s.scenes.forEach(sc => { if (!sc.ambience || !sc.ambience.query) delete sc.ambience; if (!sc.accent || !sc.accent.query) delete sc.accent; sc.lines.forEach(l => { l.sfx = (l.sfx || []).filter(f => f.query && f.query.trim()); l.sfx.forEach(f => { if (f.at !== 'word') delete f.word; delete f.w; }); }); });
+  return s;
+}
+
+/* ---------- Freesound key ---------- */
+function fsPill(on) { $('fsPill').textContent = on ? L('Freesound：已设置 ✓', 'Freesound: set ✓') : L('Freesound：未设置（点击填写）', 'Freesound: add your key'); $('fsPill').classList.toggle('on', on); }
+$('fsPill').onclick = async () => {
+  const k = prompt(L('Freesound API key（在 freesound.org/apiv2/apply 免费申请，会存进本地 .env 文件）：\n留空并确定 = 删除已保存的 key', 'Freesound API key (free at freesound.org/apiv2/apply; saved in a local .env file):\nLeave empty and press OK to remove the saved key'));
+  if (k === null) return;
+  const r = await (await fetch('/api/key', {method: 'POST', body: JSON.stringify({key: k})})).json(); fsPill(r.freesound);
+};
+
+/* ---------- 生成 ---------- */
+$('gen').onclick = async () => {
+  const story = currentStory();
+  if (!story.scenes.length) { $('st').textContent = L('先在上面拆句或载入示例', 'Split a passage or load the example first'); return; }
+  $('gen').disabled = true; $('st').innerHTML = '<span class="spin"></span>' + L('正在生成：旁白、音效、混音…', 'Generating: narration, sounds, mix…');
+  $('resCard').hidden = false; $('wavePat').innerHTML = ''; $('res').innerHTML = '<p class="sub"><span class="spin"></span>' + L('第一次生成会下载语音和音效，稍等一会儿。', 'The first run downloads the voice and the sounds, so give it a moment.') + '</p>';
+  const r = await fetch('/api/generate', {method: 'POST', body: JSON.stringify({story, engine: $('offline').checked ? 'say' : 'edge', freesound: $('useFs').checked})});
+  if (!r.ok) { $('st').textContent = (await r.json()).error; $('gen').disabled = false; return; }
+  poll();
+};
+async function poll() {
+  const j = await (await fetch('/api/job')).json();
+  $('log').textContent = j.log;
+  if (j.state === 'running') return setTimeout(poll, 800);
+  $('gen').disabled = false;
+  if (j.state === 'error') { $('st').textContent = L('出错了，看下面的运行日志', 'Something went wrong; see the log below'); $('res').innerHTML = `<p style="color:var(--warn)">${L('生成失败。', 'Generation failed.')}</p>`; $('log').parentElement.open = true; return; }
+  const R = j.result;
+  $('st').textContent = L(`完成：${R.seconds} 秒`, `Done: ${R.seconds} s`);
+  $('res').innerHTML = `<audio controls src="${esc(R.mix)}?t=${Date.now()}"></audio>
+    <p class="sub" style="margin:8px 0 0"><a href="${esc(R.mix)}" download>${L('下载成品 mp3', 'Download the mp3')}</a> · ${L('分轨：', 'Tracks: ')}${R.stems.map(s => `<a href="${esc(s)}" download>${esc(s.split('/').pop())}</a>`).join(' · ')} · <a href="${esc(R.labels)}" download>${L('Audacity 标签', 'Audacity labels')}</a></p>
+    ${R.missing.length ? `<div class="miss"><p style="margin:12px 0 4px;color:var(--warn)">${L(`有 ${R.missing.length} 个音效没找到`, `${R.missing.length} sound(s) not found`)}${$('useFs').checked ? '' : L('（没开 Freesound）', ' (Freesound is off)')}:</p><ul>${R.missing.map(m => `<li>${esc(m.query)} → ${L('可以把文件放到', 'you can put a file at')} <code>${esc(m.file)}</code></li>`).join('')}</ul>${!document.getElementById('fsPill').classList.contains('on') ? `<p class="sub">${L('填上 Freesound key（右上角）就能自动下载音效。', 'Add a Freesound key (top right) to download sounds automatically.')}</p>` : ''}</div>` : `<p class="sub" style="color:var(--ok)">${L('所有音效都找到了。', 'All sounds found.')}</p>`}
+    ${Object.keys(R.credits).length ? `<details><summary class="sub" style="cursor:pointer">${L('音效素材来源（Freesound）', 'Sound credits (Freesound)')}</summary><ul class="sub">${Object.entries(R.credits).map(([q, c]) => `<li>${esc(q)}：<a href="${esc(c.url)}" target="_blank">${esc(c.name)}</a> · ${esc(c.username)} · ${esc(c.license)}</li>`).join('')}</ul></details>` : ''}`;
+  render(R.missing);
+  drawResult(R.mix);
+}
+
+/* ---------- 启动 ---------- */
+$('langBtn').onclick = () => { LANG = LANG === 'zh' ? 'en' : 'zh'; localStorage.setItem('foley-lang', LANG); applyLang(); };
+if (LANG === 'zh') $('voice').value = 'zh-CN-YunjianNeural';
+applyLang();
+fetch('/api/status').then(r => r.json()).then(s => { fsPill(s.freesound); EXAMPLE = s.example; });
+</script>
+</body>
+</html>

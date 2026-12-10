@@ -5,3 +5,10 @@ days/04/all_transcripts_2026.txt
 days/04/*.csv
 days/04/latt_svenska_2026*.html
 days/04/*top500*.apkg
+
+# Day 17 novel-sfx-demo: local secrets and generated files
+days/17/novel-sfx-demo/.env
+days/17/novel-sfx-demo/.venv/
+days/17/novel-sfx-demo/cache/
+days/17/novel-sfx-demo/out/
+days/17/novel-sfx-demo/__pycache__/

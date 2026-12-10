@@ -35,7 +35,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 14 | Dec 4 | [Guobao Garden Packs](#day-14--guobao-garden-packs) | ✅ Shipped |
 | 15 | Dec 6 | [2026 Rant Wrapped](#day-15--2026-rant-wrapped) | ✅ Shipped |
 | 16 | Dec 8 | [Cinemateket Screening Archive](#day-16--cinemateket-screening-archive) | ✅ Shipped |
-| 17 | Dec 10 | — | 🔒 |
+| 17 | Dec 10 | [Novel Foley](#day-17--novel-foley) | ✅ Shipped |
 | 18 | Dec 12 | — | 🔒 |
 | 19 | Dec 14 | — | 🔒 |
 | 20 | Dec 16 | — | 🔒 |
@@ -260,3 +260,18 @@ Six years of Cinemateket Stockholm's programme in one searchable archive: 2,420 
 An unofficial personal project, not affiliated with Cinemateket or the Swedish Film Institute.
 
 ![Day 16](docs/screenshots/day-16.png)
+
+## Day 17 · Novel Foley
+
+**Shipped Dec 10** · [Listen](https://lesley-qing-gu.github.io/ChristmasChallenge/days/17/) · [Download for Mac](https://lesley-qing-gu.github.io/ChristmasChallenge/days/17/novel-foley.zip) · Source: [`days/17/novel-sfx-demo/`](days/17/novel-sfx-demo)
+
+Paste a passage from a novel, and it's read aloud with the rain, the footsteps and the creaking door where the text says they are.
+
+- **What it does:** a small local web page splits the passage into sentences and scenes, suggests sound effects and an ambience for each, lets you adjust every sound line by line, then generates one mixed mp3, the separate tracks and Audacity labels. Three densities: light, medium (an ambience per scene, the occasional distant sound, each sound once per scene) and full. English and Chinese text; English or Chinese interface.
+- **How it's built:** about 30 keyword rules per language pick Freesound searches and place each sound at the start or end of a line, after it, or on a word; lines a narrator reads out of a book don't change the scene's setting. A Python script fetches and re-ranks Freesound results, reads the text with free Microsoft neural voices (edge-tts) or the offline macOS voices, ducks the background under the voice and levels the mix with ffmpeg. No AI model decides what a scene sounds like.
+- **The page:** two passages (a short retelling of a scene from Poe's *The Fall of the House of Usher*, and a rainy night written for the demo) with a synced transcript, a voice-only / with-sound switch, and nine sounds drawn as patterns from their own loudness and spectrum.
+- **Stack:** Python, pydub, ffmpeg, edge-tts, the Freesound API, plain HTML/CSS/JS.
+
+Sounds from Freesound under CC0, CC BY and CC BY-NC licences, credited on the page.
+
+![Day 17](docs/screenshots/day-17.png)
