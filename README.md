@@ -36,7 +36,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 15 | Dec 6 | [2026 Rant Wrapped](#day-15--2026-rant-wrapped) | ✅ Shipped |
 | 16 | Dec 8 | [Cinemateket Screening Archive](#day-16--cinemateket-screening-archive) | ✅ Shipped |
 | 17 | Dec 10 | [Novel Foley](#day-17--novel-foley) | ✅ Shipped |
-| 18 | Dec 12 | — | 🔒 |
+| 18 | Dec 12 | [Movie Night](#day-18--movie-night) | ✅ Shipped |
 | 19 | Dec 14 | — | 🔒 |
 | 20 | Dec 16 | — | 🔒 |
 | 21 | Dec 18 | — | 🔒 |
@@ -275,3 +275,16 @@ Paste a passage from a novel, and it's read aloud with the rain, the footsteps a
 Sounds from Freesound under CC0, CC BY and CC BY-NC licences, credited on the page.
 
 ![Day 17](docs/screenshots/day-17.png)
+
+## Day 18 · Movie Night
+
+**Shipped Dec 12** · [Take a seat](https://lesley-qing-gu.github.io/ChristmasChallenge/days/18/) · Page: [`days/18/`](days/18)
+
+A 3D cinema hall in the browser, for watching a film with friends as if you'd actually gone out: velvet rows, curtains, sconces, a projector beam across the hall.
+
+- **What it does:** pick a seat, and you see the screen from that seat's angle and hear it from that side. Dress up your avatar first (top, pants, shoes, hair, popcorn or a soda). Choose a film from your own computer; when the film starts, the house lights dim and the screen's colours spill into the room.
+- **Watching together:** in its Claude artifact version, friends appear in their seats with their names, and everyone's playback follows the projectionist. Each person plays their own copy of the film, so nothing is uploaded. On this site you have the hall to yourself.
+- **How it's built:** one HTML file with three.js: a procedurally built hall (canvas textures for carpet, velvet and panels), positional audio from the screen, and the screen sampled a few times a second to tint the light.
+- **Stack:** plain HTML/JS, three.js, Web Audio, GitHub Pages.
+
+![Day 18](docs/screenshots/day-18.png)
