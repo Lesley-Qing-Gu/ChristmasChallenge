@@ -417,9 +417,12 @@ function closeSug(){$('sug').hidden=true;opts=[];sel=-1;$('inp').removeAttribute
 function showSug(){
   const q=norm($('inp').value.replace(/[《》]/g,''));
   if(!q){closeSug();return}
+  // best first: starts with what you typed, then a word starts with it, then it appears anywhere
+  const rank=(...xs)=>Math.min(...xs.filter(Boolean).map(x=>{x=norm(x);return x.startsWith(q)?0:(' '+x).includes(' '+q)||x.includes('-'+q)?1:x.includes(q)?2:9}));
+  const best=(list,keys)=>list.map(x=>[rank(...keys(x)),x]).filter(([r])=>r<9).sort((p,q2)=>p[0]-q2[0]).slice(0,7).map(([,x])=>x);
   opts=wantFilm()
-    ?films.filter(f=>norm(f.t).includes(q)||(f.o&&norm(f.o).includes(q))).slice(0,7).map(f=>({v:f.t,s:String(f.y)}))
-    :[...people.keys()].filter(n=>norm(n).includes(q)).slice(0,7).map(n=>({v:n,s:roles(n)}));
+    ?best(films,f=>[f.t,f.o]).map(f=>({v:f.t,s:String(f.y)}))
+    :best([...people.keys()],n=>[n]).map(n=>({v:n,s:roles(n)}));
   sel=-1;
   if(!opts.length){closeSug();return}
   $('sug').innerHTML=opts.map((o,i)=>`<li role="option" id="o${i}" data-i="${i}" aria-selected="false">${wantFilm()?`<b class="yr">${esc(o.s)}</b>${esc(o.v)}`:`<i class="dot"></i>${esc(o.v)}<span>${esc(o.s)}</span>`}</li>`).join('');
