@@ -37,7 +37,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 16 | Dec 8 | [Cinemateket Screening Archive](#day-16--cinemateket-screening-archive) | ✅ Shipped |
 | 17 | Dec 10 | [Novel Foley](#day-17--novel-foley) | ✅ Shipped |
 | 18 | Dec 12 | [Movie Night](#day-18--movie-night) | ✅ Shipped |
-| 19 | Dec 14 | — | 🔒 |
+| 19 | Dec 14 | [Six Degrees of Cinema](#day-19--six-degrees-of-cinema) | ✅ Shipped |
 | 20 | Dec 16 | — | 🔒 |
 | 21 | Dec 18 | — | 🔒 |
 | 22 | Dec 20 | — | 🔒 |
@@ -288,3 +288,18 @@ A 3D cinema hall in the browser, for watching a film with friends as if you'd ac
 - **Stack:** plain HTML/JS, three.js, Web Audio, GitHub Pages.
 
 ![Day 18](docs/screenshots/day-18.png)
+
+## Day 19 · Six Degrees of Cinema
+
+**Shipped Dec 14** · [Play](https://lesley-qing-gu.github.io/ChristmasChallenge/days/19/) · Source: [`days/19/`](days/19)
+
+A film chain game for your phone: link two directors through the films and people between them, drawn as a metro map. Each film is a coloured line, each person a station, and the end is a star. Fewer films is better.
+
+- **How to play:** you get a start and an end, say Hou Hsiao-hsien and Hong Sang-soo. Name a film the first person worked on, then someone else in it, then another of their films, until you reach the end. Eight puzzles, one a day, each with its own colours; undo, hints along a shortest route, and the answer if you give up.
+- **The data:** 308 films and 2,303 people from TMDB: the full features of 20 directors, from Truffaut and Haneke to Hou Hsiao-hsien, Tsai Ming-liang, Hong Sang-soo and Bong Joon Ho, each with its director, first ten billed actors, writers and cinematographer. Documentaries and anthology films are left out, since they link directors who never worked together. Original titles work too.
+- **How it's built:** a Python script ([`tools/build_library.py`](days/19/tools/build_library.py)) pulls the credits from TMDB into one JSON file; the page reads it and finds shortest routes with a breadth-first search in the browser. No API key in the page.
+- **Stack:** plain HTML/CSS/JS, Python, the TMDB API, GitHub Pages.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+![Day 19](docs/screenshots/day-19.png)

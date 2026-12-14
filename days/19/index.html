@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1b1f">
+<title>Six Degrees of Cinema</title>
+<meta name="claude:search" content="A mobile-app style film game: given a start and an end person (directors or actors), players alternate between a film title and another person in that film to link the two. The chain is drawn as a metro map where each film is a thick coloured line and each person a ring station, ending at a starburst. Dark screen with starburst accents, three onboarding cards and a bottom input bar. Like Six Degrees of Kevin Bacon.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful and bright, like a small night-time galaxy
+   IDEA: the chain is a metro map: each film a coloured line, each person a station, the end a star
+   PICTURE: vertical route map on a dark phone screen, thick colour lines through white rings; starburst accents
+   COLOUR and TYPE: charcoal #1c1b1f on a lavender surround; line colours red, blue, green, yellow, purple, orange, pink, cyan; Rubik
+   LAYOUT: phone portrait: top bar, scrolling route map, bottom input bar; a centred phone on desktop */
+:root{color-scheme:dark;--app:#1c1b1f;--panel:#29282e;--w:#f6f4f8;--m:rgba(246,244,248,.55);--lav:#c9a7ef;--badge:#f39a4a;--outer:#e5d6f4;--red:#ef4a3f;--blue:#4a6cf0;--green:#5fd08a;--yel:#f5cf3c;--org:#f39a4a;--pink:#f2a3c7}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--outer);transition:background-color .5s;color:var(--w);font:16px/1.5 "Rubik","Rubik",system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='none'%3E%3Cpath d='M-20 420 C 200 300, 420 620, 820 380' fill='none' stroke='white' stroke-width='2'/%3E%3Cellipse cx='640' cy='60' rx='240' ry='90' fill='none' stroke='white' stroke-width='2' transform='rotate(-12 640 60)'/%3E%3C/svg%3E") center/cover no-repeat;pointer-events:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+.app{position:relative;width:min(100vw,400px);height:min(100dvh,860px);background:var(--app);transition:background-color .5s;border-radius:38px;overflow:hidden;overflow:clip;display:flex;flex-direction:column;box-shadow:0 40px 80px -30px rgba(60,20,90,.55),0 0 0 10px #141316}
+@media(max-width:520px){.app{width:100vw;height:100dvh;border-radius:0;box-shadow:none}}
+.cjk{font-family:"Rubik",sans-serif}
+.back{position:fixed;left:22px;top:18px;z-index:40;color:#17161a;font:700 13px/1 "Rubik",sans-serif;text-decoration:none;opacity:.7}.back:hover{opacity:1}
+@media(max-width:520px){.back{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="back" href="../../">← Shipmas calendar · Day 19</a>
+<main class="app" id="app">
+
+<style>
+.bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 18px 8px}
+.logo{display:flex;align-items:center;gap:8px;font:900 17px/1 "Rubik",sans-serif}
+.logo svg{width:28px;height:28px}
+.nav{display:flex;align-items:center;gap:4px;font:700 14px/1 "Rubik",sans-serif}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:17px}
+.ib:hover{background:var(--panel)}
+.ib.hp{border:1.5px solid var(--m);width:34px;height:34px;font-size:15px;margin-left:4px}
+</style>
+<header class="bar">
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path data-b="20,20,9,19,14" style="fill:var(--lav);transition:fill .5s"/><circle cx="20" cy="20" r="6.5" fill="#1c1b1f"/><circle cx="20" cy="20" r="3" fill="#f5cf3c"/></svg>Six Degrees</div>
+  <nav class="nav" aria-label="Puzzle"><button class="ib" id="prev" aria-label="Previous puzzle">‹</button><span id="pzn"></span><button class="ib" id="nxt" aria-label="Next puzzle">›</button><button class="ib hp" id="help" aria-label="How to play">?</button></nav>
+</header>
+
+<style>
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scroll-behavior:smooth;padding:0 18px 24px;overscroll-behavior:contain}
+.dood{position:absolute;right:-60px;top:-10px;width:260px;height:auto;pointer-events:none;opacity:.9}
+.dood .o{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.5}
+.vs{position:relative;margin:8px 0 22px;padding:18px 18px 18px 20px;border-radius:26px;background:var(--lav);transition:background-color .5s;color:#17161a;display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:6px}
+.vs small{display:block;font:700 12px/1 "Rubik",sans-serif;opacity:.6;margin-bottom:4px}
+.vs b{display:block;font:900 clamp(22px,7vw,28px)/1.15 "Rubik",sans-serif;overflow-wrap:anywhere}
+.vs b+small{margin-top:12px}
+.badge{position:relative;width:92px;height:92px;display:grid;place-items:center;color:#17161a;text-align:center}
+.badge svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge span{position:relative;font:900 30px/1 "Rubik",sans-serif}
+.badge span i{display:block;font:700 11px/1.2 "Rubik",sans-serif;font-style:normal;margin-top:2px}
+</style>
+<div class="scroll" id="scroll">
+  <svg class="dood" viewBox="0 0 260 200" aria-hidden="true">
+    <ellipse class="o" cx="140" cy="80" rx="120" ry="46" transform="rotate(-18 140 80)"/>
+    <path class="o" d="M30 20 l12 12 l12 -12 l12 12 l12 -12 l12 12"/>
+  </svg>
+  <section class="vs" aria-label="This puzzle">
+    <div><small>From</small><b id="from"></b><small>To</small><b id="to"></b></div>
+    <div class="badge"><svg viewBox="0 0 100 100" aria-hidden="true"><path data-b="50,50,34,50,18" style="fill:var(--badge);transition:fill .5s"/></svg><span id="par"></span></div>
+  </section>
+
+<style>
+.map{list-style:none;margin:0;padding:0 0 8px}
+.map li{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:12px;position:relative}
+.g{position:relative;display:grid;place-items:center;align-self:stretch}
+.st{min-height:62px;align-items:center}
+.st .g::before,.st .g::after{content:"";position:absolute;left:50%;width:14px;margin-left:-7px}
+.st .g::before{top:0;height:50%;background:var(--up,transparent)}
+.st .g::after{bottom:0;height:50%;background:var(--dn,transparent)}
+.ring{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;border:2px solid var(--w);display:grid;place-items:center;font:900 15px/1 "Rubik",sans-serif;font-style:normal;background:rgba(28,27,31,.15)}
+.st.first .ring{background:var(--w);box-shadow:inset 0 0 0 9px var(--app)}
+.pn b{font:900 20px/1.25 "Rubik",sans-serif}
+.pn .tg{display:inline-block;margin-left:8px;font:700 11px/1 "Rubik",sans-serif;padding:4px 8px;border-radius:99px;border:1.5px solid var(--m);color:var(--m);vertical-align:3px}
+.ln{min-height:84px;align-items:center}
+.ln .g::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;background:var(--c)}
+.pill{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:99px;background:var(--c);color:#17161a;font:900 15px/1.2 "Rubik",sans-serif;max-width:100%}
+.pill em{font:700 12px "Rubik",sans-serif;font-style:normal;opacity:.65}
+.fl small{display:block;margin-top:5px;font-size:12px;color:var(--m);font-family:"Rubik",sans-serif}
+.ln.pend .g::before{background:none;width:0;margin-left:-1.5px;border-left:3px dashed rgba(246,244,248,.4)}
+.pill.q{background:none;color:var(--m);border:1.5px dashed rgba(246,244,248,.4)}
+.st.slot .ring{border-style:dashed;color:var(--yel);border-color:var(--yel);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(245,207,60,.15)}}
+.pn .q{color:var(--yel)}
+.gapr{height:46px}
+.gapr .g::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;margin-left:-1.5px;border-left:3px dotted rgba(246,244,248,.25)}
+.st.goal .g svg{position:relative;z-index:1;width:52px;height:52px}
+.st.goal .g svg path{fill:#3a393f}
+.st.goal .pn b{color:var(--m)}
+.st.goal.win .g svg path{fill:var(--yel)}
+.st.goal.win .g svg{animation:spin 12s linear infinite}
+.st.goal.win .pn b{color:var(--yel)}
+.new{animation:in .4s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes in{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+.foot{margin:18px 0 0;font-size:12px;color:var(--m);font-family:"Rubik",sans-serif}.foot a{color:inherit}
+</style>
+  <ol class="map" id="map" aria-label="Route map"></ol>
+  <p class="foot" id="foot"></p>
+</div>
+
+<style>
+.comp{flex:none;position:relative;background:var(--panel);border-radius:26px 26px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+.ctop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.lab{font:700 13px/1.3 "Rubik",sans-serif;color:var(--m)}
+.lab b{color:var(--w)}
+.tools{display:flex;gap:6px;flex:none}
+.chip{height:34px;padding:0 12px;border-radius:99px;background:#38373e;font:700 13px/1 "Rubik",sans-serif;display:inline-flex;align-items:center;gap:4px}
+.chip:disabled{opacity:.35;cursor:default}
+.box{display:flex;gap:8px}
+.box input{flex:1;height:52px;border-radius:99px;border:0;background:var(--w);color:#17161a;padding:0 20px;font:700 17px "Rubik",sans-serif;-webkit-appearance:none}
+.box input::placeholder{color:#8d8a93;font-weight:500}
+.box input:focus{outline:none;box-shadow:0 0 0 3px var(--lav)}
+.send{flex:none;width:52px;height:52px;border-radius:50%;background:var(--green);color:#17161a;font:900 22px/1 "Rubik",sans-serif;display:grid;place-items:center}
+.sug{position:absolute;left:14px;right:14px;bottom:calc(100% + 8px);margin:0;padding:6px;list-style:none;background:#2f2e35;border-radius:20px;box-shadow:0 -10px 30px -10px rgba(0,0,0,.6);max-height:300px;overflow:auto;z-index:5}
+.sug li{min-height:46px;padding:8px 12px;border-radius:14px;display:flex;align-items:center;gap:10px;cursor:pointer;font:700 15px "Rubik",sans-serif}
+.sug li[aria-selected=true],.sug li:hover{background:#403f47}
+.sug .dot{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--w)}
+.sug .yr{flex:none;font:700 12px "Rubik",sans-serif;color:#17161a;background:var(--lav);border-radius:99px;padding:3px 7px}
+.sug span{margin-left:auto;font:500 12px "Rubik",sans-serif;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{margin:8px 4px 0;min-height:18px;font:700 13px/1.4 "Rubik",sans-serif}
+.msg.bad{color:#ff8a80}.msg.tip{color:var(--yel)}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<div class="comp" id="comp">
+  <div class="ctop">
+    <span class="lab" id="lbl"></span>
+    <div class="tools">
+      <button class="chip" id="undo" aria-label="Undo one step">↶ Undo</button>
+      <button class="chip" id="hint">✦ Hint</button>
+      <button class="chip" id="give">Answer</button>
+    </div>
+  </div>
+  <ul class="sug" id="sug" role="listbox" hidden></ul>
+  <form class="box" id="form" autocomplete="off">
+    <input id="inp" spellcheck="false" enterkeyhint="go" aria-autocomplete="list" aria-controls="sug" aria-labelledby="lbl">
+    <button class="send" type="submit" aria-label="Submit">→</button>
+  </form>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</div>
+
+<style>
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;max-height:82%;overflow-y:auto;background:var(--panel);border-radius:30px 30px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 -20px 50px -20px rgba(0,0,0,.7)}
+.sheet.on{transform:none}
+.shd{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.big{position:relative;width:120px;height:120px;display:grid;place-items:center;color:#17161a}
+.big svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 24s linear infinite}
+.big strong{position:relative;font:900 48px/1 "Rubik",sans-serif}
+.sheet h2{margin:0 0 4px;font:900 24px/1.2 "Rubik",sans-serif}
+.sheet p{margin:0;color:var(--m);font:500 14px/1.5 "Rubik",sans-serif}
+.sheet h3{margin:24px 0 10px;font:700 13px "Rubik",sans-serif;color:var(--m)}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;font:900 15px "Rubik",sans-serif}
+.route .pill{font-size:13px;padding:4px 10px}
+.route i{font-style:normal;color:var(--m)}
+.srow{display:flex;align-items:center;gap:8px;margin-top:26px}
+.sbtn{height:44px;padding:0 16px;border-radius:99px;background:#38373e;font:700 14px "Rubik",sans-serif}
+.go{margin-left:auto;width:84px;height:84px;border-radius:50%;background:var(--green);color:#17161a;font:900 15px/1.2 "Rubik",sans-serif;flex:none}
+.scrim{position:absolute;inset:0;z-index:19;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .4s}
+.scrim.on{opacity:1}
+</style>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" aria-live="polite">
+  <div class="shd">
+    <div class="big"><svg viewBox="0 0 100 100" aria-hidden="true"><path id="bigB" data-b="50,50,34,50,22" fill="#f5cf3c"/></svg><strong id="bigN"></strong></div>
+    <div><h2 id="resT"></h2><p id="resP"></p></div>
+  </div>
+  <h3 id="altH">A shortest route</h3>
+  <div class="route" id="alt"></div>
+  <div class="srow">
+    <button class="sbtn" id="copy">Copy route</button>
+    <button class="sbtn" id="redo">Replay</button>
+    <button class="go" id="next">Next →</button>
+  </div>
+</section>
+
+<style>
+.onb{position:absolute;inset:0;z-index:30;overflow:hidden;background:var(--app);display:flex;flex-direction:column;transition:opacity .35s,visibility .35s}
+.onb.off{opacity:0;visibility:hidden}
+.slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.sl{flex:none;width:100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(30px + env(safe-area-inset-top)) 26px 150px;position:relative;overflow:hidden}
+.sl .art{position:absolute;left:0;right:0;top:0;height:62%;width:100%}
+.art .o{fill:none;stroke:var(--w);stroke-width:2}
+.sl h2{position:relative;margin:0 0 12px;font:800 34px/1.1 "Rubik",sans-serif}
+.sl p{position:relative;margin:0;font:500 16px/1.6 "Rubik",sans-serif;color:var(--m)}
+.obot{position:absolute;left:26px;right:0;bottom:0;height:130px;display:flex;align-items:center;justify-content:space-between;padding-bottom:env(safe-area-inset-bottom)}
+.dots{display:flex;gap:7px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#55545b;transition:background .3s,width .3s}
+.dots i.on{background:var(--w);width:22px;border-radius:99px}
+.skip{width:110px;height:110px;margin-right:-18px;border-radius:50%;font:900 17px "Rubik",sans-serif;color:#17161a;transition:background .3s}
+</style>
+<section class="onb" id="onb" aria-label="How to play">
+  <div class="slides" id="slides">
+    <article class="sl">
+      <svg class="art" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path data-b="200,200,48,96,22" fill="#c9a7ef"/>
+        <path d="M190 182 L216 200 L190 218 Z" fill="#1c1b1f"/>
+      </svg>
+      <h2>Link two people<br>through film</h2>
+      <p>You get a start and an end. Travel from one to the other, one stop at a time.</p>
+    </article>
+    <article class="sl">
+      <svg class="art" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g transform="translate(0 40)"><path d="M80 110 L200 230" stroke="#ef4a3f" stroke-width="18" stroke-linecap="round"/>
+        <path d="M200 230 L320 110" stroke="#4a6cf0" stroke-width="18" stroke-linecap="round"/>
+        <circle cx="80" cy="110" r="22" fill="none" stroke="#f6f4f8" stroke-width="2"/>
+        <circle cx="200" cy="230" r="22" fill="none" stroke="#f6f4f8" stroke-width="2"/>
+        <circle cx="320" cy="110" r="22" fill="none" stroke="#f6f4f8" stroke-width="2"/>
+        <g font-family="Rubik, sans-serif" font-weight="800" fill="#f6f4f8" font-size="17" text-anchor="middle">
+          <text x="80" y="76">Tony Leung</text><text x="200" y="282">Tang Wei</text><text x="320" y="76">Park Chan-wook</text>
+        </g>
+        <g font-family="Rubik, sans-serif" font-weight="800" font-size="12" text-anchor="middle">
+          <rect x="54" y="176" width="104" height="26" rx="13" fill="#ef4a3f"/><text x="106" y="193" fill="#17161a">Lust, Caution</text>
+          <rect x="236" y="176" width="130" height="26" rx="13" fill="#4a6cf0"/><text x="301" y="193" fill="#17161a">Decision to Leave</text>
+        </g></g>
+      </svg>
+      <h2>One film,<br>one line</h2>
+      <p>Tony Leung and Tang Wei are both in Lust, Caution. Tang Wei is in Park Chan-wook’s Decision to Leave. Two lines: connected.</p>
+    </article>
+    <article class="sl">
+      <svg class="art" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path data-b="200,200,48,96,20" fill="#f5cf3c"/>
+        <text x="200" y="222" text-anchor="middle" font-family="Rubik, sans-serif" font-weight="900" font-size="60" fill="#17161a">6</text>
+      </svg>
+      <h2>Fewer lines,<br>better score</h2>
+      <p>Each person and each film can be used once. Stuck? Undo a step or ask for a hint.</p>
+    </article>
+  </div>
+  <div class="obot">
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    <button class="skip" id="skip">Skip</button>
+  </div>
+</section>
+
+</main>
+<script>
+(async()=>{
+// film library: built from TMDB by tools/build_library.py (no API key in the page)
+const films=[],people=new Map();
+const LIB=await fetch('library.json').then(r=>r.json());
+LIB.films.forEach(([t,y,o,crew],i)=>{
+  const cr=new Map();
+  crew.forEach(([n,r])=>{cr.set(n,r.split('&').join(' & '));if(!people.has(n))people.set(n,[]);people.get(n).push(i)});
+  films.push({i,t,o,y,cr});
+});
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,"'").trim();
+const byTitle=new Map(films.flatMap(f=>f.o?[[norm(f.o),f],[norm(f.t),f]]:[[norm(f.t),f]]));
+const byName=new Map([...people.keys()].map(n=>[norm(n),n]));
+const roles=n=>[...new Set(people.get(n).flatMap(fi=>films[fi].cr.get(n).split(' & ')))].join(' · ');
+const LC=['#ef4a3f','#4a6cf0','#5fd08a','#f5cf3c','#c9a7ef','#f39a4a','#f2a3c7','#3fc4d9'];
+const col=fi=>LC[(fi*5)%LC.length];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* starbursts */
+const burst=(cx,cy,r1,r2,n)=>{let d='';for(let k=0;k<n*2;k++){const a=k/(n*2)*Math.PI*2-Math.PI/2,r=k%2?r1:r2;d+=(k?'L':'M')+(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1)}return d+'Z'};
+document.querySelectorAll('[data-b]').forEach(p=>{const [a,b,c,d,e]=p.dataset.b.split(',').map(Number);p.setAttribute('d',burst(a,b,c,d,e))});
+const GOAL=`<svg viewBox="0 0 52 52" aria-hidden="true"><path d="${burst(26,26,11,25,12)}"/></svg>`;
+
+function bfs(a,b,uP=new Set(),uF=new Set()){
+  const prev=new Map([[a,null]]);const q=[a];
+  while(q.length){const p=q.shift();if(p===b)break;
+    for(const fi of people.get(p)){if(uF.has(fi))continue;
+      for(const n of films[fi].cr.keys()){if(prev.has(n)||(uP.has(n)&&n!==b))continue;prev.set(n,[p,fi]);q.push(n)}}}
+  if(!prev.has(b))return null;
+  const path=[];let c=b;
+  while(c!==a){const [p,fi]=prev.get(c);path.unshift({f:fi},{p:c});c=p}
+  path.unshift({p:a});return path;
+}
+const PZ=[['Hou Hsiao-hsien','Hong Sang-soo'],['Bi Gan','François Truffaut'],['Edward Yang','Bong Joon Ho'],['Tsai Ming-liang','Hirokazu Kore-eda'],['Jia Zhangke','Michael Haneke'],['Lee Chang-dong','Wong Kar-wai'],['Abbas Kiarostami','Chen Kaige'],['Zhang Yimou','Hong Sang-soo']]
+  .map(([a,b])=>({a,b,sp:bfs(a,b)})).filter(p=>p.sp);
+const L=PZ.length;
+const now=new Date();
+const day=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(2026,0,1))/864e5);
+let idx=((day%L)+L)%L;
+
+let P,S,fresh=false;
+const key=()=>'liudu:'+P.a+'>'+P.b;
+const save=()=>{try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){}};
+const nFilms=c=>c.filter(x=>'f' in x).length;
+const last=()=>S.chain[S.chain.length-1];
+const wantFilm=()=>'p' in last();
+const used=()=>({uP:new Set(S.chain.filter(x=>'p' in x).map(x=>x.p)),uF:new Set(S.chain.filter(x=>'f' in x).map(x=>x.f))});
+
+/* ---------- map ---------- */
+function mapHTML(){
+  const c=S.chain,out=[];
+  c.forEach((x,k)=>{
+    const nw=fresh&&k===c.length-1?' new':'';
+    if('p' in x){
+      const up=k>0?col(c[k-1].f):'transparent',dn=c[k+1]?col(c[k+1].f):'transparent';
+      const isGoal=x.p===P.b;
+      if(isGoal){out.push(`<li class="st goal win${nw}" style="--up:${up}"><span class="g">${GOAL}</span><div class="pn"><b>${esc(x.p)}</b><span class="tg">End</span></div></li>`);return}
+      out.push(`<li class="st${k===0?' first':''}${nw}" style="--up:${up};--dn:${dn}"><span class="g"><i class="ring"></i></span><div class="pn"><b>${esc(x.p)}</b>${k===0?'<span class="tg">Start</span>':''}</div></li>`);
+    }else{
+      const f=films[x.f],a=c[k-1].p,b=c[k+1]&&c[k+1].p;
+      out.push(`<li class="ln${nw}" style="--c:${col(x.f)}"><span class="g"></span><div class="fl"><span class="pill">${esc(f.t)}<em>${f.y}</em></span><small>${esc(a)} (${f.cr.get(a)})${b?` · ${esc(b)} (${f.cr.get(b)})`:''}</small></div></li>`);
+    }
+  });
+  if(!S.done){
+    if(wantFilm())out.push(`<li class="ln pend"><span class="g"></span><div class="fl"><span class="pill q">Which film next?</span></div></li>`);
+    const up=wantFilm()?'transparent':col(last().f);
+    out.push(`<li class="st slot" style="--up:${up}"><span class="g"><i class="ring">?</i></span><div class="pn"><b class="q">${wantFilm()?'':'Who’s next?'}</b></div></li>`);
+    out.push(`<li class="gapr" aria-hidden="true"><span class="g"></span><span></span></li>`);
+    out.push(`<li class="st goal"><span class="g">${GOAL}</span><div class="pn"><b>${esc(P.b)}</b><span class="tg">End</span></div></li>`);
+  }
+  return out.join('');
+}
+
+/* ---------- game ---------- */
+function load(){
+  P=PZ[idx];S=null;
+  try{S=JSON.parse(localStorage.getItem(key())||'null')}catch(e){}
+  if(!S||!Array.isArray(S.chain)||!S.chain.length||S.chain[0].p!==P.a)S={chain:[{p:P.a}],hints:0,done:false,gave:false};
+  $('inp').value='';closeSug();msg('');render();$('scroll').scrollTop=0;
+}
+
+const TH=[
+  ['#c9a7ef','#f39a4a','#5fd08a','#e5d6f4'],
+  ['#8fe0a8','#f2a3c7','#f5cf3c','#d7f0df'],
+  ['#f5cf3c','#c9a7ef','#f39a4a','#f6eabf'],
+  ['#f2a3c7','#f5cf3c','#5fd08a','#f7dbe8'],
+  ['#f39a4a','#c9a7ef','#f5cf3c','#f9dfc9'],
+  ['#8fd3f4','#f5cf3c','#f2a3c7','#d5ecf8'],
+  ['#ff8a7a','#f5cf3c','#8fe0a8','#f9d8d3'],
+  ['#d4e86a','#c9a7ef','#f39a4a','#ecf3cb']];
+function theme(){
+  const [c,b,g,o]=TH[idx%TH.length],r=document.documentElement.style;
+  r.setProperty('--lav',c);r.setProperty('--badge',b);r.setProperty('--green',g);r.setProperty('--outer',o);
+  r.setProperty('--app',`color-mix(in srgb,${c} 9%,#1a191d)`);r.setProperty('--panel',`color-mix(in srgb,${c} 12%,#28272d)`);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=o;
+}
+function render(){
+  theme();
+  const b=nFilms(P.sp);
+  $('pzn').textContent=`${idx+1}/${L}`;
+  $('from').textContent=P.a;$('to').textContent=P.b;
+  $('par').innerHTML=`${b}<i>films min</i>`;
+  $('map').innerHTML=mapHTML();fresh=false;
+  $('comp').hidden=S.done;
+  if(!S.done){
+    const l=last();
+    $('lbl').innerHTML=wantFilm()?`Which film was <b>${esc(l.p)}</b> in?`:`Who else is in <b>${esc(films[l.f].t)}</b>?`;
+    $('inp').placeholder=wantFilm()?'Type a film title':'Type a name';
+    $('undo').disabled=S.chain.length<2;
+  }
+  const on=S.done;
+  $('sheet').classList.toggle('on',on);$('scrim').classList.toggle('on',on);
+  if(on){
+    const n=nFilms(S.chain),same=!S.gave&&JSON.stringify(S.chain)===JSON.stringify(P.sp);
+    $('bigN').textContent=S.gave?b:n;
+    $('bigB').setAttribute('fill',S.gave?'#c9a7ef':n===b?'#f5cf3c':'#f2a3c7');
+    if(S.gave){$('resT').textContent='Here’s the answer';$('resP').textContent=`${P.a} to ${P.b} takes at least ${b} films.`}
+    else{$('resT').textContent=n===b?'Perfect route!':'Connected!';$('resP').textContent=`You used ${n} films`+(n===b?', the shortest possible.':`; the shortest takes ${b}.`)+(S.hints?` ${S.hints} hint${S.hints>1?'s':''} used.`:'')}
+    $('altH').hidden=same;$('alt').hidden=same;
+    $('alt').innerHTML=same?'':P.sp.map((x,k)=>('p' in x?`<span>${esc(x.p)}</span>`:`<span class="pill" style="--c:${col(x.f)}">${esc(films[x.f].t)}</span>`)+(k<P.sp.length-1?'<i>›</i>':'')).join('');
+    $('copy').hidden=S.gave;
+  }
+  requestAnimationFrame(()=>{const sc=$('scroll');sc.scrollTop=sc.scrollHeight});
+}
+
+function msg(t,cls){const m=$('msg');m.textContent=t;m.className='msg'+(cls?' '+cls:'');if(cls==='bad'){const b=$('inp');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}}
+
+function submit(raw){
+  const v=norm(raw.replace(/[《》]/g,''));if(!v||S.done)return;
+  const {uP,uF}=used(),l=last();
+  if(wantFilm()){
+    const f=byTitle.get(v);
+    if(!f)return msg('That film isn’t in the library yet','bad');
+    if(uF.has(f.i))return msg('You’ve already used that film','bad');
+    if(!f.cr.has(l.p))return msg(`${l.p} isn’t in ${f.t}`,'bad');
+    S.chain.push({f:f.i});
+  }else{
+    const f=films[l.f],n=byName.get(v);
+    if(!n)return msg('That person isn’t in the library yet','bad');
+    if(uP.has(n))return msg('You’ve already used this person','bad');
+    if(!f.cr.has(n))return msg(`${n} isn’t in ${f.t}`,'bad');
+    S.chain.push({p:n});
+    if(n===P.b)S.done=true;
+  }
+  fresh=true;$('inp').value='';closeSug();msg('');save();render();
+}
+
+function hint(){
+  if(S.done)return;
+  const {uP,uF}=used(),l=last();let tip=null;
+  if(wantFilm()){
+    uP.delete(l.p);const p=bfs(l.p,P.b,uP,uF);if(p)tip=`Try ${films[p[1].f].t}`;
+  }else{
+    uF.add(l.f);let best=null,bl=Infinity;
+    for(const n of films[l.f].cr.keys()){
+      if(uP.has(n))continue;
+      if(n===P.b){best=n;break}
+      const p=bfs(n,P.b,uP,uF);if(p&&p.length<bl){bl=p.length;best=n}
+    }
+    if(best)tip=`Try ${best}`;
+  }
+  if(!tip)return msg('Dead end — try undoing a step','bad');
+  S.hints++;save();render();msg('✦ '+tip,'tip');
+}
+
+/* ---------- autocomplete ---------- */
+let opts=[],sel=-1;
+function closeSug(){$('sug').hidden=true;opts=[];sel=-1;$('inp').removeAttribute('aria-activedescendant')}
+function showSug(){
+  const q=norm($('inp').value.replace(/[《》]/g,''));
+  if(!q){closeSug();return}
+  opts=wantFilm()
+    ?films.filter(f=>norm(f.t).includes(q)||(f.o&&norm(f.o).includes(q))).slice(0,7).map(f=>({v:f.t,s:String(f.y)}))
+    :[...people.keys()].filter(n=>norm(n).includes(q)).slice(0,7).map(n=>({v:n,s:roles(n)}));
+  sel=-1;
+  if(!opts.length){closeSug();return}
+  $('sug').innerHTML=opts.map((o,i)=>`<li role="option" id="o${i}" data-i="${i}" aria-selected="false">${wantFilm()?`<b class="yr">${esc(o.s)}</b>${esc(o.v)}`:`<i class="dot"></i>${esc(o.v)}<span>${esc(o.s)}</span>`}</li>`).join('');
+  $('sug').hidden=false;
+}
+function mark(){[...$('sug').children].forEach((li,i)=>li.setAttribute('aria-selected',i===sel));if(sel>=0){$('inp').setAttribute('aria-activedescendant','o'+sel);$('o'+sel).scrollIntoView({block:'nearest'})}}
+$('inp').addEventListener('input',()=>{msg('');showSug()});
+$('inp').addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='ArrowDown'&&opts.length){e.preventDefault();sel=(sel+1)%opts.length;mark()}
+  else if(e.key==='ArrowUp'&&opts.length){e.preventDefault();sel=(sel-1+opts.length)%opts.length;mark()}
+  else if(e.key==='Escape')closeSug();
+});
+$('form').addEventListener('submit',e=>{e.preventDefault();submit(sel>=0?opts[sel].v:$('inp').value)});
+$('sug').addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();submit(opts[+li.dataset.i].v)}});
+$('inp').addEventListener('blur',()=>setTimeout(closeSug,150));
+
+$('undo').addEventListener('click',()=>{if(S.chain.length>1&&!S.done){S.chain.pop();save();msg('');render()}});
+$('hint').addEventListener('click',hint);
+$('give').addEventListener('click',()=>{S.done=true;S.gave=true;save();render()});
+const go=d=>{idx=(idx+d+L)%L;load()};
+$('prev').addEventListener('click',()=>go(-1));
+$('nxt').addEventListener('click',()=>go(1));
+$('next').addEventListener('click',()=>go(1));
+$('redo').addEventListener('click',()=>{S={chain:[{p:P.a}],hints:0,done:false,gave:false};save();msg('');render()});
+$('copy').addEventListener('click',async()=>{
+  const t=`Six Degrees of Cinema · ${P.a} → ${P.b} (${nFilms(S.chain)} films)\n`+S.chain.map(x=>'p' in x?x.p:films[x.f].t).join(' → ');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy failed'}
+  setTimeout(()=>{$('copy').textContent='Copy route'},1600);
+});
+
+/* ---------- onboarding ---------- */
+const SK=['#5fd08a','#f39a4a','#c9a7ef'];
+let si=0;
+function slide(i){si=i;[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===i));$('skip').style.background=SK[i];$('skip').textContent=i===2?'Start':'Skip'}
+$('slides').addEventListener('scroll',()=>{const s=$('slides'),i=Math.round(s.scrollLeft/s.clientWidth);if(i!==si)slide(i)},{passive:true});
+const closeOnb=()=>{$('onb').classList.add('off');try{localStorage.setItem('liudu:seen','1')}catch(e){}};
+$('skip').addEventListener('click',closeOnb);
+$('help').addEventListener('click',()=>{$('slides').scrollLeft=0;slide(0);$('onb').classList.remove('off')});
+$('slides').addEventListener('keydown',e=>{const s=$('slides');if(e.key==='ArrowRight')s.scrollTo({left:(si+1)*s.clientWidth,behavior:'smooth'});if(e.key==='ArrowLeft')s.scrollTo({left:(si-1)*s.clientWidth,behavior:'smooth'})});
+slide(0);
+let seen=false;try{seen=localStorage.getItem('liudu:seen')==='1'}catch(e){}
+if(seen)$('onb').classList.add('off');
+
+$('foot').innerHTML=`Library: ${films.length} films · ${people.size} people, from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.`;
+load();
+
+})();
+</script>
+</body>
+</html>
