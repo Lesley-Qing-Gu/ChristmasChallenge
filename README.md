@@ -38,7 +38,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 17 | Dec 10 | [Novel Foley](#day-17--novel-foley) | ✅ Shipped |
 | 18 | Dec 12 | [Movie Night](#day-18--movie-night) | ✅ Shipped |
 | 19 | Dec 14 | [Six Degrees of Cinema](#day-19--six-degrees-of-cinema) | ✅ Shipped |
-| 20 | Dec 16 | — | 🔒 |
+| 20 | Dec 16 | [Subtitle Player](#day-20--subtitle-player) | ✅ Shipped |
 | 21 | Dec 18 | — | 🔒 |
 | 22 | Dec 20 | — | 🔒 |
 | 23 | Dec 22 | — | 🔒 |
@@ -303,3 +303,15 @@ A film chain game for your phone: link two directors through the films and peopl
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ![Day 19](docs/screenshots/day-19.png)
+
+## Day 20 · Subtitle Player
+
+**Shipped Dec 16** · [Open the player](https://lesley-qing-gu.github.io/subtitle-player/) · Source: [Lesley-Qing-Gu/subtitle-player](https://github.com/Lesley-Qing-Gu/subtitle-player)
+
+A subtitle player with no video: load an `.srt` file and it shows each line on a black screen, in blue, at its timecode. For film studies, subtitle-based artworks, kinetic typography and other text-driven projects.
+
+- **What it does:** play and pause (or tap the text), a timeline to scrub, jump a second back or forward, 2× speed, and bigger or smaller text. Chinese subtitle files in GBK as well as UTF-8.
+- **On your phone:** add it to the home screen and it opens full screen like an app, and keeps working offline.
+- **Stack:** one HTML file, a web app manifest and a service worker. No backend, no dependencies. It lives in its own repository.
+
+![Day 20](docs/screenshots/day-20.png)
