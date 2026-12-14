@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Subtitle Player · Shipmas Day 20</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Subtitles">
+
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  height:100%;
+  background:black;
+  font-family: "Georgia", "Times New Roman", serif;
+  overflow:hidden;
+}
+
+/* 跟 SmallTalk 底栏一样用 fixed 贴满屏幕上下：主屏幕 app 里 height:100% 常偏小，底部会空一截 */
+#container{
+  position:fixed;
+  top:0;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  flex-direction:column;
+}
+
+#display{
+  flex:1;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 20px calc(20px + env(safe-area-inset-left));
+  color:#4cc3ff;
+  font-size:42px;
+  line-height:1.4;
+  user-select:none;
+}
+
+#controls{
+  background:#000;
+  padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  display:flex;
+  align-items:center;
+  gap:6px;
+  border-top:1px solid #222;
+  flex-wrap:wrap;
+}
+
+button{
+  background:#111;
+  color:#4cc3ff;
+  border:1px solid #333;
+  padding:8px 10px;
+  font-size:15px;
+  border-radius:4px;
+}
+
+.font-btn{
+  width:42px;
+}
+
+input[type="range"]{
+  flex:1;
+  height:40px;
+  min-width:120px;
+}
+
+input[type="file"]{
+  color:#4cc3ff;
+  font-size:14px;
+}
+
+#back{position:fixed;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:2;color:#4cc3ff;opacity:.55;font:14px/1 Georgia,serif;text-decoration:none}
+#back:hover{opacity:1}
+@media (display-mode:standalone){#back{display:none}}
+
+@media (max-width:600px){
+  #display{ font-size:28px; }
+}
+</style>
+</head>
+<body>
+
+<a id="back" href="../../">← Shipmas · Day 20</a>
+<div id="container">
+  <div id="display">Upload SRT to start</div>
+
+  <div id="controls">
+    <input type="file" id="fileInput" accept=".srt">
+
+    <button id="playBtn">▶</button>
+
+    <!-- New controls -->
+    <button id="speedBtn">2×</button>
+    <button id="backBtn">−1s</button>
+    <button id="forwardBtn">+1s</button>
+
+    <button class="font-btn" id="fontDown">A−</button>
+    <button class="font-btn" id="fontUp">A+</button>
+
+    <input type="range" id="timeline" min="0" max="100" value="0" step="0.01">
+
+    <span id="timeLabel" style="color:#4cc3ff;font-size:14px">0.0s</span>
+  </div>
+</div>
+
+<script>
+let subtitles = [];
+let duration = 0;
+let playing = false;
+let currentTime = 0;
+let rafId = null;
+let isSeeking = false;
+
+/* font */
+let fontSize = 42;
+const MIN_FONT = 18;
+const MAX_FONT = 96;
+
+/* playback speed */
+let playbackRate = 1;
+let lastFrameTime = 0;
+
+const display = document.getElementById("display");
+const fileInput = document.getElementById("fileInput");
+const playBtn = document.getElementById("playBtn");
+const timeline = document.getElementById("timeline");
+const timeLabel = document.getElementById("timeLabel");
+const fontUpBtn = document.getElementById("fontUp");
+const fontDownBtn = document.getElementById("fontDown");
+const speedBtn = document.getElementById("speedBtn");
+const backBtn = document.getElementById("backBtn");
+const forwardBtn = document.getElementById("forwardBtn");
+
+function applyFontSize(){
+  display.style.fontSize = fontSize + "px";
+}
+
+function parseTime(t){
+  const temp = t.replace(',', '.');
+  const parts = temp.split(':');
+  const sParts = parts[2].split('.');
+  return parseFloat(parts[0]) * 3600 +
+         parseFloat(parts[1]) * 60 +
+         parseFloat(sParts[0]) +
+         parseFloat(sParts[1] || 0) / 1000;
+}
+
+function parseSRT(data){
+  const blocks = data.replace(/\r\n/g, '\n').split(/\n\s*\n/);
+  const subs = [];
+  blocks.forEach(block=>{
+    const lines = block.trim().split('\n');
+    const timeLineIndex = lines.findIndex(line => line.includes(' --> '));
+    if(timeLineIndex !== -1 && lines.length > timeLineIndex + 1){
+      const times = lines[timeLineIndex].split(' --> ');
+      try{
+        subs.push({
+          start: parseTime(times[0].trim()),
+          end: parseTime(times[1].trim()),
+          text: lines.slice(timeLineIndex + 1).join('\n')
+        });
+      }catch(e){ console.error('解析单条字幕失败:', block); }
+    }
+  });
+  return subs;
+}
+
+function decodeText(buffer){
+  const utf8 = new TextDecoder('utf-8', {fatal:true});
+  try{ return utf8.decode(buffer); }
+  catch(e){ return new TextDecoder('gbk').decode(buffer); }
+}
+
+fileInput.onchange = async e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const buffer = await file.arrayBuffer();
+  const text = decodeText(buffer);
+  subtitles = parseSRT(text);
+  duration = subtitles[subtitles.length-1].end;
+  timeline.max = duration.toFixed(2);
+  currentTime = 0;
+  playing = false;
+  playBtn.innerText="▶";
+  updateDisplay(true);
+};
+
+playBtn.onclick = ()=>{
+  if(subtitles.length===0) return;
+
+  playing = !playing;
+  playBtn.innerText = playing ? "⏸" : "▶";
+  if(playing){
+    lastFrameTime = performance.now();
+    loop();
+  }else{
+    cancelAnimationFrame(rafId);
+  }
+};
+
+/* timeline seek */
+timeline.addEventListener("input", ()=>{
+  isSeeking = true;
+  currentTime = parseFloat(timeline.value);
+  updateDisplay(false);
+});
+
+timeline.addEventListener("change", ()=>{
+  isSeeking = false;
+  if(playing){
+    lastFrameTime = performance.now();
+  }
+});
+
+/* font size */
+fontUpBtn.onclick = ()=>{
+  fontSize = Math.min(MAX_FONT, fontSize + 4);
+  applyFontSize();
+};
+
+fontDownBtn.onclick = ()=>{
+  fontSize = Math.max(MIN_FONT, fontSize - 4);
+  applyFontSize();
+};
+
+/* 2x speed toggle */
+speedBtn.onclick = ()=>{
+  playbackRate = playbackRate === 1 ? 2 : 1;
+  speedBtn.style.opacity = playbackRate === 2 ? "0.6" : "1";
+};
+
+/* jump -1s */
+backBtn.onclick = ()=>{
+  currentTime = Math.max(0, currentTime - 1);
+  lastFrameTime = performance.now();
+  updateDisplay(true);
+};
+
+/* jump +1s */
+forwardBtn.onclick = ()=>{
+  currentTime = Math.min(duration, currentTime + 1);
+  lastFrameTime = performance.now();
+  updateDisplay(true);
+};
+
+function updateDisplay(updateSlider=true){
+  const sub = subtitles.find(s=>currentTime>=s.start && currentTime<=s.end);
+  display.innerText = sub ? sub.text : "";
+
+  if(updateSlider && !isSeeking){
+    timeline.value = currentTime;
+  }
+
+  timeLabel.innerText = currentTime.toFixed(1)+"s";
+}
+
+function loop(){
+  if(!playing) return;
+
+  const now = performance.now();
+  if(!lastFrameTime) lastFrameTime = now;
+
+  const delta = (now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+
+  currentTime += delta * playbackRate;
+
+  if(currentTime >= duration){
+    playing=false;
+    playBtn.innerText="▶";
+    return;
+  }
+
+  updateDisplay(true);
+  rafId = requestAnimationFrame(loop);
+}
+
+/* tap subtitle to play/pause */
+display.addEventListener("click", ()=>{
+  playBtn.click();
+});
+
+applyFontSize();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+
+</body>
+</html>

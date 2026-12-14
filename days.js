@@ -118,7 +118,7 @@ const DAYS = [
     "day": 20,
     "date": "2026-12-16",
     "title": "Subtitle Player",
-    "path": "https://lesley-qing-gu.github.io/subtitle-player/"
+    "path": "days/20/"
   },
   {
     "day": 21,
