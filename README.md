@@ -308,10 +308,10 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 **Shipped Dec 16** · [Open the player](https://lesley-qing-gu.github.io/ChristmasChallenge/days/20/) · Page: [`days/20/`](days/20) · Original repo: [Lesley-Qing-Gu/subtitle-player](https://github.com/Lesley-Qing-Gu/subtitle-player)
 
-A subtitle player with no video: load an `.srt` file and it shows each line on a black screen, in blue, at its timecode. For film studies, subtitle-based artworks, kinetic typography and other text-driven projects.
+Your own subtitles, on your phone, in sync with the big screen. In Sweden most foreign films at the cinema only come with Swedish subtitles; load the `.srt` file in your own language, press play when the film starts, and each line appears on a black screen in dim blue at its timecode. It works just as well for studying a film line by line or for subtitle-based artwork.
 
-- **What it does:** play and pause (or tap the text), a timeline to scrub, jump a second back or forward, 2× speed, and bigger or smaller text. Chinese subtitle files in GBK as well as UTF-8.
-- **On your phone:** add it to the home screen and it opens full screen like an app, and keeps working offline.
+- **What it does:** play and pause (or tap the text), jump a second back or forward to stay in sync with the film, a timeline to scrub, 2× speed, and bigger or smaller text. Chinese subtitle files in GBK as well as UTF-8.
+- **On your phone:** add it to the home screen and it opens full screen like an app, and keeps working offline, even with no signal in the cinema.
 - **Stack:** one HTML file, a web app manifest and a service worker. No backend, no dependencies.
 
 ![Day 20](docs/screenshots/day-20.png)
