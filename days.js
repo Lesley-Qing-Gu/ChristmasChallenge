@@ -123,7 +123,7 @@ const DAYS = [
   {
     "day": 21,
     "date": "2026-12-18",
-    "title": "Mystery gift",
+    "title": "Letterboxd Ticket Machine",
     "path": "days/21/"
   },
   {

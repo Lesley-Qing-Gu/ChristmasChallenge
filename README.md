@@ -39,7 +39,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 18 | Dec 12 | [Movie Night](#day-18--movie-night) | ✅ Shipped |
 | 19 | Dec 14 | [Six Degrees of Cinema](#day-19--six-degrees-of-cinema) | ✅ Shipped |
 | 20 | Dec 16 | [Subtitle Player](#day-20--subtitle-player) | ✅ Shipped |
-| 21 | Dec 18 | — | 🔒 |
+| 21 | Dec 18 | [Letterboxd Ticket Machine](#day-21--letterboxd-ticket-machine) | ✅ Shipped |
 | 22 | Dec 20 | — | 🔒 |
 | 23 | Dec 22 | — | 🔒 |
 | 24 | Dec 24 | — | 🔒 |
@@ -315,3 +315,15 @@ Your own subtitles, on your phone, in sync with the big screen. In Sweden most f
 - **Stack:** one HTML file, a web app manifest and a service worker. No backend, no dependencies.
 
 ![Day 20](docs/screenshots/day-20.png)
+
+## Day 21 · Letterboxd Ticket Machine
+
+**Shipped Dec 18** · [Print your ticket](https://lesley-qing-gu.github.io/ChristmasChallenge/days/21/) · Page: [`days/21/`](days/21)
+
+A red vintage cinema ticket machine that prints your year on Letterboxd as one long paper ticket. It opens on my own 2026: 355 films on 212 days.
+
+- **What it prints:** a seat map with one seat for every day of the year, shaded by how many films you watched; your busiest month and busiest day, average rating, first and last film, longest streak; bar charts of months, ratings and decades; your five-star films and the oldest film you saw; a tear-off stub with a barcode.
+- **Your own year:** export your data from Letterboxd (Settings → Data), drop the `.zip` on the machine and press Print. It reads `diary.csv` in your browser; nothing is uploaded. Tap a seat to see what you watched that day, and switch between years.
+- **Stack:** one HTML file, JSZip, plain CSS and JS, GitHub Pages.
+
+![Day 21](docs/screenshots/day-21.png)

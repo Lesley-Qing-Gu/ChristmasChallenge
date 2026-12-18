@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterboxd ticket machine</title>
+<meta name="claude:search" content="A red vintage cinema ticket machine that prints a year of Letterboxd diary entries as one long paper ticket. Load a Letterboxd data export and press Print to get a seat map of every day you watched a film, your ratings, busiest month, decades and five-star films, A year-in-review or wrapped-style recap in black ink on paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Serif+Display&family=Space+Mono:wght@400;700&family=Archivo:wght@400;600;800&family=Reenie+Beanie&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--paper:#efebe2;--ink:#141312;--red:#c4261d;--red2:#8f1912;--mute:#6f6a62}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:#ece7dd;font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,select,input{font:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mono{font-family:"Space Mono",ui-monospace,monospace}
+.back{position:absolute;left:clamp(12px,3vw,28px);top:14px;z-index:5;color:#ece7dd;opacity:.6;font:700 13px "Space Mono",monospace;text-decoration:none}.back:hover{opacity:1}
+@media(max-width:700px){.back{position:static;display:block;padding:12px 16px 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="back" href="../../">← Shipmas calendar · Day 21</a>
+
+<style>
+.stage{max-width:620px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px 0}
+.mach{position:relative;z-index:2;background:linear-gradient(160deg,#d8352a 0%,var(--red) 35%,var(--red2) 100%);border-radius:28px 28px 14px 14px;padding:18px 18px 0;box-shadow:inset 0 2px 0 #ff8a7a66,inset 0 -6px 0 #0004,0 30px 60px #000a}
+.mach.drag{outline:4px dashed var(--paper);outline-offset:6px}
+.mq{background:var(--paper);border-radius:14px;padding:14px 10px 10px;text-align:center;position:relative;box-shadow:inset 0 -4px 0 #0002}
+.mq::before,.mq::after{content:"";position:absolute;left:10px;right:10px;height:6px;background:radial-gradient(circle 3px,#f6c84a 90%,#0000) 0 0/16px 6px repeat-x}
+.mq::before{top:4px}.mq::after{bottom:4px}
+.mq b{font:400 clamp(40px,11vw,68px)/1 Anton,Impact,sans-serif;color:var(--red);letter-spacing:.04em;display:block}
+.mq span{font:700 13px "Space Mono",monospace;color:var(--ink)}
+.face{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px}
+.lcd{grid-column:1/-1;background:#16140f;border-radius:8px;padding:12px 14px;font:700 18px/1.3 "Space Mono",monospace;color:#efe6cc;box-shadow:inset 0 3px 8px #000c,0 1px 0 #ff8a7a55;text-transform:uppercase}
+.lcd::after{content:"";display:inline-block;width:.55em;height:1em;background:currentColor;margin-left:6px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.slot{display:flex;align-items:center;gap:12px;background:#0003;border-radius:12px;padding:10px 12px;cursor:pointer;min-height:56px;box-shadow:inset 0 2px 6px #0006;font-weight:600;line-height:1.25}
+.slot:hover{background:#0005}
+.slot i{flex:none;width:12px;height:38px;border-radius:6px;background:#0b0b0b;box-shadow:0 0 0 3px #d9d4c9,0 0 0 5px #0006}
+.slot em{display:block;font-style:normal;font-weight:400;font-size:13px;opacity:.85}
+.print{width:96px;height:96px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#3a3836,#0d0c0b 70%);color:var(--paper);font:400 22px Anton,Impact,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 0 #000,0 0 0 6px #d9d4c9,0 0 0 8px #0006;transition:transform .08s}
+.print:active{transform:translateY(4px);box-shadow:0 2px 0 #000,0 0 0 6px #d9d4c9,0 0 0 8px #0006}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:14px}
+.row{justify-content:space-between}
+.yrs{display:flex;flex-wrap:wrap;gap:6px;background:#0004;border-radius:12px;padding:4px;box-shadow:inset 0 2px 6px #0006}
+.yrs button{border:0;border-radius:9px;min-height:40px;padding:0 14px;background:none;color:var(--paper);font:700 15px "Space Mono",monospace;cursor:pointer}
+.yrs button[aria-checked=true]{background:var(--paper);color:var(--ink);box-shadow:0 2px 0 #0006}
+.ex{font:700 13px "Space Mono",monospace;opacity:.8;text-decoration:none;padding:12px 4px}.ex:hover{opacity:1}
+.mouth{margin:0 -18px;background:linear-gradient(#7a140e,#5e0f0a);border-radius:0 0 14px 14px;padding:14px 34px 16px}
+.slit{height:12px;border-radius:6px;background:#050505;box-shadow:0 -2px 0 #d9d4c9,inset 0 3px 4px #000}
+.feed{position:relative;z-index:1;margin:-16px 44px 0;overflow:hidden;padding-bottom:40px}
+@media(max-width:480px){.face{grid-template-columns:1fr}.print{justify-self:center}.feed{margin-inline:26px}}
+</style>
+<main class="stage">
+  <div class="mach" id="mach">
+    <div class="mq"><b>TICKETS</b></div>
+    <div class="face">
+      <div class="lcd" id="lcd" aria-live="polite">Ready</div>
+      <label class="slot" for="file"><i></i><span>Letterboxd .zip</span></label>
+      <input type="file" id="file" accept=".zip,.csv" hidden>
+      <button class="print" id="print" type="button">PRINT</button>
+      <div class="row">
+        <div class="yrs" id="yr" role="radiogroup" aria-label="Year"></div>
+        <a class="ex" href="https://letterboxd.com/settings/data/" aria-label="Get your Letterboxd export">.zip ↗</a>
+      </div>
+    </div>
+    <div class="mouth"><div class="slit"></div></div>
+  </div>
+  <div class="feed"><article class="paper" id="tk"></article></div>
+</main>
+
+<style>
+.paper{background:var(--paper);color:var(--ink);padding:34px clamp(16px,5vw,30px) 30px;position:relative;
+ -webkit-mask:radial-gradient(circle 9px at 50% 0,#0000 97%,#000) 0 0/26px 51% repeat-x,radial-gradient(circle 9px at 50% 100%,#0000 97%,#000) 0 100%/26px 51% repeat-x;
+ mask:radial-gradient(circle 9px at 50% 0,#0000 97%,#000) 0 0/26px 51% repeat-x,radial-gradient(circle 9px at 50% 100%,#0000 97%,#000) 0 100%/26px 51% repeat-x;
+ box-shadow:0 10px 30px #000}
+.paper.go{animation:feed 2.8s cubic-bezier(.25,.6,.35,1)}
+@keyframes feed{0%{transform:translateY(-100%)}8%{transform:translateY(-97%)}14%{transform:translateY(-92%)}}
+.tk-top{display:flex;justify-content:space-between;font:700 13px "Space Mono",monospace;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.tk-h{font:400 clamp(34px,8vw,50px)/1.05 "DM Serif Display",Georgia,serif;margin:16px 0 4px;overflow-wrap:anywhere}
+.tk-sub{font:400 14px "Space Mono",monospace;margin:0 0 18px}
+.screen{height:22px;border:2px solid var(--ink);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;margin:0 8% 8px;text-align:center;font:700 13px "Space Mono",monospace;line-height:22px}
+.map{display:grid;grid-template-columns:1.4em repeat(31,minmax(0,1fr));gap:2px;font:700 13px "Space Mono",monospace;align-items:center}
+.map b{font-weight:700;text-align:center}
+.seat{aspect-ratio:1;border:1px solid #14131255;border-radius:2px 2px 30% 30%;padding:0;background:none;cursor:default}
+.seat.x{visibility:hidden}
+.seat.c1{background:#9b958a;border-color:#9b958a}.seat.c2{background:#4a4642;border-color:#4a4642}.seat.c3{background:var(--ink);border-color:var(--ink)}
+.seat.c4{background:var(--red);border-color:var(--red)}
+.seat[data-d]{cursor:pointer}.seat.on{outline:2px solid var(--red);outline-offset:1px}
+.key{display:flex;align-items:center;justify-content:flex-end;gap:3px;font:13px "Space Mono",monospace;margin:8px 0 0;color:var(--mute)}
+.key i{width:11px;height:11px;border-radius:2px 2px 4px 4px}.key span{margin:0 4px}
+.day{font:13px/1.45 "Space Mono",monospace;margin:10px 0 0;border-left:3px solid var(--red);padding-left:10px}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;border-top:2px dashed var(--ink);border-bottom:2px dashed var(--ink);margin:20px 0;padding:16px 0}
+.f div{font:700 13px "Space Mono",monospace}
+.f span{display:block;font:400 clamp(17px,4.4vw,22px)/1.15 "DM Serif Display",Georgia,serif;margin-top:3px;overflow-wrap:anywhere}
+.sec{font:700 13px "Space Mono",monospace;margin:28px 0 12px;padding-top:12px;border-top:1px solid #14131233;display:flex;justify-content:space-between;gap:10px}
+.f+.sec{border-top:0;padding-top:0}
+.cols{display:flex;align-items:flex-end;gap:3px;height:110px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font:12px "Space Mono",monospace}
+.cols s{display:block;width:100%;background:var(--ink);text-decoration:none;border-radius:2px 2px 0 0;min-height:1px}
+.cols div.hi s{background:var(--red)}
+.cols u{text-decoration:none;margin-bottom:2px;font-size:12px}
+.lab{display:flex;gap:3px;font:12px "Space Mono",monospace;margin-top:4px}
+.lab span{flex:1;text-align:center;overflow:hidden}
+.hb{display:grid;grid-template-columns:3.6em minmax(0,1fr) 2.2em;gap:6px 10px;align-items:center;font:13px "Space Mono",monospace}
+.hb s{display:block;height:12px;background:var(--ink);text-decoration:none}
+.hb span:nth-child(3n){text-align:right}
+.fives{columns:2 180px;column-gap:24px;font:400 16px/1.3 "DM Serif Display",Georgia,serif;margin:0;padding:0;list-style:none}
+.fives li{break-inside:avoid;padding:4px 0;border-bottom:1px solid #14131222}
+.fives small{font:12px "Space Mono",monospace;color:var(--mute);margin-left:4px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.pair div{border:2px solid var(--ink);padding:10px 12px;font:700 13px "Space Mono",monospace}
+.pair span{display:block;font:400 19px/1.2 "DM Serif Display",Georgia,serif;margin-top:4px}
+.tear{position:relative;border-top:2px dashed var(--ink);margin:28px calc(-1*clamp(16px,5vw,30px)) 18px}
+.tear::before,.tear::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.tear::before{left:-11px}.tear::after{right:-11px}
+.stub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.hand{font:400 26px/1.05 "Reenie Beanie",cursive;margin:0}
+.bc{display:block;height:54px;width:150px}
+.bcn{font:12px "Space Mono",monospace;text-align:center;letter-spacing:.2em}
+.empty{font:16px "Space Mono",monospace;text-align:center;padding:30px 0}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+// Sample: lesleygujiji's 2026 Letterboxd diary (MM-DD|title|year|rating|rewatch)
+const SAMPLE=`12-16|Once Upon a Time in the Middle East|2026|4|0
+12-16|Avengers: Doomsday|2026|1|0
+12-16|Always Lalisa|2026|3|0
+12-15|Dune: Part Three|2026|1.5|0
+12-13|Miracle on 34th Street|1947|3.5|0
+12-12|Le Pont du Nord|1981|4|0
+12-11|Wicker|2026|3|0
+12-10|Center Stage|1991|4|1
+12-10|Industrial Noise|2025|3.5|0
+12-10|Underground Footages|2025|4|0
+12-10|Topology of a Night|2023|3.5|0
+12-09|A River in the Fog|2026|4|0
+12-09|I Know Who You Are|2026|2|0
+12-08|The Christophers|2025|3|0
+12-07|Magellan: At the Gates of Death, Part I: The Red Gate I, 0|1976|2|0
+12-07|Straits of Magellan: "Drafts and Fragments"|1974|3|0
+12-07|Histoire(s) du Cinéma 4b: The Signs Among Us|1998|4|0
+12-06|Annette|2021|4|1
+12-06|To Live and Die in L.A.|1985|3|0
+12-05|Metropolis|2001|3|0
+12-05|Metropolis|1927|3.5|0
+12-04|The History of Concrete|2026|3.5|0
+12-04|The Asphalt Jungle|1950|3.5|0
+12-03|The Wrong Man|1956|3|0
+12-03|Histoire(s) du Cinéma 4a: The Control of the Universe|1998|4|0
+12-02|Los Angeles Plays Itself|2003|4|0
+11-29|Eyes of Laura Mars|1978|2|0
+11-29|Symbiopsychotaxiplasm: Take One|1968|2.5|0
+11-28|The World|2004|4|0
+11-27|Wild Horse Nine|2026|1|0
+11-27|You Can See Everything|2026|2.5|0
+11-26|A Story from Chikamatsu|1954|4.5|0
+11-24|Silent Friend|2025|3.5|0
+11-24|Little Amélie or the Character of Rain|2025|4|0
+11-23|The Wind, One Brilliant Day|2026|2.5|0
+11-23|It's My Time|2026|3|0
+11-23|Bushman|1971|4|0
+11-22|Pepi, Luci, Bom|1980|3|0
+11-21|Crooklyn|1994|4|0
+11-21|Shaun the Sheep: The Beast of Mossy Bottom|2026|3.5|0
+11-21|I Love Boosters|2026|3|0
+11-20|Primetime|2026|3|0
+11-20|Johnny Guitar|1954|4.5|0
+11-20|Tristan Forever|2026|3|0
+11-19|Ink|2026|1.5|0
+11-18|Histoire(s) du Cinéma 3b: A New Wave|1998|4|1
+11-18|Nouvelle Vague|1990|4|0
+11-18|Histoire(s) du Cinéma 3a: The Coin of the Absolute|1998|5|0
+11-18|Ha-Chan, Shake Your Booty!|2026|2|0
+11-17|Everybody Go Home!|1960|3|0
+11-17|Rehearsals for a Revolution|2026|4.5|0
+11-16|Club Kid|2026|2.5|0
+11-16|Atlantic Rhapsody|2026|1|0
+11-16|Chronovisor|2026|4|0
+11-16|JoJo's Bizarre Adventure: Steel Ball Run|2026|4|0
+11-16|The Rib of the Greater Bay Area|2026|4.5|0
+11-15|Vintage Violence|2026|2|0
+11-14|Clockers|1995|4|0
+11-14|Unknown Pleasures|2002|3.5|0
+11-13|Full Phil|2026|4|0
+11-13|Too Much Sugar|2026|3.5|0
+11-13|9 Temples to Heaven|2026|3.5|0
+11-12|Farewell China|1990|2.5|0
+11-12|To Hold a Mountain|2026|3.5|0
+11-10|Flesh & Fuel|2026|3|0
+11-09|Maria's Day|1984|3|0
+11-08|Adult Supervision|2026|3|0
+11-07|Pusher|1996|3|0
+11-07|Possible Love|2026|3|0
+11-06|Laurence Anyways|2012|3|0
+11-05|The Infidel Mountain|1923|3|0
+11-05|The Three-Sided Mirror|1927|3|0
+11-04|The Beach|2000|2.5|0
+11-03|Melody of a Murder|1944|3|0
+11-02|Klara and the Sun|2026|2.5|0
+11-02|A Commonplace Story|1976|4|0
+11-02|Heartbeat|2022|3|0
+11-01|Tokyo!|2008|3.5|0
+10-29|Clayface|2026|3|0
+10-28|Theorem|1968|4|1
+10-28|Histoire(s) du Cinéma 3b: A New Wave|1998|4|0
+10-28|Queer Edward II|2026|3.5|0
+10-27|Donnie Darko|2001|3.5|0
+10-26|La Vénus électrique|2026|3|0
+10-26|On the Field of God in 1972-73|1974|4|0
+10-25|24 City|2008|4|0
+10-24|Summer of Sam|1999|3|0
+10-24|Desperately Seeking Susan|1985|4.5|0
+10-23|Species|2026|3|0
+10-22|The Social Reckoning|2026|2|0
+10-21|Other Mommy|2026|0.5|0
+10-20|Touki Bouki|1973|4|0
+10-18|F for Fake|1973|3|0
+10-18|Histoire(s) du Cinéma 2b: Deadly Beauty|1997|5|0
+10-17|La Gradiva|2026|4|0
+10-17|You Are the Film|2026|2.5|0
+10-16|Light Pillar|2026|3|0
+10-16|Doggerland|2026|3.5|0
+10-16|Truly Naked|2026|3|0
+10-16|Ice Cream Man|2026|3|0
+10-15|Pola X|1999|3|1
+10-14|Closed Curtain|2013|3.5|0
+10-13|Falling into Place: Kai Jones|2024|3|0
+10-13|Rogatkin|2025|3|0
+10-13|Flow Vision|2025|3|0
+10-13|Arctic Alchemy|2025|3.5|0
+10-13|Old Man Lightning|2025|4|0
+10-13|That One Friend|2025|3|0
+10-12|Encounter|1963|4|0
+10-12|The Lady from Constantinople|1969|4|0
+10-11|She's Gotta Have It|1986|4|0
+10-10|28 Days Later|2002|2|0
+10-09|Kung Fu Soccer|2026|3|0
+10-09|Below Her Mouth|2016|3.5|0
+10-08|Digger|2026|2|0
+10-07|We're Nothing at All|2026|3|0
+10-06|Histoire(s) du Cinéma 2a: Only Cinema|1997|4|0
+10-06|Orpheus|1950|4|0
+10-04|NAZA|2026|4|0
+10-04|Go West|1925|5|0
+10-03|Girl 6|1996|4|0
+10-03|Forgotten Island|2026|4|0
+10-02|10s Across the Borders|2025|4|0
+10-01|Flirt|1995|3|0
+10-01|Six Months in a Pink and Blue Building|2026|3|0
+09-30|Joyless Street|1925|3.5|0
+09-29|Pickpocket|1997|4.5|1
+09-27|Barbara Forever|2026|4|0
+09-26|Inside Man|2006|4|0
+09-25|Cure|1997|5|1
+09-24|Bram Stoker's Dracula|1992|3|0
+09-24|En gång skall du vara en av dem som levat för längesen||3.5|0
+09-23|Our Land|2025|4|0
+09-23|Resident Evil|2026|4.5|0
+09-21|Carola!|2026|2.5|0
+09-21|The Rules of the Game|1939|4|0
+09-20|Kanal|1957|4|0
+09-20|The Gold Rush|1925|4|0
+09-19|Bad Apples|2025|2.5|0
+09-19|M|1931|3|0
+09-18|Run Lola Run|1998|3.5|0
+09-17|The Circle|2000|3|0
+09-15|The Dog Stars|2026|3|0
+09-15|The Journey to Mexico|1989|3.5|0
+09-14|The Water of the Seine|1983|4|0
+09-14|Notre-Dame de Paris|1998|4|0
+09-13|A Generation|1955|2.5|0
+09-12|Jungle Fever|1991|3|0
+09-11|Se7en|1995|3|0
+09-10|Holy Motors|2012|5|1
+09-06|Lions Love|1969|4|0
+09-06|In the White City|1983|3|0
+09-05|Mo' Better Blues|1990|3|0
+09-05|Offside|2006|4|0
+09-05|Locals|2022|3.5|0
+09-04|The Creatures|1966|3.5|0
+09-03|Accattone|1961|3|0
+09-02|Histoire(s) du Cinéma 1a: All the (Hi)stories|1988|5|0
+09-02|Histoire(s) du Cinéma 1b: A Single (Hi)story|1989|4|0
+08-30|Panelstory or Birth of a Community|1981|3.5|0
+08-29|The Public Enemy|1931|3|0
+08-28|The Invite|2026|3.5|0
+08-27|The Match|2026|3|0
+08-26|Cyclo|1995|1|1
+08-25|The White Balloon|1995|3.5|0
+08-24|Herbaria|2022|3.5|0
+08-23|The Third Man|1949|4|0
+08-23|The Cool World|1963|4|0
+08-22|Suzhou River|2000|4|1
+08-22|Salaam Bombay!|1988|3|0
+08-22|Manila in the Claws of Light|1975|3|0
+08-21|Nowhere to Lay My Eyes|2026|4|0
+08-20|Inte Ett Riktigt Jobb|2026|4|0
+08-20|Arco|2025|2.5|0
+08-17|The End of Oak Street|2026|3|0
+08-15|The Juniper Tree|1990|3.5|0
+08-07|Natural Born Killers|1994|3.5|0
+08-06|It Follows|2014|4.5|1
+08-05|Shallow Grave|1994|4|0
+08-05|It Follows|2014|4.5|1
+08-04|Rebuilding|2025|3.5|0
+08-03|Spider-Man: Brand New Day|2026|3.5|0
+08-03|Opera|1987|2.5|0
+07-26|The Shining|1980|3.5|1
+07-25|A Nightmare on Elm Street|1984|4|0
+07-22|The Host|2006|3.5|0
+07-22|Toy Story 2|1999|4|0
+07-18|The Odyssey|2026|2.5|0
+07-16|Miss Baek|2018|2.5|0
+07-16|Minions & Monsters|2026|2.5|0
+07-15|Persona|1966|4|1
+07-15|Interstellar|2014|3|1
+07-14|The Prestige|2006|2|0
+07-13|Black Cat, White Cat|1998|3.5|0
+07-12|Happy End|2017|3|0
+07-12|The Misfits|1961|2.5|0
+07-10|The Furious|2025|3.5|0
+07-10|Evil Dead Burn|2026|1|0
+07-09|East of Eden|1955|3|0
+07-08|Beach Rats|2017|3.5|0
+07-07|Black God, White Devil|1964|3|0
+07-06|A Real Young Girl|1976|3|0
+07-05|X|2022|2.5|0
+07-04|Leviticus|2026|1|0
+07-04|Toy Story 5|2026|3|0
+06-28|Adalen 31|1969|3|0
+06-24|Toy Story 4|2019|3.5|0
+06-24|Toy Story 3|2010|4|0
+06-23|Ingrid Bergman: In Her Own Words|2015|4|0
+06-21|Cave of Forgotten Dreams|2010|3|0
+06-21|Cageman|1992|4|0
+06-18|Colony|2026|3.5|0
+06-15|Disclosure Day|2026|5|0
+06-15|All About Women|2008|4|0
+06-11|Dear You|2026|4|0
+06-04|The Legend|1993|3.5|0
+06-04|The Luminous Life|2025|4|0
+06-04|Viva La Vida|2024|3|0
+06-01|Without Kelly|2025|2|0
+06-01|Deck 5B|2024|2.5|0
+05-31|Backrooms|2026|3|0
+05-31|We Are Aliens|2026|0|0
+05-30|Bergman Island|2021|0|0
+05-29|The Mandalorian and Grogu|2026|2|0
+05-29|Frida - Viva la vida|2019|3|0
+05-26|The Diary of a Chambermaid|2026|4|0
+05-22|The Dreamed Adventure|2026|4|0
+05-22|Coward|2026|3|0
+05-22|Thanks for Coming|2026|5|0
+05-21|Vertiginous|2026|4|0
+05-21|La Bola Negra|2026|2|0
+05-21|The Man I Love|2026|2.5|0
+05-21|Roma Elastica|2026|3|0
+05-21|A Man of His Time|2026|1|0
+05-20|The Samurai and the Prisoner|2026|3|0
+05-20|Red Rocks|2026|5|0
+05-20|Bitter Christmas|2026|3.5|0
+05-20|Minotaur|2026|2.5|0
+05-19|Torino Shadow|2026|1|0
+05-19|The Unknown|2026|4|0
+05-19|Her Private Hell|2026|3|0
+05-19|Fjord|2026|2|0
+05-19|All the Lovers in the Night|2026|3|0
+05-18|Clarissa|2026|3|0
+05-18|Viva Carmen|2026|3|0
+05-18|Gentle Monster|2026|2|0
+05-18|Hope|2026|3|0
+05-18|The Beloved|2026|1|0
+05-18|Jim Queen|2026|4|0
+05-17|Sheep in the Box|2026|2|0
+05-17|Double Freedom|2026|3|0
+05-17|Paper Tiger|2026|4|0
+05-17|All of a Sudden|2026|5|0
+05-16|Teenage Sex and Death at Camp Miasma|2026|4|0
+05-16|A Girl Unknown|2026|2|0
+05-15|Broken English|2025|3|0
+05-13|Maurice|1987|3.5|0
+05-10|Billie Eilish — Hit Me Hard and Soft: The Tour (Live in 3D)|2026|4.5|0
+05-09|Léon Morin, Priest|1961|3.5|0
+05-08|The Devil Wears Prada 2|2026|1|0
+05-07|La belle année|2026|4|0
+05-05|Montreal, My Beautiful|2025|4|0
+05-03|Dead Man's Wire|2025|3|0
+05-02|The World of Love|2025|3|0
+05-02|Le Cercle Rouge|1970|3.5|0
+04-30|Pride|2014|4|0
+04-29|From Dusk Till Dawn|1996|4|0
+04-27|Le Doulos|1962|3.5|0
+04-21|The Patron|2026|2.5|0
+04-19|Shakespeare-Wallah|1965|3.5|0
+04-19|Who Saw Her Die?|1972|2|0
+04-17|Army of Shadows|1969|3|0
+04-14|A Page of Madness|1926|3|0
+04-14|The Fall of the House of Usher|1929|3.5|0
+04-13|Miracle in Milan|1951|4|0
+04-12|The Super Mario Galaxy Movie|2026|2|0
+04-11|Bob le Flambeur|1956|3|0
+04-10|The Big Lebowski|1998|3|0
+04-10|Workers Leaving the Factory|1995|4|0
+04-09|The Strange Ones|1950|4|0
+04-08|Faithless|2000|3.5|0
+04-05|The Wizard of the Kremlin|2025|3.5|0
+04-04|Celtic Utopia|2025|4|0
+04-04|The Moment|2026|3|0
+04-04|Shoot the Piano Player|1960|3|0
+04-03|The Drama|2026|2.5|0
+04-03|A Cop|1972|3.5|0
+04-02|Howards End|1992|3|0
+03-31|Stalker|1979|3.5|0
+03-29|The Testament of Ann Lee|2025|1|0
+03-29|A Hen in the Wind|1948|3|0
+03-28|Holy Smoke|1999|3|0
+03-27|Project Hail Mary|2026|2|0
+03-27|Bully|2001|4|0
+03-25|The Bride!|2026|2|0
+03-22|House of Games|1987|4|0
+03-19|Equinox Flower|1958|4|0
+03-15|Girl|2025|2|0
+03-14|Kill Bill: The Whole Bloody Affair|2004|3.5|0
+03-08|Seeds|2025|4|0
+03-08|Inherent Vice|2014|4|0
+03-07|Hoppers|2026|3.5|0
+03-05|Don't Forget the Oatmeal|2026|3|0
+03-02|Redoubt|2025|3|0
+03-02|Duet for Cannibals|1969|3.5|0
+03-01|Tycoon|2026|4|0
+03-01|Hamnet|2025|2|0
+02-28|Scream 7|2026|2.5|0
+02-28|The Legend of the Suram Fortress|1985|3|0
+02-27|Amrum|2025|3|0
+02-27|Scarlet|2025|1|0
+02-26|The Master|2012|3|0
+02-25|Bad Lieutenant|1992|3.5|0
+02-22|Rose|2026|2|0
+02-22|My Wife Cries|2026|5|0
+02-22|Dao|2026|3.5|0
+02-22|Foreign Travel|2026|4|0
+02-22|If I Were Alive|2026|3|0
+02-22|A New Dawn|2026|3|0
+02-22|The Day She Returns|2026|4.5|0
+02-22|We Are All Strangers|2026|2|0
+02-20|Eight Bridges|2026|3.5|0
+02-20|Queen at Sea|2026|3.5|0
+02-20|The Blood Countess|2026|3|0
+02-15|Wuthering Heights|2026|1|0
+02-15|You are the Best|2025|4|0
+02-15|The Girl in the Snow|2025|3|0
+02-11|The Voice of Hind Rajab|2025|2|0
+02-07|The Naked Gun|2025|4|0
+02-07|The Flavor of Green Tea Over Rice|1952|4|0
+02-07|Andriesh|1954|2.5|0
+02-05|Pillion|2025|4|0
+02-05|Marty Supreme|2025|4|0
+02-01|Short Cuts|1993|3|0
+02-01|A Swedish Love Story|1970|4|0
+01-30|Ella McCay|2025|4|0
+01-30|Magnolia|1999|4.5|0
+01-29|Floating Weeds|1959|3|0
+01-26|Sons of the Neon Night|2025|3|0
+01-25|The Blue Trail|2025|2.5|0
+01-24|Die My Love|2025|1|0
+01-24|Sweetie|1989|3|0
+01-24|The Best Man's Wedding|2000|4|0
+01-20|Shame|1968|3.5|0
+01-19|The White Game|1968|4|0
+01-18|Sound of Falling|2025|0|0
+01-17|The Piano|1993|3|0
+01-17|The Girl with the Dragon Tattoo|2011|4|0
+01-16|28 Years Later: The Bone Temple|2026|2|0
+01-14|Rains Over Babel|2025|3|0
+01-10|Ocean's Eleven|2001|3|0
+01-09|All I Had Was Nothingness|2025|4|0
+01-04|I'm Not There|2007|4|0
+01-03|Exit 8|2025|3|0
+01-02|100 METERS|2025|3.5|0`;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const stars=r=>r?'★'.repeat(Math.floor(r))+(r%1?'½':''):'–';
+const fmt=d=>{const [y,m,dd]=d.split('-');return `${+dd} ${MON[m-1]}`};
+let ENT=[],USER='';
+
+function sample(){USER='lesleygujiji';ENT=SAMPLE.split('\n').map(l=>{const [md,t,y,r,rw]=l.split('|');return{d:'2026-'+md,t,y:+y||null,r:+r||null,rw:rw==='1'}});loadYears();print()}
+
+function csv(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f||r.length){r.push(f);R.push(r)}const h=(R.shift()||[]).map(s=>s.replace(/^\uFEFF/,'').trim());return R.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]??''])))}
+
+async function load(file){
+  say('Reading');
+  try{
+    let diary='',prof='';
+    if(/\.zip$/i.test(file.name)){
+      const z=await JSZip.loadAsync(file);
+      const find=n=>Object.values(z.files).find(f=>!f.dir&&f.name.split('/').pop().toLowerCase()===n);
+      const d=find('diary.csv'),p=find('profile.csv');
+      if(!d){say('No diary.csv in zip');return}
+      diary=await d.async('string');if(p)prof=await p.async('string');
+    }else diary=await file.text();
+    const rows=csv(diary);
+    const E=rows.map(o=>({d:(o['Watched Date']||o['Date']||'').slice(0,10),t:o.Name||'',y:+o.Year||null,r:+o.Rating||null,rw:/^yes$/i.test(o.Rewatch||'')})).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.d)&&e.t);
+    if(!E.length){say('Diary is empty');return}
+    E.sort((a,b)=>b.d.localeCompare(a.d));
+    ENT=E;USER=prof?(csv(prof)[0]?.Username||'you'):'you';
+    loadYears();print();
+  }catch(e){say('Jammed · try again');}
+}
+
+let Y='';
+function loadYears(){const ys=[...new Set(ENT.map(e=>e.d.slice(0,4)))].sort().reverse();Y=ys[0]||'';chips(ys)}
+function chips(ys){$('yr').innerHTML=ys.slice(0,6).map(y=>`<button type="button" role="radio" aria-checked="${y===Y}" data-y="${esc(y)}">${esc(y)}</button>`).join('')}
+let lt;function say(a){clearTimeout(lt);$('lcd').textContent=a}
+
+function stats(year){
+  const e=ENT.filter(x=>x.d.startsWith(year)).sort((a,b)=>a.d.localeCompare(b.d));
+  const rated=e.filter(x=>x.r);const avg=rated.reduce((s,x)=>s+x.r,0)/(rated.length||1);
+  const dist=Array(10).fill(0);rated.forEach(x=>dist[Math.round(x.r*2)-1]++);
+  const mon=Array(12).fill(0);e.forEach(x=>mon[+x.d.slice(5,7)-1]++);
+  const byDay={};e.forEach(x=>(byDay[x.d]=byDay[x.d]||[]).push(x));
+  const days=Object.keys(byDay).sort();
+  let best=0,run=0,prev=null;days.forEach(d=>{const t=Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5;run=prev!==null&&t-prev===1?run+1:1;best=Math.max(best,run);prev=t});
+  const topDay=days.reduce((a,d)=>byDay[d].length>(byDay[a]?.length||0)?d:a,days[0]);
+  const dec={};e.forEach(x=>{if(x.y){const k=Math.floor(x.y/10)*10;dec[k]=(dec[k]||0)+1}});
+  const withY=e.filter(x=>x.y);const oldest=withY.reduce((a,x)=>!a||x.y<a.y?x:a,null);
+  const fresh=withY.filter(x=>x.y>=+year-1).length;
+  const fives=e.filter(x=>x.r===5);
+  const low=rated.filter(x=>x.r<=1);
+  return{e,n:e.length,titles:new Set(e.map(x=>x.t+'|'+x.y)).size,rw:e.filter(x=>x.rw).length,avg,rated:rated.length,dist,mon,byDay,days,best,topDay,dec,oldest,fresh,withY:withY.length,fives,low};
+}
+
+function barcode(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);let x=0,s='';while(x<146){h=Math.imul(h^(h>>>13),1274126177)>>>0;const w=1+h%3,g=1+(h>>>4)%3;s+=`<rect x="${x}" y="0" width="${w}" height="54"/>`;x+=w+g}return `<svg class="bc" viewBox="0 0 150 54" fill="#141312" aria-hidden="true">${s}</svg>`}
+
+function print(){
+  const year=Y;if(!year)return;
+  const S=stats(year);
+  const busyM=S.mon.indexOf(Math.max(...S.mon));
+  const maxM=Math.max(...S.mon,1),maxD=Math.max(...S.dist,1);
+  const decs=Object.entries(S.dec).sort((a,b)=>b[0]-a[0]);const maxDec=Math.max(...decs.map(d=>d[1]),1);
+  const serial=`No. ${year}-${String(S.n).padStart(4,'0')}`;
+  let map='<span></span>'+Array.from({length:31},(_,i)=>`<b>${(i+1)%5===0||i===0?i+1:''}</b>`).join('');
+  for(let m=0;m<12;m++){const dim=new Date(+year,m+1,0).getDate();map+=`<b>${MON[m][0]}</b>`;for(let d=1;d<=31;d++){if(d>dim){map+='<span class="seat x"></span>';continue}const k=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const c=(S.byDay[k]||[]).length;map+=c?`<button class="seat c${Math.min(c,4)}" data-d="${k}" aria-label="${fmt(k)}: ${c} film${c>1?'s':''}"></button>`:'<span class="seat"></span>'}}
+  const last=S.e[S.e.length-1];
+  $('tk').innerHTML=`
+  <div class="tk-top"><span>ADMIT ONE · ${esc(USER)}</span><span>${serial}</span></div>
+  <h1 class="tk-h">${esc(year)} at the movies</h1>
+  <p class="tk-sub">${S.n} film${S.n===1?'':'s'} · ${S.days.length} day${S.days.length===1?'':'s'}</p>
+  <div class="screen">SCREEN</div>
+  <div class="map" id="map">${map}</div>
+  <div class="key"><span>0</span><i style="border:1px solid #14131255"></i><i style="background:#9b958a"></i><i style="background:#4a4642"></i><i style="background:#141312"></i><i style="background:#c4261d"></i><span>4+</span></div>
+  <p class="day" id="day" hidden></p>
+  <div class="f">
+    <div>HALL<span>${MON[busyM]} · ${S.mon[busyM]}</span></div>
+    <div>SEAT<span>${S.topDay?fmt(S.topDay)+' · ×'+S.byDay[S.topDay].length:'–'}</span></div>
+    <div>PRICE<span>★${S.avg.toFixed(2)}</span></div>
+    <div>FIRST<span>${S.e[0]?fmt(S.e[0].d):'–'}</span></div>
+    <div>LAST<span>${last?fmt(last.d):'–'}</span></div>
+    <div>STREAK<span>${S.best} day${S.best===1?'':'s'}</span></div>
+  </div>
+  <div class="sec"><span>Month</span></div>
+  <div class="cols">${S.mon.map((v,i)=>`<div class="${i===busyM?'hi':''}"><u>${v||''}</u><s style="height:${v/maxM*100}%"></s></div>`).join('')}</div>
+  <div class="lab">${MON.map(m=>`<span>${m[0]}</span>`).join('')}</div>
+  <div class="sec"><span>Rating</span></div>
+  <div class="cols">${S.dist.map((v,i)=>`<div class="${v===maxD?'hi':''}"><u>${v||''}</u><s style="height:${v/maxD*100}%"></s></div>`).join('')}</div>
+  <div class="lab">${S.dist.map((_,i)=>`<span>${(i+1)/2}</span>`).join('')}</div>
+  <div class="sec"><span>Decade</span></div>
+  <div class="hb">${decs.map(([k,v])=>`<span>${k}s</span><s style="width:${v/maxDec*100}%"></s><span>${v}</span>`).join('')}</div>
+  ${S.fives.length?`<div class="sec"><span>Five stars</span><span style="color:var(--red)">★★★★★</span></div><ul class="fives">${S.fives.map(x=>`<li>${esc(x.t)}<small>${esc(x.y||'')}</small></li>`).join('')}</ul>`:''}
+  ${S.oldest?`<div class="pair"><div>OLDEST<span>${esc(S.oldest.t)} (${S.oldest.y})</span></div></div>`:''}
+  <div class="tear"></div>
+  <div class="stub">
+    <p class="hand">${last?esc(last.t):''}</p>
+    <div>${barcode(USER+year+S.n)}<div class="bcn">${esc(year)}${String(S.n).padStart(4,'0')}</div></div>
+  </div>`;
+  const tk=$('tk');tk.classList.remove('go');void tk.offsetWidth;tk.classList.add('go');
+  say('Printing');lt=setTimeout(()=>$('lcd').textContent='Take your ticket ↓',2800);
+}
+
+$('print').addEventListener('click',print);
+$('yr').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;Y=b.dataset.y;$('yr').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));print()});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)load(f);e.target.value=''});
+$('tk').addEventListener('click',e=>{const b=e.target.closest('.seat[data-d]');if(!b)return;document.querySelectorAll('.seat.on').forEach(s=>s.classList.remove('on'));b.classList.add('on');const k=b.dataset.d,L=ENT.filter(x=>x.d===k);$('day').hidden=false;$('day').innerHTML=`<b>${fmt(k)}</b> — `+L.map(x=>`${esc(x.t)} <span style="color:#c4261d">${stars(x.r)}</span>`).join(' · ')});
+const M=$('mach');['dragenter','dragover'].forEach(t=>M.addEventListener(t,e=>{e.preventDefault();M.classList.add('drag')}));['dragleave','drop'].forEach(t=>M.addEventListener(t,e=>{e.preventDefault();M.classList.remove('drag')}));M.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)load(f)});
+sample();
+}
+</script>
+</body>
+</html>
