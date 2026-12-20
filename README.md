@@ -40,7 +40,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 19 | Dec 14 | [Six Degrees of Cinema](#day-19--six-degrees-of-cinema) | ✅ Shipped |
 | 20 | Dec 16 | [Subtitle Player](#day-20--subtitle-player) | ✅ Shipped |
 | 21 | Dec 18 | [Letterboxd Ticket Machine](#day-21--letterboxd-ticket-machine) | ✅ Shipped |
-| 22 | Dec 20 | — | 🔒 |
+| 22 | Dec 20 | [Tiny Table](#day-22--tiny-table) | ✅ Shipped |
 | 23 | Dec 22 | — | 🔒 |
 | 24 | Dec 24 | — | 🔒 |
 
@@ -327,3 +327,17 @@ A red vintage cinema ticket machine that prints your year on Letterboxd as one l
 - **Stack:** one HTML file, JSZip, plain CSS and JS, GitHub Pages.
 
 ![Day 21](docs/screenshots/day-21.png)
+
+## Day 22 · Tiny Table
+
+**Shipped Dec 20** · [Open the kitchen](https://lesley-qing-gu.github.io/ChristmasChallenge/days/22/) · Page: [`days/22/`](days/22)
+
+A phone-first diary for home cooking, in a sticker-journal look. Snap a dish, and the background is cut away on your phone so it becomes a sticker on your kitchen shelf.
+
+- **Kitchen:** every dish you've cooked as a cut-out plate, with how many times you've made it, categories, favourites and search. Cooked it again? One tap.
+- **Diary:** a big date card with the day's dishes stuck around it, and a calendar where each day shows what you cooked.
+- **What to eat:** a random pick that favours dishes you haven't made in a while, plus "Not in a while" and "Most cooked" rows.
+- **On-device cutout:** an ISNet background-removal model runs in a Web Worker with onnxruntime-web; if it can't, you crop the photo to a round plate instead. Photos and dishes are saved in your browser (IndexedDB) and never leave your phone.
+- **Stack:** one HTML file, onnxruntime-web (MIT), the IMG.LY ISNet model (AGPL-3.0), GitHub Pages.
+
+![Day 22](docs/screenshots/day-22.png)

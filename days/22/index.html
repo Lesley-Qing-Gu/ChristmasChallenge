@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tiny Table</title>
+<meta name="claude:search" content="A phone-first home cooking diary and menu app. Snap a photo of a dish, the background is cut out automatically on the device, name it and it becomes a plate in your kitchen grid; a calendar shows what was cooked each day and a random picker suggests what to cook next. Sticker-diary look: beige grid paper, cobalt blue type, food cutouts with white sticker outlines and a big date card above the calendar, like a food journal or personal recipe portfolio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&family=DM+Serif+Display:ital@0;1&family=Archivo+Black&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* Sticker diary: grid paper, cobalt ink, white-outlined cutouts */
+:root{color-scheme:light;--bg:#ede8df;--line:#e1d9cc;--ink:#1f35c7;--muted:#8f8cab;--card:#fff;--edge:#e0d8cb;--on:#1f35c7;--note:#e2e6fb;--blue:#dfe4fb;--red:#e5484d;--yel:#1f35c7;--sh:rgba(60,40,10,.16);--stk:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 5px 6px rgba(60,40,10,.22))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.55 "DM Sans","Noto Sans SC",system-ui,-apple-system,"PingFang SC",sans-serif;overflow-x:clip;min-height:100vh}
+.big-n{font-family:"Archivo Black","DM Sans",sans-serif;font-weight:400}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2.5px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{max-width:600px;margin:0 auto;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{padding:calc(env(safe-area-inset-top) + 18px) 18px 6px;display:flex;align-items:center;gap:12px}
+.tdy{min-height:40px;padding:0 16px;border-radius:50%/50%;border:1.5px solid var(--ink);background:none;font-weight:700;font-size:15px}
+header h1{margin:0;font:italic 400 34px/1.1 "DM Serif Display",Georgia,serif;color:var(--ink);flex:1;letter-spacing:-.02em}
+#status{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--red);display:grid;place-items:center}
+.chips{display:flex;gap:8px;padding:12px 18px}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--card);box-shadow:0 1px 0 var(--edge);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#fff}
+.search{margin:0 18px;display:flex;align-items:center;gap:8px;background:var(--card);border:0;border-radius:14px;padding:0 12px}
+.search input{border:0;background:none;outline:0;height:44px;font-size:16px;flex:1}
+</style>
+<style>
+.back{display:inline-block;margin:calc(env(safe-area-inset-top) + 10px) 18px 0;font-size:13px;font-weight:700;color:var(--muted);text-decoration:none}
+.back+header{padding-top:4px}
+.credits{margin:28px 18px 0;text-align:center;font-size:12px;color:var(--muted)}
+.credits a{color:inherit}
+</style>
+<div class="app">
+<a class="back" href="../../">← Shipmas calendar · Day 22</a>
+<header><h1 id="ttl">Tiny Table</h1><button class="tdy" id="tdy" data-act="today" hidden>Today</button><button id="status" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M4 4l16 16"/></svg></button></header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px;padding:6px 14px 10px}
+@media(min-width:540px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dish{border:0;background:none;padding:0;text-align:center;display:block;width:100%}
+.pl{aspect-ratio:1;display:grid;place-items:center;position:relative;isolation:isolate}
+.pl img{width:100%;height:100%;object-fit:contain;filter:var(--stk)}
+.dish b{display:block;font-weight:700;font-size:14px;line-height:1.3;margin-top:8px;overflow-wrap:anywhere}
+.dish small{display:block;color:var(--muted);font-size:13px}
+.ph{width:86%;aspect-ratio:1;border-radius:50%;background:var(--card);border:1.5px solid var(--edge);box-shadow:inset 0 0 0 9px #f6f2ec,inset 0 0 0 10.5px var(--edge),0 6px 10px var(--sh);display:grid;place-items:center;font:900 clamp(18px,5.5vw,26px)/1 "DM Sans","Noto Sans SC",sans-serif;color:var(--muted)}
+.fav{position:absolute;top:2px;right:2px;color:var(--red)}
+.empty{text-align:center;padding:40px 24px;color:var(--muted)}
+.empty .ph{width:150px;margin:0 auto 18px;font-size:44px}
+.empty button{margin-top:14px}
+.addph{border:0;background:none;padding:0;display:block;margin:20px auto 0;width:170px}
+.addph .ph{width:100%;border-style:dashed;color:var(--ink);background:none;box-shadow:none;border:2px dashed var(--ink)}
+.cnt-b{display:inline-flex;align-items:center;gap:3px;color:var(--muted);font-size:13px;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;background:var(--note);font-size:14px;font-weight:700}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:#fff7ea;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--card);color:var(--ink);border:0;box-shadow:0 1px 0 var(--edge)}
+.btn:disabled{opacity:.45}
+</style>
+<main id="v-kitchen"></main>
+
+<style>
+.card{position:relative;margin:8px 14px 0;background:var(--card);border-radius:22px;box-shadow:0 10px 24px var(--sh);aspect-ratio:1.45;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card .y{font-size:clamp(16px,4.6vw,22px);line-height:1}
+.card .m{font-size:clamp(22px,6.6vw,32px);line-height:1;letter-spacing:.01em}
+.card small{font-size:13px;line-height:1.2;margin-top:4px;font-weight:700}
+.card .d{font-size:clamp(84px,27vw,132px);line-height:.95;margin-top:2px;position:relative}
+.card .n{position:absolute;left:100%;top:8%;margin-left:6px;width:28px;height:28px;border:1.5px solid var(--ink);border-radius:50%;font:700 14px/25px "DM Sans",sans-serif}
+.card .s{position:absolute;width:31%;border:0;background:none;padding:0;aspect-ratio:1}
+.card .s img{width:100%;height:100%;object-fit:contain;filter:var(--stk)}
+.card .s .ph{width:100%;font-size:28px}
+.card .add{position:absolute;right:16px;bottom:14px;width:44px;height:44px;border-radius:50%;border:2px dashed var(--ink);background:none;display:grid;place-items:center}
+.calh{display:flex;align-items:center;justify-content:space-between;padding:20px 18px 8px}
+.calh b{font-size:21px;font-weight:700}.calh b small{font-size:14px;margin-left:8px;font-weight:500;letter-spacing:.04em}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center}
+.calh .ib{background:#f6f2ec}
+.wk,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;padding:0 8px}
+.wk span{font-size:14px;color:var(--muted);padding:6px 0;font-weight:700}
+.day{border:0;background:none;padding:0;border-radius:50%;min-height:62px;display:grid;place-items:center;position:relative}
+.day>i{font-style:normal;font-size:19px;font-weight:700;line-height:36px;width:36px;border-radius:50%}
+.day.out{visibility:hidden}
+.day.has>i{visibility:hidden}
+.day.td>i{box-shadow:inset 0 0 0 2px var(--ink)}
+.day.sel{background:var(--note)}
+.stk{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.stk img,.stk span{grid-area:1/1;width:50px;height:50px;object-fit:contain;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 3px 4px rgba(60,40,10,.25))}
+.n2>:nth-child(1){transform:translate(-6px,-4px) rotate(-6deg) scale(.82)}.n2>:nth-child(2){transform:translate(7px,5px) rotate(8deg) scale(.82)}
+.n3>:nth-child(1){transform:translate(-9px,-6px) rotate(-8deg) scale(.72)}.n3>:nth-child(2){transform:translate(9px,-5px) rotate(7deg) scale(.72)}.n3>:nth-child(3){transform:translate(0,8px) rotate(-2deg) scale(.74)}
+.stk span{border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;font-weight:700}
+.nb{position:absolute;top:1px;right:1px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--ink);color:#fff;font:700 13px/19px "DM Sans",sans-serif;border:1.5px solid #fff;font-style:normal}
+.dp{padding:14px 14px 0}
+.dp h2{font-size:17px;margin:0 0 10px;font-weight:900}
+.row{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--card);box-shadow:0 1px 0 var(--edge);border-radius:18px;padding:8px 14px 8px 8px;margin-bottom:10px;text-align:start}
+.row .pl{width:64px;flex:none}
+.row .ph{width:58px;font-size:20px;box-shadow:0 4px 8px var(--sh)}
+.row b{display:block;font-size:16px}
+.row small{color:var(--muted);font-size:13px}
+</style>
+<main id="v-diary" hidden></main>
+
+<style>
+.pick{margin:8px 14px 0;border-radius:24px;background:var(--card);box-shadow:0 10px 24px var(--sh);padding:22px 18px 20px;text-align:center}
+.pick .pl{width:min(56vw,250px);margin:0 auto}
+.pick .ph{width:100%;font-size:44px}
+.pick h2{margin:14px 0 6px;font:400 26px/1.1 "Archivo Black","Noto Sans SC",sans-serif}
+.pick p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.pick .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.spin{animation:spin .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes spin{from{transform:rotate(-200deg) scale(.6);opacity:.2}to{transform:none;opacity:1}}
+.sec{padding:20px 18px 6px;font-size:15px;font-weight:900;margin:0}
+.strip{display:flex;gap:14px;padding:4px 18px 8px;scroll-snap-type:x mandatory}
+.strip .dish{flex:none;width:104px;scroll-snap-align:start}
+</style>
+<main id="v-eat" hidden></main>
+<p class="credits">Photos and dishes stay on this device. Cutout runs locally with the <a href="https://github.com/imgly/background-removal-js">IMG.LY ISNet model</a> (AGPL-3.0) on <a href="https://github.com/microsoft/onnxruntime">onnxruntime-web</a> (MIT).</p>
+</div>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,#f6f3ee 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--edge);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs div{max-width:600px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 84px}
+.tab{border:0;background:none;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:#a6abe0}
+.tab[aria-current=page]{color:var(--yel);font-weight:700}
+.fab{width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:#fff7ea;display:grid;place-items:center;justify-self:end;margin-top:-18px;box-shadow:0 8px 18px rgba(31,53,199,.35)}
+</style>
+<nav class="tabs"><div>
+<button class="tab" data-tab="kitchen" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>Kitchen</button>
+<button class="tab" data-tab="diary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Diary</button>
+<button class="tab" data-tab="eat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M21 3l-6 6M15 3h6v6"/></svg>What to eat</button>
+<button class="fab" id="fab" aria-label="Add a dish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+</div></nav>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);background-image:inherit;background-size:30px 30px;overflow-y:auto;transform:translateY(102%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+body .sheet{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 26px}
+.sheet.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sin{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(30px + env(safe-area-inset-bottom))}
+.sbar{display:flex;align-items:center;justify-content:space-between;min-height:52px}
+.sbar b{font-size:17px}
+.stage{position:relative;width:min(100%,52vh);aspect-ratio:1;margin:6px auto 0;touch-action:none}
+.stage canvas{width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;font-size:15px;font-weight:500}
+.ov:empty{display:none}
+.bar{width:60%;height:8px;border-radius:9px;background:var(--edge);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);width:0;transition:width .2s}
+.bar.ind i{width:35%;animation:ind 1.1s ease-in-out infinite}
+@keyframes ind{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+.seg{display:flex;background:var(--card);border:1.5px solid var(--edge);border-radius:999px;padding:4px;margin:14px auto 0;max-width:360px}
+.seg button{flex:1;min-height:40px;border:0;background:none;border-radius:999px;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--yel);color:#fff}
+.rz{display:flex;align-items:center;gap:12px;max-width:340px;margin:14px auto 0;color:var(--ink)}
+.rz svg{flex:none;opacity:.55}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:none;margin:0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--p),#d6cec2 var(--p))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--p),#d6cec2 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 6px var(--sh)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 6px var(--sh)}
+.fld{display:block;margin-top:16px}
+.fld>span{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.fld input{width:100%;height:52px;border-radius:16px;border:1.5px solid var(--edge);background:var(--card);padding:0 16px;font-size:18px;font-weight:700}
+.fld input[type=date]{font-size:16px;font-weight:500}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.hint{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--note);font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hint:empty{display:none}
+.hint label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hint input{width:20px;height:20px;accent-color:var(--ink)}
+.save{width:100%;margin-top:22px;min-height:50px;font-size:16px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.big label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;font-size:14px;border-radius:24px;background:var(--card);border:0;box-shadow:0 1px 0 var(--edge);font-weight:700;cursor:pointer}
+.big label:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;font-size:14px;border-radius:24px;background:none;border:2px dashed var(--ink);font-weight:700;color:var(--ink)}
+.big input{position:absolute;opacity:0;width:1px;height:1px}
+.lnk{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:15px;min-height:44px;padding:0}
+.exr{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.cvs{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.cvp{width:52px;border:0;background:none;padding:3px;border-radius:50%;opacity:.4}
+.cvp[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2.5px var(--yel)}
+.seg .bad{text-decoration:line-through;color:var(--muted)}
+.rot{animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.ph.spin{animation:rot 1.2s linear infinite}
+.mini{display:flex;gap:12px;padding:4px 0 8px;scroll-snap-type:x mandatory}
+.mini .dish{flex:none;width:84px;scroll-snap-align:start}
+.mini .dish b{font-size:14px}
+</style>
+<section class="sheet" id="add" style="z-index:40" aria-label="Add a dish"><div class="sin" id="addIn"></div></section>
+
+<style>
+.dh .pl{width:min(68vw,290px);margin:4px auto 0}
+.dh .ph{width:100%;font-size:48px}
+.nm{width:100%;border:0;background:none;text-align:center;font:700 22px/1.25 "DM Sans","Noto Sans SC",sans-serif;padding:8px 0;border-bottom:1.5px dashed transparent}
+.nm::-webkit-calendar-picker-indicator{display:none!important}
+.nm:focus{outline:0;border-bottom-color:var(--edge)}
+.cnt{text-align:center;color:var(--muted);font-size:15px;margin-bottom:6px}
+.acts2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 6px}
+.dates{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.badge{position:absolute;right:4%;top:4%;background:var(--ink);color:#fff;font:700 15px/1 "DM Sans","Noto Sans SC",sans-serif;padding:8px 11px;border-radius:999px;border:2px solid #fff}
+.danger{color:var(--red)}
+.cf{margin-top:14px;padding:14px;border-radius:16px;background:var(--note);display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.btn.red{background:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;z-index:50;background:var(--ink);color:#fff;padding:6px 6px 6px 18px;min-height:48px;border-radius:999px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:12px;transition:.25s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 10px 24px rgba(31,53,199,.3);white-space:nowrap}
+#toast:not(:has(button)){padding-right:18px}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#toast button{flex:none;border:0;background:#fff;color:var(--ink);font-weight:700;font-size:14px;min-height:36px;padding:0 14px;border-radius:999px}
+</style>
+<section class="sheet" id="det" aria-label="Dish details"><div class="sin" id="detIn"></div></section>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=['Main','Side','Soup','Staple','Breakfast','Drink','Dessert'];
+const LEG={'主菜':'Main','小菜':'Side','汤':'Soup','主食':'Staple','早餐':'Breakfast','饮品':'Drink','甜点':'Dessert'};
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MOL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const nice=s=>{const d=pd(s);return WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()};
+const daysAgo=s=>Math.round((pd(today())-pd(s))/864e5);
+const ago=s=>{const n=daysAgo(s);return n<=0?'today':n===1?'yesterday':n<30?n+'d ago':n<365?Math.floor(n/30)+'mo ago':Math.floor(n/365)+'y ago'};
+const I={
+  x:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  l:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  r:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
+  h:(on)=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`,
+  cam:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>',
+  pic:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
+  cloud:'',
+  plus:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  trash:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+  shuf:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
+  ok:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  clock:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  rep:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a7 7 0 0 1 12-4.9L19 9M19 4v5h-5M20 13a7 7 0 0 1-12 4.9L5 15M5 20v-5h5"/></svg>',
+  cal:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  aa:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18L8.5 6 13 18M5.7 14h5.6M15 18v-6.5M15 13.5a3 3 0 1 1 0 3"/></svg>',
+  s:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
+};
+
+/* ---------- 数据 ---------- */
+let dishes=[],loaded=false,db=null,assets=null,mem=false;
+const S={tab:'kitchen',cat:'all',q:'',month:today().slice(0,7),day:today(),ecat:'all',pick:null};
+/* Local persistence (IndexedDB) for use outside Claude: dishes + photo blobs stay on this device */
+const URLS=new Map();
+const IDB={p:null,
+  open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('shipmas-tinytable',1);r.onupgradeneeded=()=>{r.result.createObjectStore('dishes',{keyPath:'id'});r.result.createObjectStore('imgs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async run(store,mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error||new Error('Storage error'))})},
+  all(store){return this.run(store,'readonly',s=>s.getAll())},
+  keys(store){return this.run(store,'readonly',s=>s.getAllKeys())}
+};
+let local=false;
+const saveLocal=d=>local&&d?IDB.run('dishes','readwrite',s=>s.put(JSON.parse(JSON.stringify(d)))).catch(fail):null;
+function dropImg(img){
+  if(!img||!img.startsWith('idb:')||dishes.some(d=>d.img===img))return;
+  const k=img.slice(4),u=URLS.get(k);if(u){URLS.delete(k);setTimeout(()=>URL.revokeObjectURL(u),3000)}
+  IDB.run('imgs','readwrite',s=>s.delete(k)).catch(()=>{});
+}
+const src=d=>!d.img?'':d.img.startsWith('idb:')?(URLS.get(d.img.slice(4))||''):d.img.startsWith('blob:')?d.img:'/_blob/'+encodeURIComponent(d.img);
+const last=d=>(d.dates||[]).reduce((a,b)=>b>a?b:a,'');
+const cnt=d=>(d.dates||[]).length;
+const byName=n=>dishes.find(d=>d.name.trim().toLowerCase()===n.trim().toLowerCase());
+const plate=(d,lazy=true)=>d.img?`<img src="${esc(src(d))}" alt="${esc(d.name)}"${lazy?' loading="lazy"':''}>`:`<span class="ph">${esc([...d.name][0]||'?')}</span>`;
+const setStatus=t=>{const b=$('#status');b.hidden=!t;b.dataset.msg=t;b.setAttribute('aria-label',t)};
+
+const queue=new Map();
+function q(id,fn){const p=(queue.get(id)||Promise.resolve()).then(fn,fn);queue.set(id,p.catch(()=>{}));return p}
+async function put(d){
+  if(mem){const i=dishes.findIndex(x=>x.id===d.id);i<0?dishes.push(d):dishes[i]=d;renderAll();await saveLocal(d);return}
+  const {id,...body}=d;return q(id,()=>db.doc('dishes/'+id).set(body));
+}
+async function patch(id,p){
+  if(mem){const d=dishes.find(x=>x.id===id);const old=d?.img;Object.assign(d||{},p);renderAll();await saveLocal(d);if('img' in p&&old!==p.img)dropImg(old);return}
+  return q(id,()=>db.doc('dishes/'+id).update(p));
+}
+async function del(id){
+  if(mem){const img=dishes.find(x=>x.id===id)?.img;dishes=dishes.filter(x=>x.id!==id);renderAll();if(local)await IDB.run('dishes','readwrite',s=>s.delete(id)).catch(fail);dropImg(img);return}
+  return q(id,()=>db.doc('dishes/'+id).delete());
+}
+async function upload(blob){
+  if(mem&&local){const k=nid();await IDB.run('imgs','readwrite',s=>s.put(blob,k));URLS.set(k,URL.createObjectURL(blob));return 'idb:'+k}
+  if(mem)return URL.createObjectURL(blob);
+  if(!assets)throw new Error('No permission to upload photos');
+  return (await assets.upload(blob)).id;
+}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fail=e=>{toast(e?.code==='quota_exceeded'?'Storage is full':'Not saved: '+(e?.message||e))};
+
+/* ---------- 厨房 ---------- */
+function renderKitchen(){
+  const el=$('#v-kitchen');
+  if(!loaded){el.innerHTML='<div class="empty"><span class="ph spin">…</span></div>';return}
+  if(!dishes.length){el.innerHTML=`<button class="addph" data-act="add" aria-label="Add your first dish"><span class="ph">${I.plus}</span></button>`;return}
+  const cats=CATS.filter(c=>dishes.some(d=>d.cat===c));
+  const ch=[['all','All ('+dishes.length+')'],['fav',I.h(true)],...cats.map(c=>[c,c])];
+  let list=dishes.filter(d=>S.cat==='all'||(S.cat==='fav'?d.fav:d.cat===S.cat));
+  if(S.q.trim())list=list.filter(d=>d.name.toLowerCase().includes(S.q.trim().toLowerCase()));
+  list.sort((a,b)=>last(b).localeCompare(last(a))||b.created-a.created);
+  const chips=ch.map(([k,t])=>`<button class="chip" data-cat="${esc(k)}" aria-pressed="${S.cat===k}" ${k==='fav'?'aria-label="Favorites"':''}>${k==='fav'?t:esc(t)}</button>`).join('');
+  const had=el.querySelector('#q');
+  if(!had){el.innerHTML=`<div class="chips scroll" id="kc"></div><label class="search">${I.s}<input id="q" type="search" placeholder="Search" aria-label="Search dishes" autocomplete="off"></label><div class="grid" id="grid"></div>`;$('#q').value=S.q}
+  $('#kc').innerHTML=chips;
+  $('#grid').innerHTML=list.length?list.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><span class="ph" style="width:90px">?</span></div>';
+}
+const card=d=>`<button class="dish" data-id="${esc(d.id)}"><div class="pl">${plate(d)}${d.fav?`<span class="fav">${I.h(true)}</span>`:''}</div><b>${esc(d.name)}</b><small class="cnt-b">×${cnt(d)}</small></button>`;
+
+/* ---------- 日记 ---------- */
+function byDate(){const m={};for(const d of dishes)for(const t of d.dates||[])(m[t]=m[t]||[]).push(d);return m}
+function renderDiary(){
+  const el=$('#v-diary'),M=byDate();
+  const [y,mo]=S.month.split('-').map(Number);
+  const first=new Date(y,mo-1,1),n=new Date(y,mo,0).getDate(),lead=(first.getDay()+6)%7;
+  let cells='';
+  for(let i=0;i<lead;i++)cells+='<span class="day out"></span>';
+  for(let i=1;i<=n;i++){
+    const k=S.month+'-'+pad(i),ds=[...new Set(M[k]||[])],c=(M[k]||[]).length;
+    const st=ds.slice(0,3).map(d=>d.img?`<img src="${esc(src(d))}" alt="" loading="lazy">`:`<span>${esc([...d.name][0])}</span>`).join('');
+    cells+=`<button class="day${k===today()?' td':''}${k===S.day?' sel':''}${c?' has':''}" data-day="${k}" aria-label="${nice(k)}, ${c} dishes"><i>${i}</i>${c?`<span class="stk n${Math.min(ds.length,3)}">${st}</span>${c>1?`<b class="nb">${c}</b>`:''}`:''}</button>`;
+  }
+  const D=pd(S.day);
+  const ds=[...new Set(M[S.day]||[])],cn=(M[S.day]||[]).length;
+  const POS=[['left:-7%;top:-11%','-8deg'],['right:-6%;bottom:-13%','6deg'],['right:-6%;top:-11%','10deg'],['left:-7%;bottom:-14%','-5deg']];
+  const stk=ds.slice(0,4).map((d,i)=>`<button class="s" data-id="${esc(d.id)}" style="${POS[i][0]};rotate:${POS[i][1]}" aria-label="${esc(d.name)}">${d.img?`<img src="${esc(src(d))}" alt="">`:`<span class="ph">${esc([...d.name][0])}</span>`}</button>`).join('');
+  el.innerHTML=`<div class="card">${stk}
+    <span class="big-n y">${D.getFullYear()}</span><span class="big-n m">${MOL[D.getMonth()].toUpperCase()}</span>
+    <small>${WD[D.getDay()].toUpperCase()}</small>
+    <span class="big-n d">${D.getDate()}${cn?`<b class="n">${cn}</b>`:''}</span>
+    ${ds.length?'':`<button class="add" data-act="addday" aria-label="Add to this day">${I.plus.replace(/24/g,'20')}</button>`}
+  </div>
+  <div class="calh"><button class="ib" data-mon="-1" aria-label="Previous month">${I.l}</button><b>${MOL[mo-1]} ${y}<small>${MO[mo-1].toUpperCase()}</small></b><button class="ib" data-mon="1" aria-label="Next month">${I.r}</button></div>
+  <div class="wk">${['M','T','W','T','F','S','S'].map(w=>`<span>${w}</span>`).join('')}</div><div class="days">${cells}</div>
+  ${ds.length?`<div class="dp">${ds.map(d=>`<button class="row" data-id="${esc(d.id)}"><div class="pl">${plate(d)}</div><div><b>${esc(d.name)}</b><small>${esc(d.cat||'')}</small></div><small class="cnt-b" style="margin-left:auto">×${cnt(d)}</small></button>`).join('')}
+  <button class="row" data-act="addday" aria-label="Add to this day" style="box-shadow:none;background:none;border:2px dashed var(--edge)"><div class="pl"><span class="ph" style="box-shadow:none;background:none;border:2px dashed var(--ink);color:var(--ink)">${I.plus.replace(/24/g,'20')}</span></div></button></div>`:''}`;
+}
+
+/* ---------- 吃什么 ---------- */
+function pool(){return dishes.filter(d=>S.ecat==='all'||(S.ecat==='fav'?d.fav:d.cat===S.ecat))}
+function roll(){
+  const p=pool().filter(d=>d.id!==S.pick);const all=p.length?p:pool();
+  if(!all.length){S.pick=null;return}
+  const w=all.map(d=>1+Math.min(daysAgo(last(d)||today()),60)/6+(d.fav?2:0));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while((r-=w[i])>0)i++;
+  S.pick=all[Math.min(i,all.length-1)].id;
+}
+function renderEat(anim){
+  const el=$('#v-eat');
+  if(!dishes.length){el.innerHTML=`<button class="addph" data-act="add" aria-label="Add a dish"><span class="ph">${I.plus}</span></button>`;return}
+  if(!S.pick||!dishes.some(d=>d.id===S.pick)||!pool().some(d=>d.id===S.pick))roll();
+  const d=dishes.find(x=>x.id===S.pick);
+  const cats=CATS.filter(c=>dishes.some(x=>x.cat===c));
+  const old=[...dishes].sort((a,b)=>last(a).localeCompare(last(b))).slice(0,10);
+  const top=[...dishes].filter(x=>cnt(x)>1).sort((a,b)=>cnt(b)-cnt(a)).slice(0,10);
+  el.innerHTML=`<div class="chips scroll">${[['all','All'],['fav',I.h(true)],...cats.map(c=>[c,c])].map(([k,t])=>`<button class="chip" data-ecat="${esc(k)}" aria-pressed="${S.ecat===k}">${k==='fav'?t:esc(t)}</button>`).join('')}</div>
+  ${d?`<div class="pick"><div class="pl${anim?' spin':''}">${plate(d,false)}</div><h2>${esc(d.name)}</h2><p style="display:flex;gap:8px;justify-content:center"><span class="pill">${I.clock}${ago(last(d))}</span><span class="pill">×${cnt(d)}</span></p><div class="acts"><button class="btn ghost" data-act="roll" aria-label="Another one" style="width:56px;padding:0">${I.shuf}</button><button class="btn" data-act="cookpick">${I.ok}This one</button></div></div>`:'<div class="empty"><span class="ph" style="width:90px">?</span></div>'}
+  <h3 class="sec" style="display:flex;align-items:center;gap:6px">${I.clock.replace(/15/g,'18')}Not in a while</h3><div class="strip scroll">${old.map(card).join('')}</div>
+  ${top.length?`<h3 class="sec" style="display:flex;align-items:center;gap:6px">${I.rep.replace(/15/g,'18')}Most cooked</h3><div class="strip scroll">${top.map(card).join('')}</div>`:''}`;
+}
+
+function renderAll(){
+  const T={kitchen:'My Kitchen',diary:'Diary',eat:'What to eat?'};
+  $('#tdy').hidden=S.tab!=='diary';
+  for(const t of['kitchen','diary','eat'])$('#v-'+t).hidden=S.tab!==t;
+  document.querySelectorAll('.tab').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(S.tab==='kitchen')renderKitchen();else if(S.tab==='diary')renderDiary();else renderEat(false);
+  datalist();
+  if($('#det').classList.contains('open'))renderDet();
+}
+function datalist(){let dl=$('#names');if(!dl){dl=document.createElement('datalist');dl.id='names';document.body.append(dl)}dl.innerHTML=dishes.map(d=>`<option value="${esc(d.name)}">`).join('')}
+
+/* ---------- 抠图 ---------- */
+const bg={w:null,p:new Map(),n:0,broken:false,
+  get(){if(this.w)return this.w;const w=new Worker(new URL('bg/worker.js',document.baseURI),{type:'module'});
+    w.onmessage=e=>{const d=e.data;if(d.type==='progress')return prog(d);if(d.type==='ready')return;const r=this.p.get(d.id);if(!r)return;this.p.delete(d.id);d.type==='mask'?r.res(d.mask):r.rej(new Error(d.msg))};
+    w.onerror=e=>{e.preventDefault?.();this.broken=true;for(const r of this.p.values())r.rej(new Error('Cutout failed to start'));this.p.clear();this.w=null};
+    return this.w=w},
+  run(buf){return new Promise((res,rej)=>{if(this.broken)return rej(new Error('Cutout unavailable'));const id=++this.n;this.p.set(id,{res,rej});this.get().postMessage({type:'run',id,buf},[buf])})}
+};
+function prog(d){
+  if(!A||A.mode!=='auto'||A.cut)return;
+  if(d.loaded)A.msg=['Downloading',d.loaded/d.total];
+  else if(d.stage==='init')A.msg=['Preparing…',-1];
+  else if(d.stage==='run')A.msg=['Cutting out…',-1];
+  ovl();
+}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+async function cutout(){
+  const tok=A.tok,B=A.base,N=1024;
+  A.msg=['Preparing…',-1];ovl();
+  const c=mk(N,N),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(B,0,0,N,N);
+  const mask=new Float32Array(await bg.run(x.getImageData(0,0,N,N).data.buffer));
+  if(!A||A.tok!==tok)return;
+  const m=mk(N,N),mx=m.getContext('2d'),id=mx.createImageData(N,N);
+  for(let i=0;i<N*N;i++){let a=(mask[i]-.08)/.84;id.data[i*4+3]=a<0?0:a>1?255:a*255}
+  mx.putImageData(id,0,0);
+  const W=B.width,H=B.height,o=mk(W,H),ox=o.getContext('2d',{willReadFrequently:true});
+  ox.drawImage(B,0,0);ox.globalCompositeOperation='destination-in';ox.imageSmoothingQuality='high';ox.drawImage(m,0,0,W,H);
+  const al=ox.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(al[(y*W+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0||(x1-x0)*(y1-y0)<W*H*.02)throw new Error('No subject');
+  const p=Math.round(Math.max(x1-x0,y1-y0)*.04);x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(W-1,x1+p);y1=Math.min(H-1,y1+p);
+  const cw=x1-x0+1,chh=y1-y0+1,cr=mk(cw,chh);cr.getContext('2d').drawImage(o,x0,y0,cw,chh,0,0,cw,chh);
+  A.cut=cr;A.msg=null;draw();ovl();
+}
+
+/* ---------- 记录一道菜 ---------- */
+let A=null;
+function openAdd(o={}){
+  A={step:o.replace?'pick':'start',date:o.date||today(),replace:o.replace||null,cat:'',name:'',mode:'auto',cover:true,tok:0,circ:{x:.5,y:.5,r:.46}};
+  renderAdd();$('#add').classList.add('open');
+}
+function closeAdd(){$('#add').classList.remove('open');A=null}
+function renderAdd(){
+  const el=$('#addIn');
+  if(A.step!=='edit'){
+    const recent=[...dishes].sort((a,b)=>last(b).localeCompare(last(a))).slice(0,12);
+    el.innerHTML=`<div class="sbar"><button class="ib" data-act="close" aria-label="Close">${I.x}</button>${A.date!==today()&&!A.replace?`<span class="chip">${I.cal}${dlabel(A.date)}</span>`:''}<span style="width:44px"></span></div>
+    <div class="big"${A.replace?'':' style="grid-template-columns:1fr 1fr .7fr"'}><label>${I.cam}Camera<input type="file" accept="image/*" capture="environment" data-file></label><label>${I.pic}Library<input type="file" accept="image/*" data-file></label>${A.replace?'':`<button class="tile" data-act="nophoto">${I.aa}No photo</button>`}</div>
+    ${!A.replace&&recent.length?`<h3 class="sec" style="padding-left:0;display:flex;align-items:center;gap:6px">${I.rep.replace(/15/g,'18')}Cooked it again</h3><div class="mini scroll">${recent.map(d=>`<button class="dish" data-again="${esc(d.id)}"><div class="pl">${plate(d)}</div><b>${esc(d.name)}</b><small class="cnt-b">×${cnt(d)}</small></button>`).join('')}</div>`:''}`;
+    return;
+  }
+  el.innerHTML=`<div class="sbar"><button class="ib" data-act="back" aria-label="Back">${I.l}</button><span></span>${A.replace?'<span style="width:44px"></span>':`<label class="chip" style="position:relative">${I.cal}<span id="dtl">${dlabel(A.date)}</span><input id="dt" type="date" value="${A.date}" max="${today()}" aria-label="Date" style="position:absolute;inset:0;opacity:0;width:100%"></label>`}</div>
+  ${A.base?`<div class="stage" id="stage"><canvas id="pv"></canvas><div class="ov" id="ov"></div></div>
+  <div class="seg" role="group">${[['auto','Cutout'],['circle','Plate'],['orig','Original']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${A.mode===k}">${t}</button>`).join('')}</div>
+  <div class="rz" ${A.mode==='circle'?'':'hidden'}><svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3"/></svg><input type="range" id="rr" min="15" max="50" value="${Math.round(A.circ.r*100)}" style="--p:${((A.circ.r*100-15)/35*100).toFixed(1)}%" aria-label="Plate size"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>`:''}
+  ${A.replace?'':`<input class="nm" id="nm" list="names" autocomplete="off" enterkeyhint="done" value="${esc(A.name)}" placeholder="Dish name" aria-label="Dish name" style="margin-top:14px;border-bottom-color:var(--edge)">
+  <div id="exh">${exHint()}</div>
+  <div class="chips scroll" style="padding:12px 0 0;justify-content:safe center">${CATS.map(c=>`<button class="chip" data-acat="${c}" aria-pressed="${A.cat===c}">${c}</button>`).join('')}</div>`}
+  <button class="btn save" data-act="save" id="sv"></button>`;
+  if(A.base){draw();ovl();}
+  checkSave();
+}
+const dlabel=t=>{const n=daysAgo(t);return n===0?'Today':n===1?'Yesterday':t.slice(0,4)===today().slice(0,4)?`${MO[+t.slice(5,7)-1]} ${+t.slice(8)}`:`${MO[+t.slice(5,7)-1]} ${+t.slice(8)}, ${t.slice(0,4)}`};
+function exHint(){
+  const ex=!A.replace&&A.name.trim()&&byName(A.name);if(!ex)return '';
+  const mp=(d,on,k)=>`<button class="cvp" data-cover="${k}" aria-pressed="${on}" aria-label="${k?'Use new photo':'Keep old cover'}"><div class="pl">${d}</div></button>`;
+  const neu=A.base?`<img src="${A.prev||''}" alt="">`:'';
+  return `<div class="exr"><span class="pill" style="background:var(--note)">${I.rep}×${cnt(ex)+1}</span>${A.base&&ex.img?`<span class="cvs">${mp(plate(ex),!A.cover,0)}<span aria-hidden="true">→</span>${mp(neu,A.cover,1)}</span>`:''}</div>`;
+}
+function checkSave(){const b=$('#sv');if(!b)return;const busy=A.base&&A.mode==='auto'&&!A.cut;b.disabled=!!(busy||(!A.replace&&!A.name.trim())||A.saving||!loaded);b.innerHTML=A.saving?'<span class="ph spin" style="width:24px;box-shadow:none;border-width:3px;border-style:dashed"></span>':I.ok+(A.replace?'Use this':'Into the kitchen')}
+function ovl(){
+  const o=$('#ov');if(!o)return;
+  if(A.mode==='auto'&&!A.cut&&!A.err){
+    const[,f]=A.msg||['',-1],C=163.4;
+    o.innerHTML=`<svg width="64" height="64" viewBox="0 0 64 64" class="${f<0?'rot':''}" role="progressbar" aria-label="Cutting out" ${f>=0?`aria-valuenow="${Math.round(f*100)}"`:''}><circle cx="32" cy="32" r="26" fill="none" stroke="var(--edge)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--yel)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${f>=0?C*(1-f):C*.7}" transform="rotate(-90 32 32)"/></svg>`;
+  }else o.innerHTML='';
+  document.querySelector('[data-mode="auto"]')?.classList.toggle('bad',!!A.err);
+  checkSave();
+}
+function fit(cv,w,h){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const s=Math.min(cv.width/w,cv.height/h);return{s,ox:(cv.width-w*s)/2,oy:(cv.height-h*s)/2}}
+function draw(){
+  const cv=$('#pv');if(!cv||!A?.base)return;const x=cv.getContext('2d'),B=A.base;
+  if(A.mode==='auto'){
+    const im=A.cut||B,f=fit(cv,im.width,im.height);x.clearRect(0,0,cv.width,cv.height);
+    x.globalAlpha=A.cut?1:.35;x.drawImage(im,f.ox,f.oy,im.width*f.s,im.height*f.s);x.globalAlpha=1;return;
+  }
+  const f=fit(cv,B.width,B.height);x.clearRect(0,0,cv.width,cv.height);x.drawImage(B,f.ox,f.oy,B.width*f.s,B.height*f.s);
+  if(A.mode==='circle'){
+    const c=A.circ,r=c.r*Math.min(B.width,B.height)*f.s,cx=f.ox+c.x*B.width*f.s,cy=f.oy+c.y*B.height*f.s;
+    x.save();x.fillStyle='rgba(20,12,6,.62)';x.beginPath();x.rect(0,0,cv.width,cv.height);x.moveTo(cx+r,cy);x.arc(cx,cy,r,0,Math.PI*2,true);x.fill('evenodd');
+    x.strokeStyle='#fff';x.lineWidth=2*(devicePixelRatio||1);x.setLineDash([8,6]);x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.restore();
+    A.f=f;
+  }
+}
+function clampC(){const B=A.base,c=A.circ,rr=c.r*Math.min(B.width,B.height);c.r=Math.min(c.r,.5);c.x=Math.min(Math.max(c.x,rr/B.width),1-rr/B.width);c.y=Math.min(Math.max(c.y,rr/B.height),1-rr/B.height)}
+async function loadFile(file){
+  const url=URL.createObjectURL(file),im=new Image();im.src=url;
+  try{await im.decode()}catch{toast('Can’t open this image');return}
+  const s=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=mk(Math.round(im.naturalWidth*s),Math.round(im.naturalHeight*s));
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  {const t=mk(160,Math.round(160*c.height/c.width));t.getContext('2d').drawImage(c,0,0,t.width,t.height);A.prev=t.toDataURL('image/jpeg',.7)}
+  A.base=c;A.cut=null;A.err=null;A.tok++;A.step='edit';A.circ={x:.5,y:.5,r:.46};
+  A.mode=bg.broken||!('Worker' in window)?'circle':'auto';
+  renderAdd();
+  if(A.mode==='auto')cutout().catch(cutFail);
+}
+function cutFail(){if(!A)return;A.err=1;if(A.mode==='auto'){A.mode='circle';renderAdd()}else ovl()
+}
+function output(){
+  const B=A.base;let c;
+  if(A.mode==='auto'&&A.cut)c=A.cut;
+  else if(A.mode==='circle'){const k=A.circ,r=k.r*Math.min(B.width,B.height),s=Math.min(800,Math.round(2*r));c=mk(s,s);const x=c.getContext('2d');x.beginPath();x.arc(s/2,s/2,s/2,0,7);x.clip();x.drawImage(B,k.x*B.width-r,k.y*B.height-r,2*r,2*r,0,0,s,s)}
+  else c=B;
+  const sc=Math.min(1,800/Math.max(c.width,c.height));
+  if(sc<1){const d=mk(Math.round(c.width*sc),Math.round(c.height*sc));const x=d.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,d.width,d.height);c=d}
+  const jpg=A.mode==='orig';
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Export failed')),jpg?'image/jpeg':'image/png',.86));
+}
+async function saveAdd(){
+  if(A.saving)return;A.saving=true;checkSave();
+  try{
+    const img=A.base?await upload(await output()):null;
+    if(A.replace){const d=dishes.find(x=>x.id===A.replace);await patch(A.replace,{img});oldAsset(d?.img);toast('✓');closeAdd();return}
+    const name=A.name.trim(),ex=byName(name);
+    if(ex){
+      const p={dates:[...(ex.dates||[]),A.date].sort()};
+      if(img&&(A.cover||!ex.img)){p.img=img;oldAsset(ex.img)}
+      if(A.cat&&A.cat!==ex.cat)p.cat=A.cat;
+      await patch(ex.id,p);toast(`${name} ×${p.dates.length}`);
+    }else{
+      await put({id:nid(),name,cat:A.cat,img,fav:false,dates:[A.date],created:Date.now()});toast('✓ '+name);
+    }
+    S.day=A.date;S.month=A.date.slice(0,7);closeAdd();renderAll();
+  }catch(e){A&&(A.saving=false,checkSave());fail(e)}
+}
+function oldAsset(id){if(id&&!mem&&assets&&!dishes.some(d=>d.img===id&&d.id!==A?.replace))assets.delete(id).catch(()=>{})}
+async function again(id,date){
+  const d=dishes.find(x=>x.id===id);if(!d)return;
+  const prev=[...(d.dates||[])];
+  try{await patch(id,{dates:[...prev,date].sort()});toast(`${d.name} ×${prev.length+1}`,()=>patch(id,{dates:prev}).catch(fail))}catch(e){fail(e)}
+}
+
+/* ---------- 详情 ---------- */
+let D=null;
+function openDet(id){D={id,confirm:false};renderDet();$('#det').classList.add('open')}
+function closeDet(){$('#det').classList.remove('open');D=null}
+function renderDet(){
+  const d=dishes.find(x=>x.id===D?.id);if(!d){closeDet();return}
+  const el=$('#detIn'),f=document.activeElement?.id==='dn';
+  const ds=[...(d.dates||[])].sort().reverse();
+  const body=`<div class="sbar"><button class="ib" data-act="dclose" aria-label="Close">${I.x}</button><span style="display:flex;gap:4px">${D.confirm?`<button class="btn red" data-act="yesdel" style="min-height:44px">${I.trash}Delete</button>`:`<button class="ib" data-act="askdel" aria-label="Delete this dish" style="color:var(--muted)">${I.trash}</button>`}<button class="ib" data-act="fav" aria-label="Favorite" aria-pressed="${!!d.fav}" style="color:var(--red)">${I.h(d.fav).replace(/18/g,'22')}</button></span></div>
+  <div class="dh"><div class="pl">${plate(d,false)}<span class="badge">×${cnt(d)}</span></div></div>
+  <input class="nm" id="dn" value="${esc(d.name)}" aria-label="Dish name" enterkeyhint="done">
+  <div class="chips scroll" style="padding:6px 0 0;justify-content:safe center">${CATS.map(c=>`<button class="chip" data-dcat="${c}" aria-pressed="${d.cat===c}">${c}</button>`).join('')}</div>
+  <div class="acts2"><button class="btn" data-act="dagain">${I.plus.replace(/24/g,'18')}Today</button><button class="btn ghost" data-act="dphoto" aria-label="Change photo" style="width:48px;padding:0">${I.cam.replace(/24/g,'20')}</button></div>
+  <div class="dates">${ds.map(t=>`<span class="chip" style="padding:0 4px 0 14px">${dlabel(t)}<button class="ib" data-rmdate="${t}" aria-label="Remove ${nice(t)}" style="width:34px;height:34px;color:var(--muted)">${I.x.replace(/22/g,'16')}</button></span>`).join('')}</div>`;
+  if(f){const v=$('#dn').value;el.innerHTML=body;const n=$('#dn');n.value=v;n.focus()}else el.innerHTML=body;
+}
+async function rename(){
+  const d=dishes.find(x=>x.id===D?.id),v=$('#dn')?.value.trim();
+  if(!d||!v||v===d.name)return;
+  const o=byName(v);if(o&&o.id!==d.id){toast('“'+v+'” already exists');$('#dn').value=d.name;return}
+  patch(d.id,{name:v}).catch(fail);
+}
+
+/* ---------- 提示 ---------- */
+let tt;
+function toast(t,undo){const el=$('#toast');el.innerHTML='<span>'+esc(t)+'</span>'+(undo?'<button data-act="undo">Undo</button>':'');el._u=undo;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),undo?5000:2400)}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const a=t.dataset;
+  if(a.tab){S.tab=a.tab;renderAll();scrollTo(0,0);return}
+  if(t.id==='fab'||a.act==='add')return openAdd();
+  if(a.act==='addday')return openAdd({date:S.day});
+  if(a.cat){S.cat=a.cat;renderKitchen();return}
+  if(a.ecat){S.ecat=a.ecat;S.pick=null;renderEat(true);return}
+  if(a.mon){const[y,m]=S.month.split('-').map(Number),d=new Date(y,m-1+Number(a.mon),1);S.month=ymd(d).slice(0,7);renderDiary();return}
+  if(a.day){S.day=a.day;renderDiary();return}
+  if(a.act==='roll'){roll();renderEat(true);return}
+  if(a.act==='cookpick'){again(S.pick,today()).then(()=>renderEat(false));return}
+  if(a.again){const id=a.again,dt=A.date;closeAdd();again(id,dt);return}
+  if(a.act==='close')return closeAdd();
+  if(a.act==='back'){if(A.replace)return closeAdd();A.step='start';A.base=null;A.cut=null;A.tok++;renderAdd();return}
+  if(a.act==='nophoto'){A.step='edit';A.base=null;renderAdd();setTimeout(()=>$('#nm')?.focus(),50);return}
+  if(a.mode&&A){A.mode=a.mode;if(a.mode==='auto'&&!A.cut&&A.err){A.err=null;A.tok++;cutout().catch(cutFail)}renderAdd();return}
+  if(a.acat){A.cat=A.cat===a.acat?'':a.acat;document.querySelectorAll('[data-acat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acat===A.cat));return}
+  if(a.cover){A.cover=a.cover==='1';$('#exh').innerHTML=exHint();return}
+  if(a.act==='save')return saveAdd();
+  if(a.id&&!t.closest('#add'))return openDet(a.id);
+  if(a.act==='dclose')return closeDet();
+  const d=D&&dishes.find(x=>x.id===D.id);
+  if(d){
+    if(a.act==='fav')return patch(d.id,{fav:!d.fav}).catch(fail);
+    if(a.dcat)return patch(d.id,{cat:d.cat===a.dcat?'':a.dcat}).catch(fail);
+    if(a.act==='dagain')return again(d.id,today());
+    if(a.act==='dphoto')return openAdd({replace:d.id});
+    if(a.rmdate){const ds=[...d.dates],i=ds.indexOf(a.rmdate);if(i>=0)ds.splice(i,1);const prev=d.dates;patch(d.id,{dates:ds}).then(()=>toast('−1',()=>patch(d.id,{dates:prev}).catch(fail))).catch(fail);return}
+    if(a.act==='askdel'){D.confirm=true;renderDet();clearTimeout(D.ct);D.ct=setTimeout(()=>{if(D){D.confirm=false;renderDet()}},3500);return}
+    if(a.act==='nodel'){D.confirm=false;renderDet();return}
+    if(a.act==='yesdel'){const img=d.img;closeDet();del(d.id).then(()=>{if(img&&!mem&&assets)assets.delete(img).catch(()=>{});toast('Deleted')}).catch(fail);return}
+  }
+  if(t.id==='status'){toast(t.dataset.msg);return}
+  if(a.act==='today'){S.day=today();S.month=S.day.slice(0,7);renderDiary();return}
+  if(a.act==='undo'){const u=$('#toast')._u;$('#toast').classList.remove('on');u&&u();return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.matches('[data-file]')&&t.files[0])loadFile(t.files[0]);
+  if(t.id==='dt'&&t.value){A.date=t.value;$('#dtl').textContent=dlabel(A.date)}
+  if(t.id==='dn')rename();
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){S.q=t.value;renderKitchen();}
+  if(t.id==='nm'){A.name=t.value;const ex=byName(A.name),h=$('#exh');h.innerHTML=exHint();if(ex&&!A.cat&&ex.cat){A.cat=ex.cat;document.querySelectorAll('[data-acat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acat===A.cat))}checkSave()}
+  if(t.id==='rr'){A.circ.r=t.value/100;clampC();t.style.setProperty('--p',((t.value-15)/35*100).toFixed(1)+'%');draw()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='dn'||e.target.id==='nm'))e.target.blur();if(e.key==='Escape'){if(D)closeDet();else if(A)closeAdd()}});
+let drag=null;
+document.addEventListener('pointerdown',e=>{if(e.target.id!=='pv'||A?.mode!=='circle')return;drag={x:e.clientX,y:e.clientY,c:{...A.circ}};e.target.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!drag||!A?.f)return;const dpr=devicePixelRatio||1,k=dpr/A.f.s;A.circ.x=drag.c.x+(e.clientX-drag.x)*k/A.base.width;A.circ.y=drag.c.y+(e.clientY-drag.y)*k/A.base.height;clampC();draw()});
+document.addEventListener('pointerup',()=>drag=null);
+addEventListener('resize',()=>A?.base&&draw());
+addEventListener('claude:export',e=>e.detail.setRows('#grid',dishes.map(d=>({Dish:d.name,Category:d.cat||'',Times:cnt(d),Dates:(d.dates||[]).join(', ')}))));
+
+/* ---------- 启动 ---------- */
+const hot=window.claude?.hot;
+function start(s){if(s&&s.tab){S.tab=s.tab;S.month=s.month||S.month;S.day=s.day||S.day}renderAll();connect()}
+hot?.snapshot?.(()=>({tab:S.tab,month:S.month,day:S.day}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+async function connect(){
+  for(let i=0;i<30&&!window.claude?.use;i++)await new Promise(r=>setTimeout(r,50));
+  try{db=await window.claude?.use?.('db')}catch{db=null}
+  if(!db){
+    mem=true;
+    try{
+      const [rows,keys]=await Promise.all([IDB.all('dishes'),IDB.keys('imgs')]);
+      const blobs=await IDB.all('imgs');
+      keys.forEach((k,i)=>URLS.set(k,URL.createObjectURL(blobs[i])));
+      dishes=rows.map(v=>({...v,cat:LEG[v.cat]||v.cat||'',dates:[...(v.dates||[])]}));
+      local=true;
+      navigator.storage?.persist?.().catch(()=>{});
+    }catch{setStatus('Private mode — entries vanish on reload')}
+    loaded=true;renderAll();return;
+  }
+  try{assets=await window.claude.use('assets')}catch{assets=null}
+  const timer=setTimeout(()=>setStatus('Connecting…'),10000);
+  db.collection('dishes').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(timer);setStatus('')}
+    dishes=snap.docs.map(s=>{const v=s.data();return{id:s.id,...v,cat:LEG[v.cat]||v.cat||'',dates:[...(v.dates||[])]}});
+    loaded=true;renderAll();
+  },err=>{clearTimeout(timer);loaded=true;setStatus('Storage error ('+err.code+')');renderAll()});
+}
+}
+</script>
+</body>
+</html>
