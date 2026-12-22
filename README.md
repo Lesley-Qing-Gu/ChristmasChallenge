@@ -41,7 +41,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 20 | Dec 16 | [Subtitle Player](#day-20--subtitle-player) | ✅ Shipped |
 | 21 | Dec 18 | [Letterboxd Ticket Machine](#day-21--letterboxd-ticket-machine) | ✅ Shipped |
 | 22 | Dec 20 | [Tiny Table](#day-22--tiny-table) | ✅ Shipped |
-| 23 | Dec 22 | — | 🔒 |
+| 23 | Dec 22 | [Play with Calico](#day-23--play-with-calico) | ✅ Shipped |
 | 24 | Dec 24 | — | 🔒 |
 
 ---
@@ -341,3 +341,16 @@ A phone-first diary for home cooking, in a sticker-journal look. Snap a dish, an
 - **Stack:** one HTML file, onnxruntime-web (MIT), the IMG.LY ISNet model (AGPL-3.0), GitHub Pages.
 
 ![Day 22](docs/screenshots/day-22.png)
+
+## Day 23 · Play with Calico
+
+**Shipped Dec 22** · [Play with her](https://lesley-qing-gu.github.io/ChristmasChallenge/days/23/) · Page: [`days/23/`](days/23)
+
+A calico cat lives in a 3D copy of my room. Throw her a ball, feed her, call her over, or just watch her nap on the armchair.
+
+- **Play:** throw a ball and she chases it, fill her bowl and she eats, call her and she comes to beg. Tap the floor to send her walking, tap a piece of furniture and she jumps up on it, tap her to pet her.
+- **Eight moods:** idle, groom, stretch, walk, run, beg, eat and sleep, each on a little hand-drawn calico sticker button.
+- **Photo mode:** the 3D room swaps for a real photo of the same corner, with the camera matched to the phone that took it, so the cat walks around the real desk and chair.
+- **Stack:** three.js r170 (MIT), a Meshy-generated cat model with 7 animations, a room built in code, Fredoka font (OFL), GitHub Pages. Everything is bundled; no CDN.
+
+![Day 23](docs/screenshots/day-23.png)
