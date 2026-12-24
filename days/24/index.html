@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shipmas · Day 24 · Pick your favourite gift</title>
+<meta name="description" content="23 tiny products in 46 days. Pick up to three favourites.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e60012;--deep:#b8000e;--cream:#f7f1e3;--ink:#2a1a14;--green:#0f6b3a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--red)}
+body{color:#fff;font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;min-height:100vh;overflow-x:hidden;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+a{color:inherit}
+.fall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.fall i{position:absolute;top:-30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e8e2d6 55%,#b9b2a6);opacity:.8;animation:drop linear infinite}
+.fall i:nth-child(1){left:6%;width:8px;height:8px;animation-duration:14s}
+.fall i:nth-child(2){left:22%;width:12px;height:12px;animation-duration:19s;animation-delay:-6s}
+.fall i:nth-child(3){left:39%;width:6px;height:6px;animation-duration:11s;animation-delay:-3s}
+.fall i:nth-child(4){left:57%;width:10px;height:10px;animation-duration:17s;animation-delay:-11s}
+.fall i:nth-child(5){left:73%;width:7px;height:7px;animation-duration:13s;animation-delay:-8s}
+.fall i:nth-child(6){left:90%;width:13px;height:13px;animation-duration:21s;animation-delay:-2s}
+@keyframes drop{0%{transform:translate(0,0)}50%{transform:translate(24px,55vh)}100%{transform:translate(-8px,110vh)}}
+@media(prefers-reduced-motion:reduce){.fall{display:none}*{transition:none!important}}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,44px) 16px 0}
+.back{display:inline-block;font-weight:600;font-size:14px;text-decoration:none;opacity:.85;margin-bottom:22px}
+.back:hover{opacity:1;text-decoration:underline}
+header{text-align:center;max-width:760px;margin:0 auto 34px}
+.kick{display:inline-block;font:800 13px/1 Unbounded,sans-serif;letter-spacing:.14em;background:#fff;color:var(--red);padding:9px 16px;border-radius:999px}
+h1{font:900 clamp(34px,7vw,68px)/1.02 Unbounded,sans-serif;margin:18px 0 16px;letter-spacing:-.01em}
+.lead{font-size:clamp(17px,2.2vw,20px);margin:0 auto;max-width:600px;opacity:.95}
+.lead b{font-weight:700}
+.small{font-size:14px;opacity:.8;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{position:relative;background:var(--cream);color:var(--ink);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 0 rgba(0,0,0,.14);transition:transform .15s,box-shadow .15s;outline:4px solid transparent;outline-offset:-4px}
+.card.on{outline-color:var(--green);box-shadow:0 8px 0 rgba(0,0,0,.14),0 0 0 4px #fff}
+.pic{display:block;border:0;padding:0;background:#ddd;aspect-ratio:16/10;cursor:pointer;width:100%}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.num{position:absolute;top:10px;left:10px;font:800 12px/1 Unbounded,sans-serif;letter-spacing:.08em;background:var(--red);color:#fff;padding:7px 10px;border-radius:999px}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h2{margin:0;font:800 17px/1.25 Unbounded,sans-serif}
+.body p{margin:0;font-size:14.5px;line-height:1.45;color:#5a4a42;flex:1}
+.acts{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.try{font-size:14px;font-weight:600;color:var(--red);text-decoration:none}
+.try:hover{text-decoration:underline}
+.vote{font:700 14px/1 Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.vote:hover{background:#fff4e6}
+.card.on .vote{background:var(--green);border-color:var(--green);color:#fff}
+.vote:disabled{opacity:.35;cursor:not-allowed}
+.vote:focus-visible,.pic:focus-visible,.send:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(140,0,10,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.2)}
+.bar .in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.slots{display:flex;gap:8px}
+.slot{width:46px;height:46px;border-radius:12px;border:2px dashed rgba(255,255,255,.55);display:grid;place-items:center;font:800 14px/1 Unbounded,sans-serif;overflow:hidden;background:rgba(255,255,255,.06)}
+.slot.f{border:2px solid #fff;background:#fff;color:var(--red)}
+.msg{flex:1;min-width:160px;font-size:15px;font-weight:500}
+.send{font:800 15px/1 Unbounded,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#fff;color:var(--red);cursor:pointer}
+.send:disabled{opacity:.5;cursor:not-allowed}
+.thanks{text-align:center;margin:46px auto 0;max-width:640px;font-size:17px}
+.thanks b{font:800 clamp(20px,3vw,26px)/1.2 Unbounded,sans-serif;display:block;margin-bottom:8px}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}.body{padding:10px 11px 12px}.body h2{font-size:14px;flex:1}.body p{display:none}.acts{flex-direction:column;align-items:stretch;gap:8px;margin-top:6px}.try{text-align:center;font-size:13px}.vote{justify-content:center;min-height:38px;font-size:13px}.num{font-size:10px;padding:5px 8px}.slot{width:40px;height:40px}.send{padding:0 18px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="fall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="wrap">
+<a class="back" href="../../">← Shipmas calendar</a>
+<header>
+  <span class="kick">SHIPMAS · DAY 24</span>
+  <h1>Pick your favourite gift</h1>
+  <p class="lead"><b>23 tiny products in 46 days</b>, one every two days since November 8. Which ones did you like? Pick up to three.</p>
+  <p class="small">Anonymous: no sign-in, no names.</p>
+</header>
+<main class="grid" id="grid"></main>
+<p class="thanks"><b>Thank you for following along.</b>Merry Christmas! 🎄</p>
+</div>
+<div class="bar" role="region" aria-label="Your votes"><div class="in">
+  <div class="slots" id="slots" aria-hidden="true"></div>
+  <div class="msg" id="msg" role="status" aria-live="polite">Pick up to 3 favourites</div>
+  <button class="send" id="send" disabled>Send my votes</button>
+</div></div>
+
+<script type="module">
+const DAYS = [
+  [1, 'The Shipmas Plan', 'The advent calendar itself, and the plan behind it.'],
+  [2, 'Neck-Skiing Adventure', 'A pixel ski game you steer with your head.'],
+  [3, 'Cloud Climbing Gym', 'A 3D climbing gym to wander around while the real one is closed for Christmas.'],
+  [4, 'Lätt svenska 2026 in Review', 'A year of Radio Sweden på lätt svenska, in data.'],
+  [5, 'MöleMe', 'A cosy 3D desk at blue hour, full of ways to slack off.'],
+  [6, 'Read & Learn', 'Read Swedish novels and look words up in context until they stick.'],
+  [7, 'Collie on the Wall', 'Three bouldering border collies. One was made a different way.'],
+  [8, 'Stockholm T Pendant', 'A 3D-printed metro T that shows a T from every side.'],
+  [9, 'SmallTalk', 'A pocket coach for Swedish small talk, with Moose.'],
+  [10, 'Podcast Desk', 'Edit a podcast by editing its transcript.'],
+  [11, 'Cinema Cover Studio', 'Put yourself on the cover of a film magazine.'],
+  [12, 'CineGlobe', 'What’s opening in cinemas in every country, this week and next.'],
+  [13, 'Cahiers Q&A', 'Ask a year of Cahiers du cinéma, with the page for every claim.'],
+  [14, 'Guobao Garden Packs', 'Pixel award cards from our group chat’s year.'],
+  [15, '2026 Rant Wrapped', 'A year of my rants, wrapped like a year in review.'],
+  [16, 'Cinemateket Screening Archive', 'Six years of Cinemateket Stockholm’s programme, searchable.'],
+  [17, 'Novel Foley', 'A novel read aloud, with sound effects where the text says they are.'],
+  [18, 'Movie Night', 'A 3D cinema hall for watching films with friends.'],
+  [19, 'Six Degrees of Cinema', 'Link two directors in as few films as you can.'],
+  [20, 'Subtitle Player', 'Your own subtitles, in sync with the big screen.'],
+  [21, 'Letterboxd Ticket Machine', 'Your Letterboxd year, printed as one cinema ticket.'],
+  [22, 'Tiny Table', 'A sticker diary for home cooking.'],
+  [23, 'Play with Calico', 'A calico cat in a 3D copy of my room.'],
+];
+const MAX = 3, KEY = 'shipmas-vote-v1';
+const pad = n => String(n).padStart(2, '0');
+const $ = id => document.getElementById(id);
+
+let st = { picks: [], sent: null };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.picks)) st = s; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+let busy = false;
+
+$('grid').innerHTML = DAYS.map(([n, t, d]) => `
+  <article class="card" data-n="${n}">
+    <button class="pic" data-pick="${n}" tabindex="-1" aria-hidden="true"><img src="thumbs/${pad(n)}.jpg" alt="" loading="lazy" width="640" height="400"></button>
+    <span class="num">DAY ${pad(n)}</span>
+    <div class="body"><h2>${t}</h2><p>${d}</p>
+      <div class="acts"><a class="try" href="../${pad(n)}/">Try it ↗</a><button class="vote" data-pick="${n}" aria-pressed="false" aria-label="Vote for Day ${n}, ${t}"></button></div>
+    </div>
+  </article>`).join('');
+
+const same = (a, b) => !!a && !!b && a.length === b.length && [...a].sort().join() === [...b].sort().join();
+function render(note) {
+  const full = st.picks.length >= MAX;
+  document.querySelectorAll('.card').forEach(c => {
+    const n = +c.dataset.n, on = st.picks.includes(n), b = c.querySelector('.vote');
+    c.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    b.innerHTML = on ? '♥ Picked' : '♡ Vote';
+    b.disabled = !on && full;
+  });
+  $('slots').innerHTML = [0, 1, 2].map(i => st.picks[i] ? `<span class="slot f">${pad(st.picks[i])}</span>` : '<span class="slot"></span>').join('');
+  const done = same(st.picks, st.sent);
+  $('send').disabled = busy || !st.picks.length || done;
+  $('send').textContent = busy ? 'Sending…' : st.sent && !done ? 'Update my votes' : 'Send my votes';
+  $('msg').textContent = note || (done ? 'Thank you! Your votes are in 🎄' : !st.picks.length ? 'Pick up to 3 favourites' : `${st.picks.length} of ${MAX} picked${full ? '' : ', or send now'}`);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  const n = +b.dataset.pick, i = st.picks.indexOf(n);
+  if (i >= 0) st.picks.splice(i, 1);
+  else if (st.picks.length < MAX) st.picks.push(n);
+  else { render('You already have 3. Tap one to swap it out.'); return; }
+  save(); render();
+});
+
+// ---------- sending (Firebase anonymous auth + Firestore; nobody can read other people's votes) ----------
+let fb = null;
+async function firebase() {
+  if (fb) return fb;
+  const { firebaseConfig } = await import('../../firebase-config.js');
+  const V = '10.12.2';
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
+  ]);
+  const app = initializeApp(firebaseConfig);
+  return fb = { auth: A.getAuth(app), A, db: F.getFirestore(app), F };
+}
+$('send').addEventListener('click', async () => {
+  if (busy || !st.picks.length) return;
+  busy = true; render();
+  try {
+    const { auth, A, db, F } = await firebase();
+    const user = auth.currentUser || (await A.signInAnonymously(auth)).user;
+    const picks = [...st.picks];
+    await F.setDoc(F.doc(db, 'votes', user.uid), { picks, updatedAt: F.serverTimestamp() });
+    st.sent = picks; save(); busy = false; render();
+  } catch (err) {
+    console.warn(err); busy = false;
+    render(err && err.code === 'permission-denied' ? 'Hold on a few seconds, then try again.' : 'Couldn’t send. Check your connection and try again.');
+  }
+});
+render();
+</script>
+</body>
+</html>

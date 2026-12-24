@@ -29,5 +29,29 @@ service cloud.firestore {
           && d.updatedAt == request.time;
       }
     }
+
+    // Day 24 vote: one document per (anonymous) browser with up to 3 favourite days (1-23).
+    // Votes are secret: nobody can list or read other people's votes from the site.
+    // Count them in the Firebase console.
+    match /votes/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, delete: if false;
+      allow create: if request.auth != null && request.auth.uid == uid && validVote();
+      allow update: if request.auth != null && request.auth.uid == uid && validVote()
+                    && request.time > resource.data.updatedAt + duration.value(5, 's');
+
+      function okDay(n) { return n is int && n >= 1 && n <= 23; }
+      function validVote() {
+        let d = request.resource.data;
+        let p = d.picks;
+        return d.keys().hasOnly(['picks', 'updatedAt'])
+          && p is list && p.size() >= 1 && p.size() <= 3
+          && p.toSet().size() == p.size()
+          && okDay(p[0])
+          && (p.size() < 2 || okDay(p[1]))
+          && (p.size() < 3 || okDay(p[2]))
+          && d.updatedAt == request.time;
+      }
+    }
   }
 }

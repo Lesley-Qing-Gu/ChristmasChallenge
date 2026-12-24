@@ -42,7 +42,7 @@ I've always loved advent calendars, with a tiny surprise behind every door. Ship
 | 21 | Dec 18 | [Letterboxd Ticket Machine](#day-21--letterboxd-ticket-machine) | ✅ Shipped |
 | 22 | Dec 20 | [Tiny Table](#day-22--tiny-table) | ✅ Shipped |
 | 23 | Dec 22 | [Play with Calico](#day-23--play-with-calico) | ✅ Shipped |
-| 24 | Dec 24 | — | 🔒 |
+| 24 | Dec 24 | [Pick Your Favourite](#day-24--pick-your-favourite) | ✅ Shipped |
 
 ---
 
@@ -354,3 +354,15 @@ A calico cat lives in a 3D copy of my room. Throw her a ball, feed her, call her
 - **Stack:** three.js r170 (MIT), a Meshy-generated cat model with 7 animations, a room built in code, Fredoka font (OFL), GitHub Pages. Everything is bundled; no CDN.
 
 ![Day 23](docs/screenshots/day-23.png)
+
+## Day 24 · Pick Your Favourite
+
+**Shipped Dec 24** · [Cast your vote](https://lesley-qing-gu.github.io/ChristmasChallenge/days/24/) · Page: [`days/24/`](days/24)
+
+The last door: all 23 products on one page, each with a screenshot, a one-line description and a link to try it. Pick up to three favourites and send them.
+
+- **Anonymous:** no sign-in and no names. Each browser gets a random anonymous Firebase id and keeps one vote, which you can change later.
+- **Secret:** the Firestore rules let you write and read only your own vote; nobody can list or read anyone else's. There is no public results board.
+- **Stack:** one HTML file, Firebase anonymous auth and Firestore (rules in [`firestore.rules`](firestore.rules)), GitHub Pages.
+
+![Day 24](docs/screenshots/day-24.png)

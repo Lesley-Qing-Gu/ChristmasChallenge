@@ -141,7 +141,7 @@ const DAYS = [
   {
     "day": 24,
     "date": "2026-12-24",
-    "title": "Mystery gift",
+    "title": "Pick Your Favourite",
     "path": "days/24/"
   }
 ];
